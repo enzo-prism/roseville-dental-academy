@@ -40,6 +40,7 @@ import { PhotoLightboxGrid } from "@/components/academy/photo-lightbox";
 import { LiveContactSection } from "@/components/site/live-contact-section";
 import { LiveSignupSection } from "@/components/site/live-signup-section";
 import { SocialLinkButtons } from "@/components/site/social-link-buttons";
+import { activeSeasonalTheme } from "@/lib/site-seasonal";
 import {
   certificationCourses,
   dentalAssistingProgram,
@@ -1062,6 +1063,7 @@ export function HomePage({ sourceLabel }: { sourceLabel: string }) {
         nextClassLabel={nextClassLabel}
         rating={googleReviewsAggregate.ratingValue.toFixed(1)}
         reviewCount={googleReviewsAggregate.reviewCount}
+        seasonal={activeSeasonalTheme !== null}
         slides={heroSlides}
       />
       <TickerStrip />

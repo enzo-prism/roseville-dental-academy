@@ -25,7 +25,7 @@ runs the isolated pilot/student fixture suites; `pnpm preview:student-enrollment
 - `snapshot/live/html/*.html` contains frozen source pages; only the `/m/*` utility screens still render from them.
 - `public/__live/` and `public/assets/live/` contain mirrored live assets.
 - `tests/baselines/live/` contains committed content and visual baselines.
-- `lib/site-seasonal.ts` + `components/site/seasonal-*.tsx` are the date-gated seasonal decoration layer (Christmas, November 27 – December 31 Pacific, peaking on Christmas Day, Dec 25). A `<head>` script switches it on and off by the academy's calendar day without a redeploy; rules live in the "Seasonal Layer" section of `DESIGN.md`, and `pnpm test:seasonal` covers it.
+- `lib/site-seasonal.ts` + `components/site/seasonal-*.tsx` are the date-gated seasonal decoration layer (Christmas, November 27 – December 31 Pacific, with an advent / Christmas Eve and Day / New Year arc and day, dusk and night lighting; preview any date with `?season=christmas`). A `<head>` script switches it on and off by the academy's calendar day without a redeploy; rules live in the "Seasonal Layer" section of `DESIGN.md`, and `pnpm test:seasonal` covers it.
 - `components/site/structured-data.tsx` emits all JSON-LD (Organization/LocalBusiness, WebSite, Course list, Course, FAQ, Breadcrumb, Article). Google-sourced testimonials remain visible content but are intentionally omitted from review schema.
 - `lib/resource-articles.ts` + `app/resources/**` are the indexable `/resources` content hub (SEO guides). See [docs/seo.md](docs/seo.md).
 

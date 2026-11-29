@@ -4,6 +4,7 @@ import { ArrowRight, Clock3, Mail, MapPin, Phone, Star } from "lucide-react";
 import { SiteLink as Link } from "@/components/site/site-link";
 import { SeasonalFooterDecor } from "@/components/site/seasonal-footer-decor";
 import { SeasonalFooterDrift } from "@/components/site/seasonal-footer-drift";
+import { SeasonalFooterGreeting } from "@/components/site/seasonal-footer-greeting";
 import { SocialLinkButtons } from "@/components/site/social-link-buttons";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { CANCELLATION_POLICY_PATH, CANCELLATION_POLICY_SUMMARY, CANCELLATION_POLICY_TITLE } from "@/lib/academy-policies";
@@ -57,6 +58,7 @@ export function LiveFooter({ seasonal = false }: { seasonal?: boolean }) {
               {siteContact.phone}
             </a>
           </div>
+          {seasonal ? <SeasonalFooterGreeting /> : null}
         </div>
 
         <div className="ac-footer-grid">

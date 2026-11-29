@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { SeasonalHeroGarland } from "@/components/site/seasonal-hero-garland";
+import { SeasonalHeroSky } from "@/components/site/seasonal-hero-sky";
+
 export type HeroSlide = {
   alt: string;
   caption: string;
@@ -26,12 +29,14 @@ type HomeHeroProps = {
   nextClassLabel?: string;
   rating: string;
   reviewCount: number;
+  /** Render the seasonal layer's hero pieces (CSS still gates them by date and scope). */
+  seasonal?: boolean;
   slides: readonly HeroSlide[];
 };
 
 const AUTOPLAY_MS = 6500;
 
-export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount, slides }: HomeHeroProps) {
+export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount, seasonal = false, slides }: HomeHeroProps) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -65,6 +70,7 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
       data-rda-home-hero="true"
     >
       <div aria-hidden="true" className="ac-hero-glow" />
+      {seasonal ? <SeasonalHeroSky /> : null}
       <div className="ac-container ac-hero-grid">
         <div className="ac-hero-copy rda-home-hero-copy">
           {nextClassLabel ? (
@@ -167,6 +173,8 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
               );
             })}
           </div>
+
+          {seasonal ? <SeasonalHeroGarland /> : null}
 
           <div className="ac-hero-float ac-hero-float-top" aria-hidden="true">
             <span className="ac-icon-tile">

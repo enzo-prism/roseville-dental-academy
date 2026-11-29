@@ -1571,8 +1571,10 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
    Everything here is decorative and gated twice:
    1. <html data-rda-season="christmas">, set by the <head> script in
       components/site/seasonal-theme-script.tsx while lib/site-seasonal.ts is
-      in range on the academy's local calendar (plus data-rda-season-peak on
-      Christmas Day and data-rda-season-flyby for the once-per-session flurry);
+      in range on the academy's local calendar, plus the time arc
+      (data-rda-phase advent | eve | newyear, data-rda-daypart day | dusk |
+      night), data-rda-season-motion (full | paused | still) and
+      data-rda-season-flyby for the once-per-session flurry;
    2. [data-rda-seasonal-scope], which only public shells and the 404 carry.
    Decorations are absolutely positioned (no layout shift), add no text, sit
    behind or beside copy (never over it), and move with transform/opacity
@@ -1655,12 +1657,13 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-promo-banner > 
 }
 
 html[data-rda-season-flyby] .rda-seasonal-banner-flake:not(.rda-seasonal-banner-flake-peak),
-html[data-rda-season-flyby][data-rda-season-peak] .rda-seasonal-banner-flake-peak {
+html[data-rda-season-flyby][data-rda-phase="eve"] .rda-seasonal-banner-flake-peak {
   animation: rda-seasonal-banner-flurry 4.8s linear var(--rda-flurry-delay) both;
 }
 
 html[data-rda-season-flyby] .rda-seasonal-banner-flake .rda-seasonal-tumbling-flake {
   animation: rda-seasonal-twirl var(--rda-twirl) ease-in-out infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
 }
 
 /* Drifts across on the breeze, rising and dipping, turning as it goes. */
@@ -1722,23 +1725,35 @@ html[data-rda-season-flyby] .rda-seasonal-banner-flake .rda-seasonal-tumbling-fl
 
 /* Fairy lights: a static repeating string along the banner's top edge (no
    loop). They flicker on once with the session's flurry. */
+/* Lit C7 bulbs (hot core, coloured glass, specular glint); their halos are a
+   second, pre-rendered layer that follows the daypart glow. */
 .rda-seasonal-lights {
-  background: url("/assets/seasonal/christmas-2026/string-lights.svg") 0 0 / 96px 12px repeat-x;
-  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--seasonal-gold) 45%, transparent));
-  height: 12px;
+  --rda-lights-tile: 84px 21px;
+  background: url("/assets/seasonal/christmas-2026/lights-lit.svg") 0 0 / var(--rda-lights-tile) repeat-x;
+  height: 21px;
   left: 0;
   position: absolute;
   right: 0;
   /* The wire hangs just above the edge so the bulbs stay clear of the copy. */
-  top: -3px;
+  top: -4px;
+}
+
+.rda-seasonal-lights::after {
+  background:
+    url("/assets/seasonal/christmas-2026/lights-halo-a.svg") 0 0 / var(--rda-lights-tile) repeat-x,
+    url("/assets/seasonal/christmas-2026/lights-halo-b.svg") 0 0 / var(--rda-lights-tile) repeat-x;
+  content: "";
+  inset: 0;
+  opacity: var(--rda-glow, 0.7);
+  position: absolute;
 }
 
 /* The banner copy wraps to two tight lines on phones: smaller bulbs, same strand. */
 @media (max-width: 639px) {
   .rda-seasonal-lights {
-    background-size: 64px 8px;
-    height: 8px;
-    top: -2px;
+    --rda-lights-tile: 60px 15px;
+    height: 15px;
+    top: -3px;
   }
 }
 
@@ -1770,7 +1785,7 @@ html[data-rda-season-flyby] .rda-seasonal-lights {
 }
 
 @media (min-width: 900px) {
-  html[data-rda-season-peak] .rda-seasonal-star {
+  html[data-rda-phase="eve"] .rda-seasonal-star {
     aspect-ratio: 1;
     background: url("/assets/seasonal/christmas-2026/star.svg") center / contain no-repeat;
     display: block;
@@ -1821,7 +1836,15 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero-copy:
   z-index: -1;
 }
 
-html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero:hover .rda-home-hero-copy::before {
+/* Wide course heroes set long titles right up to the bough: lift it beside
+   the breadcrumb and badges instead. */
+@media (min-width: 1100px) {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-course-hero-copy::before {
+    top: -2.75rem;
+  }
+}
+
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero-copy:hover::before {
   animation: rda-seasonal-sway 2.6s var(--rda-ease-smooth);
 }
 
@@ -2030,12 +2053,12 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-live-footer {
   width: 100%;
 }
 
-/* Steam only rises from the cocoa on Christmas Day. */
+/* Steam only rises from the cocoa on Christmas Eve and Christmas Day. */
 .rda-cocoa-steam {
   opacity: 0;
 }
 
-html[data-rda-season-peak] .rda-cocoa-steam {
+html[data-rda-phase="eve"] .rda-cocoa-steam {
   opacity: 0.85;
 }
 
@@ -2044,11 +2067,12 @@ html[data-rda-season-peak] .rda-cocoa-steam {
   transform-origin: 50% 100%;
 }
 
-html[data-rda-season-peak] .rda-seasonal-footer .rda-cocoa-wisp {
+html[data-rda-phase="eve"] .rda-seasonal-footer .rda-cocoa-wisp {
   animation: rda-seasonal-steam 2.6s ease-in-out infinite;
+  animation-play-state: var(--rda-season-loop, running);
 }
 
-html[data-rda-season-peak] .rda-seasonal-footer .rda-cocoa-wisp + .rda-cocoa-wisp {
+html[data-rda-phase="eve"] .rda-seasonal-footer .rda-cocoa-wisp + .rda-cocoa-wisp {
   animation-delay: -1.3s;
 }
 
@@ -2115,6 +2139,7 @@ html[data-rda-season-peak] .rda-seasonal-footer .rda-cocoa-wisp + .rda-cocoa-wis
 
 .rda-seasonal-mascot {
   animation: rda-seasonal-bop 3.6s ease-in-out infinite;
+  animation-play-state: var(--rda-season-loop, running);
   display: block;
   transform-origin: 50% 100%;
   width: 66px;
@@ -2607,6 +2632,7 @@ html[data-rda-season-peak] .rda-seasonal-footer .rda-cocoa-wisp + .rda-cocoa-wis
 
 .rda-seasonal-drift-flake {
   animation: rda-seasonal-drift 46s ease-in-out infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
   left: 22%;
   opacity: 0.7;
   position: absolute;
@@ -2632,6 +2658,7 @@ html[data-rda-season-peak] .rda-seasonal-footer .rda-cocoa-wisp + .rda-cocoa-wis
 
 .rda-seasonal-drift-art {
   animation: rda-seasonal-twirl 3.4s ease-in-out infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
   display: block;
   height: auto;
   width: 100%;
@@ -2670,6 +2697,7 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-not-found-conte
 /* Art is 96×96 (viewBox units); the tooth's centre is the art's centre. */
 html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-not-found-content h1::before {
   animation: rda-seasonal-bop 3.6s ease-in-out infinite;
+  animation-play-state: var(--rda-season-loop, running);
   aspect-ratio: 1;
   background: url("/assets/seasonal/christmas-2026/santa-tooth-search.svg") center / contain no-repeat;
   bottom: calc(100% + 10px);
@@ -2692,7 +2720,7 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-not-found-conte
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero:hover .rda-home-hero-copy::before,
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero-copy:hover::before,
   html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-not-found-content h1::before,
   .rda-seasonal-mascot,
   .rda-seasonal-mascot-stage,
@@ -2702,7 +2730,7 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-not-found-conte
   .rda-seasonal-mascot-button[data-rda-spin] .rda-seasonal-mascot-stage,
   .rda-seasonal-mascot-button[data-rda-bursting] .rda-seasonal-mascot-art,
   .rda-seasonal-mascot-button[data-rda-bursting] .rda-mascot-hat,
-  html[data-rda-season-peak] .rda-seasonal-footer .rda-cocoa-wisp,
+  html[data-rda-phase="eve"] .rda-seasonal-footer .rda-cocoa-wisp,
   .rda-seasonal-gifts-slot:hover,
   .rda-seasonal-drift-flake,
   .rda-seasonal-drift-art,
@@ -2769,6 +2797,1027 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-not-found-conte
   30%,
   70% {
     opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Seasonal layer — Christmas premium pass: light, the time arc, the hero
+   stage, snowfall and the "Pause holiday animations" control.
+   Same gates as above. Glow is pre-rendered (radial gradients in the SVGs),
+   so twinkles and reveals only animate opacity and transform.
+   ========================================================================== */
+
+/* Daypart light levels: softer by day (still pretty, never neon), up at dusk,
+   fully lit at night. --rda-pool is the bulbs' light on the hero photo. */
+html[data-rda-season="christmas"] {
+  --rda-glow: 0.62;
+  --rda-pool: 0.34;
+  --rda-night: 0;
+}
+
+html[data-rda-season="christmas"][data-rda-daypart="dusk"] {
+  --rda-glow: 0.86;
+  --rda-pool: 0.6;
+  --rda-night: 0.65;
+}
+
+html[data-rda-season="christmas"][data-rda-daypart="night"] {
+  --rda-glow: 1;
+  --rda-pool: 0.82;
+  --rda-night: 1;
+}
+
+/* "Pause holiday animations" holds every seasonal loop where it is. */
+html[data-rda-season-motion="paused"] {
+  --rda-season-loop: paused;
+}
+
+/* 6. Hero snowfall (one canvas behind the hero content). */
+.rda-seasonal-snow {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+/* 7. The hero stage: the garland across the photo card. Box = the art's
+      viewBox (0 -20 600 150); the card spans x 17..583 with its top at y 10. */
+.rda-seasonal-garland {
+  aspect-ratio: 600 / 150;
+  left: -3%;
+  /* Percent margins follow the width, so the art tracks the card at any size. */
+  margin-top: -5.3%;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 106%;
+}
+
+/* Warm spill from the lights onto the page around the card, up at dusk/night. */
+.rda-seasonal-garland::before {
+  background: radial-gradient(56% 62% at 42% 48%, color-mix(in srgb, var(--seasonal-gold) 46%, transparent), transparent 72%);
+  content: "";
+  inset: -36% -5% -24%;
+  opacity: calc(0.16 + var(--rda-night) * 0.6);
+  position: absolute;
+}
+
+.rda-garland-pools {
+  height: 200%;
+  left: 0;
+  /* Coloured light pooling on the photo: screen-blended, low opacity. */
+  mix-blend-mode: screen;
+  opacity: var(--rda-pool);
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: 3;
+}
+
+.rda-garland-swag {
+  inset: 0;
+  position: absolute;
+  transform-origin: 40% 0;
+  z-index: 3;
+}
+
+.rda-garland-greens {
+  background: url("/assets/seasonal/christmas-2026/garland-card.svg") 0 0 / 100% 100% no-repeat;
+  inset: 0;
+  position: absolute;
+}
+
+.rda-garland-lights,
+.rda-valance-lights {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  position: absolute;
+  width: 100%;
+}
+
+/* Tap targets: only the strand and the ornament take the pointer. The card
+   beneath has no link or control, and the carousel controls sit below it. */
+.rda-garland-hit {
+  height: 40%;
+  left: 3%;
+  pointer-events: auto;
+  position: absolute;
+  right: 3%;
+  top: 10%;
+}
+
+.rda-garland-ornament,
+.rda-valance-ornament {
+  aspect-ratio: 64 / 104;
+  pointer-events: auto;
+  position: absolute;
+  transform-origin: 50% 0;
+  z-index: 3;
+}
+
+/* Hung from the card's top-left bow, just outside the photo so it never sits
+   over a face: wide screens only (phones get the valance's ornament). */
+.rda-garland-ornament {
+  display: none;
+  left: -4.2%;
+  top: 23%;
+  width: 11.5%;
+}
+
+@media (min-width: 1024px) {
+  .rda-garland-ornament {
+    display: block;
+  }
+}
+
+.rda-garland-ornament-art {
+  animation: rda-seasonal-ornament-idle 5.6s ease-in-out infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
+  display: block;
+  height: auto;
+  transform-origin: 50% 0;
+  width: 100%;
+}
+
+/* Bulbs: halo and filament follow the daypart; unlit glass only shows while a
+   reveal waits. Twinkles are slow, staggered and only touch opacity. */
+.rda-bulb-halo {
+  opacity: var(--rda-glow);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rda-bulb-core {
+  opacity: calc(0.6 + var(--rda-glow) * 0.4);
+}
+
+.rda-bulb-off {
+  opacity: 0;
+}
+
+.rda-seasonal-garland .rda-bulb-halo,
+.rda-seasonal-valance .rda-bulb-halo {
+  animation: rda-seasonal-bulb-twinkle 3.4s ease-in-out calc(var(--rda-bulb) * -0.77s) infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
+}
+
+.rda-sparkles,
+.rda-eve-star {
+  display: none;
+}
+
+html[data-rda-phase="eve"] .rda-eve-star,
+html[data-rda-phase="newyear"] .rda-sparkles {
+  display: inline;
+}
+
+.rda-eve-star-glow {
+  opacity: var(--rda-glow);
+}
+
+.rda-sparkle {
+  animation: rda-seasonal-sparkle 2.8s ease-in-out calc(var(--rda-bulb) * -0.61s) infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
+  filter: drop-shadow(0 0 2px rgb(255 214 120 / 0.8));
+}
+
+.rda-ornament-sheen {
+  animation: rda-seasonal-foil-sweep 7s ease-in-out 1.8s infinite;
+  animation-play-state: var(--rda-season-loop, running);
+}
+
+/* Reveal held (the promo dialog is up): garland in place, lights still off. */
+.rda-seasonal-garland[data-rda-reveal="hold"] .rda-bulb-off {
+  opacity: 0.82;
+}
+
+.rda-seasonal-garland[data-rda-reveal="hold"] .rda-bulb-halo,
+.rda-seasonal-garland[data-rda-reveal="hold"] .rda-bulb-core,
+.rda-seasonal-garland[data-rda-reveal="hold"] .rda-garland-pools {
+  animation: none;
+  opacity: 0;
+}
+
+/* Before the reveal has run in this tab (set by the <head> script) the lights
+   start dark and the ornament waits to drop in, so nothing flashes before the
+   reveal; if the garland's script never runs they appear after 8s. */
+html[data-rda-season-reveal] .rda-seasonal-garland:not([data-rda-reveal]) .rda-bulb-off {
+  animation: rda-seasonal-reveal-wait-off 8s step-end both;
+}
+
+html[data-rda-season-reveal] .rda-seasonal-garland:not([data-rda-reveal]) .rda-bulb-halo,
+html[data-rda-season-reveal] .rda-seasonal-garland:not([data-rda-reveal]) .rda-bulb-core,
+html[data-rda-season-reveal] .rda-seasonal-garland:not([data-rda-reveal]) .rda-garland-pools,
+html[data-rda-season-reveal] .rda-seasonal-garland:not([data-rda-reveal]) .rda-garland-ornament {
+  animation: rda-seasonal-reveal-wait 8s step-end both;
+}
+
+@keyframes rda-seasonal-reveal-wait {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes rda-seasonal-reveal-wait-off {
+  0% {
+    opacity: 0.82;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reveal: the swag settles, the bulbs flicker on left to right, the ornament
+   drops in on its ribbon and swings to rest, then the light pools come up. */
+.rda-seasonal-garland[data-rda-reveal="play"] .rda-garland-swag {
+  animation: rda-seasonal-garland-settle 1.1s var(--rda-ease-premium) both;
+}
+
+.rda-seasonal-garland[data-rda-reveal="play"] .rda-bulb-off {
+  animation: rda-seasonal-bulb-off 0.6s linear calc(0.5s + var(--rda-bulb) * 0.1s) both;
+}
+
+.rda-seasonal-garland[data-rda-reveal="play"] .rda-bulb-halo,
+.rda-seasonal-garland[data-rda-reveal="play"] .rda-bulb-core {
+  animation: rda-seasonal-bulb-on 0.6s linear calc(0.5s + var(--rda-bulb) * 0.1s) both;
+}
+
+.rda-seasonal-garland[data-rda-reveal="play"] .rda-garland-ornament {
+  animation: rda-seasonal-ornament-drop 2.5s linear 0.55s both;
+}
+
+.rda-seasonal-garland[data-rda-reveal="play"] .rda-garland-pools {
+  animation: rda-seasonal-pools-on 1.2s ease-out 1.5s both;
+}
+
+/* Christmas Eve/Day, once per session: the star tops the bow and every bulb
+   chases once. */
+.rda-eve-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rda-seasonal-garland[data-rda-eve-moment] .rda-eve-star {
+  animation: rda-seasonal-star-ignite 1.3s var(--rda-ease-premium) both;
+}
+
+.rda-seasonal-garland[data-rda-eve-moment] .rda-eve-star-rays {
+  animation: rda-seasonal-star-rays 1.6s ease-out 0.25s both;
+}
+
+.rda-eve-star-rays {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rda-seasonal-garland[data-rda-eve-moment] .rda-bulb-halo {
+  animation: rda-seasonal-bulb-chase 0.55s ease-out calc(0.7s + var(--rda-bulb) * 0.09s) both;
+}
+
+/* Tap the strand: it bounces and a ripple of light runs along it. */
+[data-rda-pluck="odd"] > .rda-garland-swag,
+[data-rda-pluck="odd"] > .rda-valance-greens,
+[data-rda-pluck="odd"] > .rda-valance-lights {
+  animation: rda-seasonal-garland-pluck 0.9s var(--rda-ease-premium);
+}
+
+[data-rda-pluck="even"] > .rda-garland-swag,
+[data-rda-pluck="even"] > .rda-valance-greens,
+[data-rda-pluck="even"] > .rda-valance-lights {
+  animation: rda-seasonal-garland-pluck-again 0.9s var(--rda-ease-premium);
+}
+
+[data-rda-pluck="odd"] .rda-bulb-halo {
+  animation: rda-seasonal-bulb-chase 0.5s ease-out calc(var(--rda-bulb) * 0.05s);
+}
+
+[data-rda-pluck="even"] .rda-bulb-halo {
+  animation: rda-seasonal-bulb-chase-again 0.5s ease-out calc(var(--rda-bulb) * 0.05s);
+}
+
+/* Tap the ornament: it swings on its ribbon and settles. */
+[data-rda-swing="odd"] {
+  animation: rda-seasonal-ornament-swing 1.9s linear;
+}
+
+[data-rda-swing="even"] {
+  animation: rda-seasonal-ornament-swing-again 1.9s linear;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rda-garland-hit,
+  .rda-valance-hit,
+  .rda-garland-ornament,
+  .rda-valance-ornament {
+    cursor: pointer;
+  }
+}
+
+/* 8. Phones: the photo card sits below the first screen, so a valance (the
+      same evergreen and bulbs, with the graduation ornament on its centre bow)
+      hangs along the hero's top edge, inside the hero copy's headroom. */
+.rda-seasonal-valance {
+  height: 92px;
+  left: 50%;
+  margin-left: -320px;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 640px;
+  z-index: 1;
+}
+
+.rda-valance-greens {
+  background: url("/assets/seasonal/christmas-2026/garland-valance.svg") 0 0 / 640px 92px no-repeat;
+  inset: 0;
+  position: absolute;
+}
+
+.rda-valance-greens,
+.rda-valance-lights {
+  transform-origin: 50% 0;
+}
+
+.rda-valance-hit {
+  height: 38px;
+  left: 0;
+  pointer-events: auto;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.rda-valance-ornament {
+  left: calc(320px - 23px);
+  top: 9px;
+  width: 46px;
+}
+
+@media (min-width: 640px) {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-seasonal-valance {
+    display: none;
+  }
+}
+
+/* The valance replaces the bough and lone flake on the home hero (phones);
+   the snowfall replaces the lone flake everywhere on the home hero. */
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero .rda-home-hero-copy::after {
+  display: none;
+}
+
+/* On the home hero the bough steps aside: the valance (phones) and the lit
+   card garland carry the season, and the pause control takes its corner. */
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero .rda-home-hero-copy::before {
+  display: none;
+}
+
+/* 9. "Pause holiday animations": a small branded snowflake button. */
+.rda-seasonal-motion-toggle {
+  appearance: none;
+  backdrop-filter: blur(10px) saturate(1.4);
+  background: color-mix(in oklab, var(--card) 84%, transparent);
+  border: 1px solid color-mix(in oklab, var(--seasonal-gold) 50%, var(--border));
+  border-radius: 999px;
+  box-shadow:
+    0 6px 16px -8px color-mix(in srgb, var(--rda-color-primary-deep) 45%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+  color: var(--rda-color-primary);
+  cursor: pointer;
+  height: 36px;
+  padding: 0;
+  pointer-events: auto;
+  position: absolute;
+  transition:
+    transform 180ms var(--rda-ease-premium),
+    box-shadow 180ms var(--rda-ease-premium);
+  width: 36px;
+}
+
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-seasonal-motion-toggle {
+  display: grid;
+  place-items: center;
+}
+
+/* Nothing loops under reduced motion or Save-Data, so there is nothing to pause. */
+html[data-rda-season="christmas"]:not([data-rda-season-motion="full"]):not([data-rda-season-motion="paused"])
+  [data-rda-seasonal-scope]
+  .rda-seasonal-motion-toggle {
+  display: none;
+}
+
+.rda-seasonal-motion-toggle:focus-visible {
+  outline: 3px solid var(--rda-color-primary);
+  outline-offset: 3px;
+}
+
+.rda-motion-toggle-flake {
+  color: color-mix(in oklab, var(--seasonal-gold) 70%, var(--rda-color-primary-deep));
+  height: 20px;
+  transition: opacity 180ms ease;
+  width: 20px;
+}
+
+.rda-seasonal-motion-toggle[aria-pressed="true"] .rda-motion-toggle-flake {
+  opacity: 0.55;
+}
+
+.rda-motion-toggle-badge {
+  background: var(--rda-color-primary);
+  border: 1.5px solid var(--card);
+  border-radius: 999px;
+  bottom: -3px;
+  color: #fff;
+  display: grid;
+  height: 16px;
+  place-items: center;
+  position: absolute;
+  right: -3px;
+  width: 16px;
+}
+
+.rda-motion-toggle-badge svg {
+  height: 10px;
+  width: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rda-seasonal-motion-toggle:hover {
+    transform: translateY(-1px) rotate(-12deg);
+  }
+}
+
+.rda-seasonal-motion-toggle-hero {
+  right: max(var(--gutter, 1.25rem), calc((100% - var(--container, 76rem)) / 2 + var(--gutter, 1.25rem)));
+  top: 0.85rem;
+  z-index: 2;
+}
+
+@media (max-width: 639px) {
+  /* Tucked under the valance's right-hand bow, above the headline. */
+  .rda-seasonal-motion-toggle-hero {
+    top: 44px;
+  }
+}
+
+/* The footer's own pause control, beside the Christmas corner on its top edge. */
+.rda-seasonal-motion-toggle-footer {
+  bottom: 2px;
+  height: 34px;
+  left: 150px;
+  width: 34px;
+  z-index: 3;
+}
+
+.rda-seasonal-motion-toggle-footer .rda-motion-toggle-flake {
+  height: 18px;
+  width: 18px;
+}
+
+/* 10. Lit strands along the top edge of the ink bands and the footer: the same
+       bulbs as the banner, static, their halos following the daypart. */
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-band-ink {
+  background:
+    url("/assets/seasonal/christmas-2026/lights-lit.svg") 50% 0 / 128px 32px repeat-x,
+    url("/assets/seasonal/christmas-2026/lights-halo-a.svg") 50% 0 / 128px 32px repeat-x,
+    url("/assets/seasonal/christmas-2026/lights-halo-b.svg") 50% 0 / 128px 32px repeat-x,
+    radial-gradient(1200px 500px at 85% -10%, color-mix(in oklab, var(--brand-blue) 38%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, color-mix(in oklab, var(--brand-sky) 16%, transparent), transparent 60%),
+    var(--ink);
+}
+
+/* The lit strand takes over from the earlier blurred starlight glow. */
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-band-ink.ac-band-ink::before {
+  content: none;
+}
+
+.rda-seasonal-footer-lights {
+  background: url("/assets/seasonal/christmas-2026/lights-lit.svg") 50% 0 / 128px 32px repeat-x;
+  height: 32px;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.rda-seasonal-footer-lights::after {
+  background:
+    url("/assets/seasonal/christmas-2026/lights-halo-a.svg") 50% 0 / 128px 32px repeat-x,
+    url("/assets/seasonal/christmas-2026/lights-halo-b.svg") 50% 0 / 128px 32px repeat-x;
+  content: "";
+  inset: 0;
+  opacity: calc(0.4 + var(--rda-glow) * 0.6);
+  position: absolute;
+}
+
+/* 11. Footer greeting: a lit wreath and a foil script greeting in the call to
+       action's empty right side (wide screens). Phase-aware wording. */
+.rda-seasonal-greeting {
+  align-items: center;
+  gap: 1.1rem;
+  pointer-events: none;
+  position: absolute;
+  right: clamp(1.75rem, 4vw, 2.75rem);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-seasonal-greeting {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-seasonal-greeting {
+    display: flex;
+  }
+}
+
+.rda-seasonal-wreath {
+  aspect-ratio: 1;
+  background: url("/assets/seasonal/christmas-2026/wreath-lit.svg") center / contain no-repeat;
+  flex: none;
+  position: relative;
+  width: 8.5rem;
+}
+
+.rda-seasonal-wreath::after {
+  animation: rda-seasonal-wreath-breathe 3.2s ease-in-out infinite alternate;
+  animation-play-state: var(--rda-season-loop, running);
+  background: url("/assets/seasonal/christmas-2026/wreath-halo.svg") center / contain no-repeat;
+  content: "";
+  inset: 0;
+  opacity: var(--rda-glow);
+  position: absolute;
+}
+
+.rda-live-footer:has(.rda-seasonal-footer:not([data-rda-awake])) .rda-seasonal-wreath::after,
+.rda-live-footer:has(.rda-seasonal-footer:not([data-rda-awake])) .rda-greeting-line {
+  animation-play-state: paused;
+}
+
+.rda-seasonal-greeting-text {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  max-width: 17rem;
+  text-align: right;
+}
+
+.rda-greeting-line {
+  background: linear-gradient(100deg, #c98a1c 0%, #f6d27a 30%, #fff4cf 46%, #edb547 62%, #b67d22 100%) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: none;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-style: italic;
+  font-variation-settings: "SOFT" 100;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+html[data-rda-phase="advent"] .rda-greeting-line[data-rda-greeting="advent"],
+html[data-rda-phase="eve"] .rda-greeting-line[data-rda-greeting="eve"],
+html[data-rda-phase="newyear"] .rda-greeting-line[data-rda-greeting="newyear"] {
+  display: block;
+}
+
+html[data-rda-season-motion="full"] .rda-greeting-line,
+html[data-rda-season-motion="paused"] .rda-greeting-line {
+  animation: rda-seasonal-foil-text 6s ease-in-out 1s infinite;
+  animation-play-state: var(--rda-season-loop, running);
+}
+
+.rda-greeting-from {
+  color: color-mix(in oklab, var(--seasonal-snow) 82%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+/* Keep the greeting clear of the call to action's copy and buttons. */
+@media (min-width: 1100px) {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-footer-cta {
+    padding-right: calc(clamp(1.75rem, 4vw, 2.75rem) + 25rem);
+  }
+}
+
+/* New Year: a few gold flecks in the footer's starry call to action. */
+html[data-rda-phase="newyear"][data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-footer-cta-title em {
+  background: linear-gradient(100deg, #c98a1c, #f6d27a 40%, #fff4cf 50%, #edb547 62%, #b67d22) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Reduced motion, Save-Data: the finished, lit state, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .rda-seasonal-snow,
+  .rda-seasonal-motion-toggle {
+    display: none !important;
+  }
+}
+
+html[data-rda-season-motion="still"] .rda-seasonal-snow {
+  display: none !important;
+}
+
+/* The mascot's press burst is the visitor's own feedback: under reduced
+   motion its flakes still fade (see the reduced-motion rules above). */
+html[data-rda-season-motion="still"] [data-rda-seasonal],
+html[data-rda-season-motion="still"] [data-rda-seasonal] *:not(.rda-seasonal-snow-burst, .rda-seasonal-snow-burst *),
+html[data-rda-season-motion="still"] [data-rda-seasonal] *:not(.rda-seasonal-snow-burst *)::before,
+html[data-rda-season-motion="still"] [data-rda-seasonal] *:not(.rda-seasonal-snow-burst *)::after,
+html[data-rda-season-motion="still"] [data-rda-seasonal-scope] .rda-home-hero-copy::before,
+html[data-rda-season-motion="still"] [data-rda-seasonal-scope] .rda-not-found-content h1::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rda-seasonal-garland *,
+  .rda-seasonal-valance *,
+  .rda-seasonal-wreath::after,
+  .rda-greeting-line {
+    animation: none !important;
+  }
+}
+
+@keyframes rda-seasonal-bulb-twinkle {
+  from {
+    opacity: var(--rda-glow);
+  }
+
+  to {
+    opacity: calc(var(--rda-glow) * 0.58);
+  }
+}
+
+@keyframes rda-seasonal-bulb-off {
+  0% {
+    opacity: 0.82;
+  }
+
+  30% {
+    opacity: 0.1;
+  }
+
+  45% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rda-seasonal-bulb-on {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  45% {
+    opacity: 0.25;
+  }
+
+  100% {
+    opacity: var(--rda-glow);
+  }
+}
+
+@keyframes rda-seasonal-bulb-chase {
+  0%,
+  100% {
+    opacity: var(--rda-glow);
+    scale: 1;
+  }
+
+  35% {
+    opacity: 1;
+    scale: 1.45;
+  }
+}
+
+@keyframes rda-seasonal-bulb-chase-again {
+  0%,
+  100% {
+    opacity: var(--rda-glow);
+    scale: 1;
+  }
+
+  35% {
+    opacity: 1;
+    scale: 1.45;
+  }
+}
+
+@keyframes rda-seasonal-pools-on {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: var(--rda-pool);
+  }
+}
+
+@keyframes rda-seasonal-garland-settle {
+  0% {
+    opacity: 0;
+    rotate: -1.2deg;
+    translate: 0 -14px;
+  }
+
+  55% {
+    opacity: 1;
+    rotate: 0.4deg;
+    translate: 0 3px;
+  }
+
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@keyframes rda-seasonal-garland-pluck {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+
+  18% {
+    rotate: 0.5deg;
+    translate: 0 4px;
+  }
+
+  42% {
+    rotate: -0.3deg;
+    translate: 0 -2px;
+  }
+
+  70% {
+    rotate: 0.1deg;
+    translate: 0 1px;
+  }
+}
+
+@keyframes rda-seasonal-garland-pluck-again {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+
+  18% {
+    rotate: -0.5deg;
+    translate: 0 4px;
+  }
+
+  42% {
+    rotate: 0.3deg;
+    translate: 0 -2px;
+  }
+
+  70% {
+    rotate: -0.1deg;
+    translate: 0 1px;
+  }
+}
+
+@keyframes rda-seasonal-ornament-drop {
+  0% {
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+    opacity: 0;
+    rotate: 0deg;
+    translate: 0 -55%;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  30% {
+    animation-timing-function: ease-out;
+    rotate: 0deg;
+    translate: 0 4%;
+  }
+
+  42% {
+    animation-timing-function: ease-in-out;
+    rotate: 9deg;
+    translate: 0 -1%;
+  }
+
+  58% {
+    animation-timing-function: ease-in-out;
+    rotate: -6deg;
+    translate: 0 0;
+  }
+
+  74% {
+    animation-timing-function: ease-in-out;
+    rotate: 3.2deg;
+  }
+
+  88% {
+    animation-timing-function: ease-in-out;
+    rotate: -1.2deg;
+  }
+
+  100% {
+    opacity: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@keyframes rda-seasonal-ornament-swing {
+  0% {
+    animation-timing-function: ease-out;
+    rotate: 0deg;
+  }
+
+  14% {
+    animation-timing-function: ease-in-out;
+    rotate: 15deg;
+  }
+
+  36% {
+    animation-timing-function: ease-in-out;
+    rotate: -10deg;
+  }
+
+  56% {
+    animation-timing-function: ease-in-out;
+    rotate: 6deg;
+  }
+
+  74% {
+    animation-timing-function: ease-in-out;
+    rotate: -3deg;
+  }
+
+  88% {
+    animation-timing-function: ease-in-out;
+    rotate: 1.2deg;
+  }
+
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes rda-seasonal-ornament-swing-again {
+  0% {
+    animation-timing-function: ease-out;
+    rotate: 0deg;
+  }
+
+  14% {
+    animation-timing-function: ease-in-out;
+    rotate: -15deg;
+  }
+
+  36% {
+    animation-timing-function: ease-in-out;
+    rotate: 10deg;
+  }
+
+  56% {
+    animation-timing-function: ease-in-out;
+    rotate: -6deg;
+  }
+
+  74% {
+    animation-timing-function: ease-in-out;
+    rotate: 3deg;
+  }
+
+  88% {
+    animation-timing-function: ease-in-out;
+    rotate: -1.2deg;
+  }
+
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@keyframes rda-seasonal-ornament-idle {
+  from {
+    rotate: -1.4deg;
+  }
+
+  to {
+    rotate: 1.4deg;
+  }
+}
+
+@keyframes rda-seasonal-foil-sweep {
+  0%,
+  70% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  76% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+
+@keyframes rda-seasonal-foil-text {
+  0%,
+  55% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -20% 0;
+  }
+}
+
+@keyframes rda-seasonal-sparkle {
+  from {
+    opacity: 0.25;
+    scale: 0.55;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.1;
+  }
+}
+
+@keyframes rda-seasonal-star-ignite {
+  0% {
+    opacity: 0;
+    rotate: -70deg;
+    scale: 0.2;
+  }
+
+  45% {
+    opacity: 1;
+    rotate: 8deg;
+    scale: 1.3;
+  }
+
+  100% {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes rda-seasonal-star-rays {
+  0% {
+    opacity: 0;
+    rotate: 0deg;
+    scale: 0.6;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    rotate: 45deg;
+    scale: 1.5;
+  }
+}
+
+@keyframes rda-seasonal-wreath-breathe {
+  from {
+    opacity: var(--rda-glow);
+  }
+
+  to {
+    opacity: calc(var(--rda-glow) * 0.45);
+  }
+}
+
+@media print {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-band-ink {
+    background: var(--ink);
   }
 }
 

@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { SeasonalMotionToggle } from "@/components/site/seasonal-motion-toggle";
 import { Cocoa, Gift, SantaTooth, Snowflake, Star, Tree } from "@/components/site/seasonal/christmas-art";
 import { activeSeasonalTheme, getSeasonalPeekStorageKey } from "@/lib/site-seasonal";
 
@@ -252,6 +253,7 @@ export function SeasonalFooterDecor() {
           </span>
         </span>
       </button>
+      <SeasonalMotionToggle className="rda-seasonal-motion-toggle-footer" />
       {burst > 0 ? (
         <span aria-hidden="true" className="rda-seasonal-snow-burst" key={burst}>
           {FLAKE_FLIGHTS.map((flight, index) => (

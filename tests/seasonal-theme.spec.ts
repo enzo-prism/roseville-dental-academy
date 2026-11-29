@@ -8,19 +8,33 @@ import { adLandingPages, isPaidTrafficLanderSlug } from "@/lib/ad-landing-pages"
 import { isPrivateSiteRoute } from "@/lib/private-site-routes";
 import { resourceArticles, RESOURCES_BASE_PATH } from "@/lib/resource-articles";
 import {
+  SEASONAL_CLOCK_INTERVAL_MS,
+  SEASONAL_DAYPART_ATTRIBUTE,
+  SEASONAL_DUSK_WINDOW_MINUTES,
   SEASONAL_FLYBY_ATTRIBUTE,
   SEASONAL_FLYBY_DURATION_MS,
   SEASONAL_FLYBY_TARGET,
+  SEASONAL_HTML_ATTRIBUTES,
+  SEASONAL_MOTION_ATTRIBUTE,
+  SEASONAL_MOTION_PAUSED,
+  SEASONAL_MOTION_STORAGE_KEY,
   SEASONAL_OPT_OUT_STORAGE_KEY,
   SEASONAL_OPT_OUT_VALUE,
-  SEASONAL_PEAK_ATTRIBUTE,
+  SEASONAL_PHASE_ATTRIBUTE,
+  SEASONAL_PREVIEW_STORAGE_KEY,
+  SEASONAL_REVEAL_ATTRIBUTE,
   SEASONAL_SCOPE_ATTRIBUTE,
   SEASONAL_SCRIPT_MARKER,
   SEASONAL_THEME_ATTRIBUTE,
   activeSeasonalTheme,
   buildSeasonalThemeScript,
+  getSeasonalDaypart,
   getSeasonalFlybyStorageKey,
+  getSeasonalLocalClock,
   getSeasonalLocalDate,
+  getSeasonalPhase,
+  getSeasonalRevealStorageKey,
+  getSeasonalSunset,
   getSeasonalPeekStorageKey,
   christmas2026,
   isSeasonalThemeActive,
@@ -39,8 +53,10 @@ import { localOrigin, suppressSeasonalTheme, suppressSitePromo } from "./support
 
 // Daylight saving ended Nov 1, 2026, so the whole season is UTC-8.
 const MID_SEASON = "2026-12-10T10:00:00-08:00";
+// The "eve" phase (Christmas Eve and Christmas Day) carries the old peak-day
+// flourishes: the banner star, the second flurry and the steaming cocoa.
 const PEAK_DAY = "2026-12-25T10:00:00-08:00";
-const DAY_BEFORE_PEAK = "2026-12-24T10:00:00-08:00";
+const DAY_BEFORE_PEAK = "2026-12-23T10:00:00-08:00";
 const AFTER_SEASON = "2027-01-06T10:00:00-08:00";
 const MASCOT_LABEL = "Make it snow";
 const PEEK_KEY = getSeasonalPeekStorageKey(christmas2026);
@@ -180,7 +196,10 @@ async function seasonalPseudoElements(page: Page): Promise<PseudoReport[]> {
 async function assertSeasonOff(page: Page, assetRequests: string[]) {
   expect(await seasonAttribute(page)).toBeNull();
   expect(await page.locator("html").getAttribute(SEASONAL_FLYBY_ATTRIBUTE)).toBeNull();
-  expect(await page.locator("html").getAttribute(SEASONAL_PEAK_ATTRIBUTE)).toBeNull();
+  for (const attribute of SEASONAL_HTML_ATTRIBUTES) {
+    expect(await page.locator("html").getAttribute(attribute), attribute).toBeNull();
+  }
+  await expect(page.locator("link#rda-seasonal-favicon")).toHaveCount(0);
   expect(await visibleSeasonalCount(page)).toBe(0);
   await expect(mascotButton(page)).toBeHidden();
 
@@ -357,6 +376,7 @@ type HeroArtReport = {
   backgroundImage: string;
   box: Box;
   content: string;
+  display: string;
   opacity: string;
   pointerEvents: string;
   viewportWidth: number;
@@ -399,6 +419,7 @@ async function heroArt(page: Page, pseudo: "::after" | "::before"): Promise<Hero
       backgroundImage: style.backgroundImage,
       box: { bottom: top + height + fall, left: right - width - sway, right: right + (sway ? 4 : 0), top },
       content: style.content,
+      display: style.display,
       opacity: style.opacity,
       pointerEvents: style.pointerEvents,
       viewportWidth: document.documentElement.clientWidth,
@@ -688,10 +709,14 @@ test.describe("seasonal theme: pure gating logic", () => {
   type FakeEnvironment = {
     attributes: Map<string, string>;
     banner: boolean;
+    head: Array<Record<string, string>>;
+    intervals: Array<{ callback: () => void; delay: number }>;
     listeners: Array<{ callback: () => void; options: unknown; type: string }>;
     localStorage?: Record<string, string> | "throws";
     readyState: "complete" | "interactive" | "loading";
     reducedMotion?: boolean;
+    saveData?: boolean;
+    search?: string;
     sessionStorage?: Record<string, string> | "throws";
     timers: Array<{ callback: () => void; delay: number }>;
     window: Record<string, unknown>;
@@ -701,6 +726,8 @@ test.describe("seasonal theme: pure gating logic", () => {
     const state: FakeEnvironment = {
       attributes: new Map(),
       banner: true,
+      head: [],
+      intervals: [],
       listeners: [],
       readyState: "complete",
       timers: [],
@@ -715,6 +742,9 @@ test.describe("seasonal theme: pure gating logic", () => {
           getItem() {
             throw new Error("SecurityError");
           },
+          removeItem() {
+            throw new Error("SecurityError");
+          },
           setItem() {
             throw new Error("SecurityError");
           },
@@ -725,6 +755,9 @@ test.describe("seasonal theme: pure gating logic", () => {
 
       return {
         getItem: (key: string) => (key in values ? values[key] : null),
+        removeItem: (key: string) => {
+          delete values[key];
+        },
         setItem: (key: string, value: string) => {
           values[key] = String(value);
         },
@@ -736,21 +769,28 @@ test.describe("seasonal theme: pure gating logic", () => {
 
     Object.assign(state.window, {
       localStorage: storage(state.localStorage),
+      location: { search: state.search ?? "" },
       matchMedia: () => ({ matches: Boolean(state.reducedMotion) }),
+      navigator: { connection: { saveData: Boolean(state.saveData) } },
       sessionStorage: storage(state.sessionStorage),
+      setInterval: (callback: () => void, delay: number) => state.intervals.push({ callback, delay }),
       setTimeout: (callback: () => void, delay: number) => state.timers.push({ callback, delay }),
     });
 
     runInNewContext(script, {
       Date: FakeDate,
       Intl,
+      URLSearchParams,
       document: {
         addEventListener: (type: string, callback: () => void, options: unknown) =>
           state.listeners.push({ callback, options, type }),
+        createElement: () => ({}),
         documentElement: {
           removeAttribute: (name: string) => state.attributes.delete(name),
           setAttribute: (name: string, value: string) => state.attributes.set(name, value),
         },
+        getElementById: (id: string) => state.head.find((link) => link.id === id) ?? null,
+        head: { appendChild: (link: Record<string, string>) => state.head.push(link) },
         querySelector: (selector: string) => (state.banner && selector === SEASONAL_FLYBY_TARGET ? {} : null),
         get readyState() {
           return state.readyState;
@@ -792,7 +832,14 @@ test.describe("seasonal theme: pure gating logic", () => {
     const reduced = runInlineScript(script, MID_SEASON, { readyState: "loading", reducedMotion: true });
     expect(reduced.attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe("christmas");
     expect(reduced.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(false);
-    expect(reduced.listeners).toEqual([]);
+    expect(reduced.attributes.get(SEASONAL_MOTION_ATTRIBUTE)).toBe("still");
+    // Only the (static) favicon waits for the DOM; no flyby is queued.
+    expect(reduced.listeners).toHaveLength(1);
+    reduced.listeners[0].callback();
+    expect(reduced.head.map(({ href, id, rel }) => ({ href, id, rel }))).toEqual([
+      { href: christmas2026.favicon, id: "rda-seasonal-favicon", rel: "icon" },
+    ]);
+    expect(reduced.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(false);
 
     const optedOut = runInlineScript(script, MID_SEASON, {
       localStorage: { [SEASONAL_OPT_OUT_STORAGE_KEY]: SEASONAL_OPT_OUT_VALUE },
@@ -829,19 +876,22 @@ test.describe("seasonal theme: pure gating logic", () => {
     expect(loading.attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe("christmas");
     expect(loading.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(false);
     expect(session).toEqual({});
+    // The seasonal favicon, then the flyby.
     expect(loading.listeners.map(({ options, type }) => ({ options, type }))).toEqual([
+      { options: { once: true }, type: "DOMContentLoaded" },
       { options: { once: true }, type: "DOMContentLoaded" },
     ]);
 
     loading.readyState = "interactive";
-    loading.listeners[0].callback();
+    loading.listeners.forEach(({ callback }) => callback());
+    expect(loading.head).toHaveLength(1);
     expect(loading.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(true);
     expect(session[getSeasonalFlybyStorageKey(christmas2026)]).toBe("1");
     expect(loading.timers.map(({ delay }) => delay)).toEqual([SEASONAL_FLYBY_DURATION_MS]);
 
     // Deferred check still respects a missing banner.
     const noBanner = runInlineScript(script, MID_SEASON, { banner: false, readyState: "loading", sessionStorage: {} });
-    noBanner.listeners[0].callback();
+    noBanner.listeners.forEach(({ callback }) => callback());
     expect(noBanner.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(false);
   });
 
@@ -870,8 +920,9 @@ test.describe("seasonal theme: pure gating logic", () => {
     expect(shared).toContain(`SEASONAL_OPT_OUT_STORAGE_KEY = "${SEASONAL_OPT_OUT_STORAGE_KEY}"`);
     expect(shared).toContain(`SEASONAL_OPT_OUT_VALUE = "${SEASONAL_OPT_OUT_VALUE}"`);
     expect(shared).toContain(
-      `SEASONAL_HTML_ATTRIBUTES = ["${SEASONAL_THEME_ATTRIBUTE}", "${SEASONAL_FLYBY_ATTRIBUTE}", "${SEASONAL_PEAK_ATTRIBUTE}"]`,
+      `SEASONAL_HTML_ATTRIBUTES = [\n${SEASONAL_HTML_ATTRIBUTES.map((attribute) => `  "${attribute}",\n`).join("")}];`,
     );
+    expect(shared).toContain("link#rda-seasonal-favicon");
     expect(shared).toContain(`SEASONAL_SCOPE_ATTRIBUTE = "${SEASONAL_SCOPE_ATTRIBUTE}"`);
     expect(shared).toContain("script#rda-seasonal-theme");
 
@@ -879,60 +930,169 @@ test.describe("seasonal theme: pure gating logic", () => {
       expect(readFileSync(resolve(process.cwd(), script), "utf8"), script).toContain("suppressSeasonalTheme(page)");
     }
 
-    // The visual-capture fallback (hideFloatingThirdPartyWidgets) drops all three gates too.
+    // The visual-capture fallback (hideFloatingThirdPartyWidgets) drops every gate too.
     const helpers = readFileSync(resolve(process.cwd(), "tests/support/qa-helpers.ts"), "utf8");
-    expect(helpers).toContain("[SEASONAL_THEME_ATTRIBUTE, SEASONAL_FLYBY_ATTRIBUTE, SEASONAL_PEAK_ATTRIBUTE]");
+    expect(helpers).toContain("[...SEASONAL_HTML_ATTRIBUTES]");
     expect(readFileSync(resolve(process.cwd(), "scripts/refresh-live-baselines.mjs"), "utf8")).toContain(
       "}, SEASONAL_HTML_ATTRIBUTES)",
     );
   });
 
-  test("peakOn is Christmas Day (December 25), inside the window", () => {
-    expect(christmas2026.peakOn).toBe("2026-12-25");
-    expect(christmas2026.peakOn.slice(5)).toBe("12-25");
-    expect(christmas2026.peakOn >= christmas2026.startsOn).toBe(true);
-    expect(christmas2026.peakOn <= christmas2026.endsOn).toBe(true);
+  test("the phases run advent, then Christmas Eve and Day, then the New Year week", () => {
+    expect(christmas2026.eveOn).toBe("2026-12-24");
+    expect(christmas2026.newYearOn).toBe("2026-12-26");
+    expect(christmas2026.startsOn < christmas2026.eveOn).toBe(true);
+    expect(christmas2026.eveOn < christmas2026.newYearOn).toBe(true);
+    expect(christmas2026.newYearOn <= christmas2026.endsOn).toBe(true);
+
+    expect(getSeasonalPhase(christmas2026, "2026-11-27")).toBe("advent");
+    expect(getSeasonalPhase(christmas2026, "2026-12-23")).toBe("advent");
+    expect(getSeasonalPhase(christmas2026, "2026-12-24")).toBe("eve");
+    expect(getSeasonalPhase(christmas2026, "2026-12-25")).toBe("eve");
+    expect(getSeasonalPhase(christmas2026, "2026-12-26")).toBe("newyear");
+    expect(getSeasonalPhase(christmas2026, "2026-12-31")).toBe("newyear");
   });
 
-  test("inline <head> script marks the peak day on the academy calendar only", () => {
+  test("dayparts follow Roseville's sunset: dusk is the hour around it, night runs to sunrise", () => {
+    // Sunsets are weekly constants around 4:45 pm and later each week from mid-December.
+    for (const [date, minutes] of christmas2026.sunsets) {
+      expect(minutes, date).toBeGreaterThanOrEqual(16 * 60 + 40);
+      expect(minutes, date).toBeLessThanOrEqual(16 * 60 + 55);
+    }
+    const date = "2026-12-10";
+    const sunset = getSeasonalSunset(christmas2026, date);
+    expect(sunset).toBe(16 * 60 + 43);
+
+    expect(getSeasonalDaypart(christmas2026, date, christmas2026.sunrise - 1)).toBe("night");
+    expect(getSeasonalDaypart(christmas2026, date, christmas2026.sunrise)).toBe("day");
+    expect(getSeasonalDaypart(christmas2026, date, 12 * 60)).toBe("day");
+    expect(getSeasonalDaypart(christmas2026, date, sunset - SEASONAL_DUSK_WINDOW_MINUTES - 1)).toBe("day");
+    expect(getSeasonalDaypart(christmas2026, date, sunset - SEASONAL_DUSK_WINDOW_MINUTES)).toBe("dusk");
+    expect(getSeasonalDaypart(christmas2026, date, sunset)).toBe("dusk");
+    expect(getSeasonalDaypart(christmas2026, date, sunset + SEASONAL_DUSK_WINDOW_MINUTES - 1)).toBe("dusk");
+    expect(getSeasonalDaypart(christmas2026, date, sunset + SEASONAL_DUSK_WINDOW_MINUTES)).toBe("night");
+    expect(getSeasonalDaypart(christmas2026, date, 23 * 60 + 59)).toBe("night");
+    expect(getSeasonalDaypart(christmas2026, date, 0)).toBe("night");
+
+    // Local clock, not the host's: 01:00 UTC on Dec 11 is 17:00 on Dec 10 in Roseville.
+    expect(getSeasonalLocalClock(new Date("2026-12-11T01:00:00Z"), christmas2026.timeZone)).toEqual({
+      date: "2026-12-10",
+      minutes: 17 * 60,
+    });
+  });
+
+  test("inline <head> script sets the phase and daypart on the academy's clock", () => {
     const script = buildSeasonalThemeScript(christmas2026);
-    const peak = (now: string, env: Partial<FakeEnvironment> = {}) => {
+    const arc = (now: string, env: Partial<FakeEnvironment> = {}) => {
       const state = runInlineScript(script, now, { sessionStorage: {}, ...env });
 
-      return { peak: state.attributes.has(SEASONAL_PEAK_ATTRIBUTE), state };
+      return {
+        daypart: state.attributes.get(SEASONAL_DAYPART_ATTRIBUTE),
+        phase: state.attributes.get(SEASONAL_PHASE_ATTRIBUTE),
+        state,
+      };
     };
 
-    // Dec 25 in Los Angeles, from just after midnight to just before the next one.
-    const early = peak("2026-12-25T00:05:00-08:00");
-    expect(early.peak).toBe(true);
-    expect(early.state.attributes.get(SEASONAL_PEAK_ATTRIBUTE)).toBe("");
-    expect(early.state.attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe("christmas");
-    expect(early.state.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(true);
-    // 23:30 Pacific is already Dec 26 in UTC.
-    expect(peak("2026-12-26T07:30:00Z").peak).toBe(true);
+    // Phase boundaries at local midnight, including when UTC is already a day ahead.
+    expect(arc("2026-12-23T23:59:00-08:00").phase).toBe("advent");
+    expect(arc("2026-12-24T07:59:00Z").phase).toBe("advent");
+    expect(arc("2026-12-24T00:00:00-08:00").phase).toBe("eve");
+    expect(arc("2026-12-25T23:59:00-08:00").phase).toBe("eve");
+    expect(arc("2026-12-26T07:59:00Z").phase).toBe("eve");
+    expect(arc("2026-12-26T00:00:00-08:00").phase).toBe("newyear");
+    expect(arc("2026-12-31T23:59:00-08:00").phase).toBe("newyear");
+    // Jan 1 local midnight: the season is over and nothing is set at all.
+    expect([...arc("2027-01-01T00:00:00-08:00").state.attributes.keys()]).toEqual([]);
 
-    // Dec 24 Pacific, including when it is already Dec 25 in UTC.
-    const dayBefore = peak("2026-12-24T23:59:00-08:00");
-    expect(dayBefore.peak).toBe(false);
-    expect(dayBefore.state.attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe("christmas");
-    expect(peak("2026-12-25T03:00:00Z").peak).toBe(false);
-    expect(peak(MID_SEASON).peak).toBe(false);
-    // The day after is still in season, just not the peak.
-    expect(peak("2026-12-26T10:00:00-08:00").peak).toBe(false);
+    // Dusk window edges on Dec 10 (sunset 16:43): 16:13 to 17:12.
+    expect(arc("2026-12-10T16:12:00-08:00").daypart).toBe("day");
+    expect(arc("2026-12-10T16:13:00-08:00").daypart).toBe("dusk");
+    expect(arc("2026-12-10T17:12:00-08:00").daypart).toBe("dusk");
+    expect(arc("2026-12-10T17:13:00-08:00").daypart).toBe("night");
+    expect(arc("2026-12-10T07:04:00-08:00").daypart).toBe("night");
+    expect(arc("2026-12-10T07:05:00-08:00").daypart).toBe("day");
 
-    // Over: nothing at all.
-    expect([...peak("2027-01-01T00:05:00-08:00").state.attributes.keys()]).toEqual([]);
+    // The arc is re-checked while the tab stays open.
+    const open = arc("2026-12-10T16:00:00-08:00");
+    expect(open.state.intervals.map(({ delay }) => delay)).toEqual([SEASONAL_CLOCK_INTERVAL_MS]);
+    expect(open.daypart).toBe("day");
 
-    // Reduced motion keeps the (static) peak flourish but skips the flyby.
-    const reduced = peak("2026-12-25T12:00:00-08:00", { reducedMotion: true });
-    expect(reduced.peak).toBe(true);
+    // Motion: full by default, paused when the visitor paused it, still for
+    // reduced motion or Save-Data (which also skip the flyby).
+    expect(open.state.attributes.get(SEASONAL_MOTION_ATTRIBUTE)).toBe("full");
+    const paused = arc(MID_SEASON, { localStorage: { [SEASONAL_MOTION_STORAGE_KEY]: SEASONAL_MOTION_PAUSED } });
+    expect(paused.state.attributes.get(SEASONAL_MOTION_ATTRIBUTE)).toBe("paused");
+    const saveData = arc(MID_SEASON, { saveData: true });
+    expect(saveData.state.attributes.get(SEASONAL_MOTION_ATTRIBUTE)).toBe("still");
+    expect(saveData.state.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(false);
+    // Until the garland's reveal has run in this tab, the lights start dark.
+    expect(open.state.attributes.get(SEASONAL_REVEAL_ATTRIBUTE)).toBe("");
+    const revealed = arc(MID_SEASON, { sessionStorage: { [getSeasonalRevealStorageKey(christmas2026)]: "1" } });
+    expect(revealed.state.attributes.has(SEASONAL_REVEAL_ATTRIBUTE)).toBe(false);
+    expect(saveData.state.attributes.has(SEASONAL_REVEAL_ATTRIBUTE)).toBe(false);
+    const reduced = arc(PEAK_DAY, { reducedMotion: true });
+    expect(reduced.state.attributes.has(SEASONAL_REVEAL_ATTRIBUTE)).toBe(false);
+    expect(reduced.phase).toBe("eve");
+    expect(reduced.state.attributes.get(SEASONAL_MOTION_ATTRIBUTE)).toBe("still");
     expect(reduced.state.attributes.has(SEASONAL_FLYBY_ATTRIBUTE)).toBe(false);
 
-    // Opted out: no gate at all, peak included.
-    const optedOut = peak("2026-12-25T12:00:00-08:00", {
-      localStorage: { [SEASONAL_OPT_OUT_STORAGE_KEY]: SEASONAL_OPT_OUT_VALUE },
-    });
+    // Opted out: no gate at all, arc included.
+    const optedOut = arc(PEAK_DAY, { localStorage: { [SEASONAL_OPT_OUT_STORAGE_KEY]: SEASONAL_OPT_OUT_VALUE } });
     expect([...optedOut.state.attributes.keys()]).toEqual([]);
+    expect(optedOut.state.intervals).toEqual([]);
+  });
+
+  test("preview parameters: ?season=christmas previews, &phase/&daypart pin, ?season=off and auto", () => {
+    const script = buildSeasonalThemeScript(christmas2026);
+
+    // Out of season, a preview turns the layer on and is remembered for the tab.
+    const session: Record<string, string> = {};
+    const local: Record<string, string> = { [SEASONAL_OPT_OUT_STORAGE_KEY]: SEASONAL_OPT_OUT_VALUE };
+    const preview = runInlineScript(script, AFTER_SEASON, {
+      localStorage: local,
+      search: "?season=christmas&phase=newyear&daypart=night",
+      sessionStorage: session,
+    });
+    expect(preview.attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe("christmas");
+    expect(preview.attributes.get(SEASONAL_PHASE_ATTRIBUTE)).toBe("newyear");
+    expect(preview.attributes.get(SEASONAL_DAYPART_ATTRIBUTE)).toBe("night");
+    expect(session[SEASONAL_PREVIEW_STORAGE_KEY]).toBe("christmas");
+    // Previewing clears an earlier opt-out.
+    expect(local[SEASONAL_OPT_OUT_STORAGE_KEY]).toBeUndefined();
+
+    const later = runInlineScript(script, AFTER_SEASON, { sessionStorage: session });
+    expect(later.attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe("christmas");
+    // Unknown pins are ignored in favour of the clock.
+    const bogus = runInlineScript(script, MID_SEASON, { search: "?phase=summer&daypart=noon" });
+    expect(bogus.attributes.get(SEASONAL_PHASE_ATTRIBUTE)).toBe("advent");
+    expect(bogus.attributes.get(SEASONAL_DAYPART_ATTRIBUTE)).toBe("day");
+
+    // ?season=off opts the browser out (and pins nothing), ?season=auto resets.
+    const offStore: Record<string, string> = {};
+    const offSession: Record<string, string> = { [SEASONAL_PREVIEW_STORAGE_KEY]: "christmas" };
+    const off = runInlineScript(script, MID_SEASON, {
+      localStorage: offStore,
+      search: "?season=off&phase=eve",
+      sessionStorage: offSession,
+    });
+    expect([...off.attributes.keys()]).toEqual([]);
+    expect(offStore[SEASONAL_OPT_OUT_STORAGE_KEY]).toBe(SEASONAL_OPT_OUT_VALUE);
+    // ...and ends a running preview.
+    expect(offSession).toEqual({});
+    expect(runInlineScript(script, MID_SEASON, { localStorage: offStore }).attributes.size).toBe(0);
+
+    const autoSession: Record<string, string> = { [SEASONAL_PREVIEW_STORAGE_KEY]: "christmas" };
+    const auto = runInlineScript(script, AFTER_SEASON, {
+      localStorage: offStore,
+      search: "?season=auto",
+      sessionStorage: autoSession,
+    });
+    expect([...auto.attributes.keys()]).toEqual([]);
+    expect(offStore).toEqual({});
+    expect(autoSession).toEqual({});
+    expect(runInlineScript(script, MID_SEASON, { localStorage: offStore }).attributes.get(SEASONAL_THEME_ATTRIBUTE)).toBe(
+      "christmas",
+    );
   });
 });
 
@@ -944,16 +1104,17 @@ test.describe("seasonal theme: calendar window in the browser", () => {
     await isolate(context);
   });
 
-  for (const { expected, peak = false, when } of [
+  for (const { daypart = null, expected, phase = null, when } of [
     { expected: false, when: "2026-11-26T23:30:00-08:00" },
-    { expected: true, when: "2026-11-27T00:05:00-08:00" },
-    { expected: true, when: "2026-12-24T23:30:00-08:00" },
-    { expected: true, peak: true, when: "2026-12-25T00:05:00-08:00" },
-    { expected: true, peak: true, when: "2026-12-25T23:30:00-08:00" },
-    { expected: true, when: "2026-12-31T23:30:00-08:00" },
+    { daypart: "night", expected: true, phase: "advent", when: "2026-11-27T00:05:00-08:00" },
+    { daypart: "night", expected: true, phase: "advent", when: "2026-12-23T23:30:00-08:00" },
+    { daypart: "night", expected: true, phase: "eve", when: "2026-12-24T00:05:00-08:00" },
+    { daypart: "dusk", expected: true, phase: "eve", when: "2026-12-25T16:30:00-08:00" },
+    { daypart: "night", expected: true, phase: "newyear", when: "2026-12-26T00:05:00-08:00" },
+    { daypart: "night", expected: true, phase: "newyear", when: "2026-12-31T23:30:00-08:00" },
     { expected: false, when: "2027-01-01T00:05:00-08:00" },
   ]) {
-    test(`${when} Pacific is ${expected ? "on" : "off"}${peak ? " (peak day)" : ""}`, async ({ page }) => {
+    test(`${when} Pacific is ${expected ? `on (${phase}, ${daypart})` : "off"}`, async ({ page }) => {
       test.skip(expected && RETIRED, RETIRED_REASON);
       const assetRequests = trackSeasonalAssetRequests(page);
 
@@ -965,7 +1126,8 @@ test.describe("seasonal theme: calendar window in the browser", () => {
       }
 
       expect(await seasonAttribute(page)).toBe("christmas");
-      expect(await page.locator("html").getAttribute(SEASONAL_PEAK_ATTRIBUTE)).toBe(peak ? "" : null);
+      expect(await page.locator("html").getAttribute(SEASONAL_PHASE_ATTRIBUTE)).toBe(phase);
+      expect(await page.locator("html").getAttribute(SEASONAL_DAYPART_ATTRIBUTE)).toBe(daypart);
       await scrollToBottom(page);
       await expect(page.locator(".rda-seasonal-footer")).toBeVisible();
       await expect(mascotButton(page)).toBeVisible();
@@ -1053,35 +1215,46 @@ test.describe("seasonal theme: decorations while on", () => {
     expect(courseFlakes.every(({ content }) => content !== "none")).toBe(true);
   });
 
-  test("decorations are hidden from assistive tech, text-free, and the mascot is the only control", async ({ page }) => {
+  test("decorations are hidden from assistive tech, text-free but for the greeting, and the only controls are the pause buttons and the mascot", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 900, width: 1440 });
     await openAt(page, "/", MID_SEASON);
 
     const report = await page.evaluate(() => {
       const seasonal = Array.from(document.querySelectorAll<HTMLElement>("[data-rda-seasonal]"));
       const focusableSelector =
         'a[href], button, input, select, textarea, iframe, [contenteditable="true"], [tabindex]:not([tabindex="-1"]), svg[focusable="true"]';
-      const focusables = seasonal.flatMap((root) => [
-        ...(root.matches(focusableSelector) ? [root] : []),
-        ...Array.from(root.querySelectorAll<HTMLElement | SVGElement>(focusableSelector)),
-      ]);
+      // Nested roots (the footer's pause button inside the footer decor) count once.
+      const focusables = [
+        ...new Set(
+          seasonal.flatMap((root) => [
+            ...(root.matches(focusableSelector) ? [root] : []),
+            ...Array.from(root.querySelectorAll<HTMLElement | SVGElement>(focusableSelector)),
+          ]),
+        ),
+      ];
       const svgs = seasonal.flatMap((root) => Array.from(root.querySelectorAll("svg")));
 
       return {
         focusables: focusables.map((element) => element.getAttribute("aria-label") || element.tagName),
-        innerText: seasonal.map((root) => root.innerText.trim()).filter(Boolean),
+        innerText: seasonal.map((root) => root.innerText.trim().replace(/\s+/gu, " ")).filter(Boolean),
         svgCount: svgs.length,
         svgsExposed: svgs.filter((svg) => !svg.closest('[aria-hidden="true"]')).length,
         svgsFocusable: svgs.filter((svg) => svg.getAttribute("focusable") !== "false").length,
-        textContent: seasonal.map((root) => (root.textContent ?? "").trim()).filter(Boolean),
+        textContent: seasonal.map((root) => (root.textContent ?? "").trim().replace(/\s+/gu, " ")).filter(Boolean),
       };
     });
 
     expect(report.svgCount).toBeGreaterThan(0);
     expect(report.svgsExposed).toBe(0);
     expect(report.svgsFocusable).toBe(0);
-    expect(report.innerText).toEqual([]);
-    expect(report.textContent).toEqual([]);
-    expect(report.focusables).toEqual([MASCOT_LABEL]);
+    // The footer greeting is the one piece of text: the advent line is the
+    // only one shown, and it makes no claims (no hours, offers or closures).
+    expect(report.innerText).toEqual(["Happy holidays from all of us at Roseville Dental Academy"]);
+    expect(report.textContent).toHaveLength(1);
+    expect(report.textContent[0]).toMatch(/^Happy holidays ?Merry Christmas ?Happy New Year ?from all of us at Roseville Dental Academy$/u);
+    expect([...report.focusables].sort()).toEqual([MASCOT_LABEL, "Pause holiday animations", "Pause holiday animations"].sort());
   });
 
   test("mascot button is reachable with Tab, shows a focus ring, and answers Enter and Space", async ({ page }) => {
@@ -1189,7 +1362,7 @@ test.describe("seasonal theme: first-visit banner flyby", () => {
     const html = page.locator("html");
 
     await expect(html).toHaveAttribute(SEASONAL_FLYBY_ATTRIBUTE, "");
-    await expect(html).not.toHaveAttribute(SEASONAL_PEAK_ATTRIBUTE, /.*/);
+    await expect(html).toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, "advent");
 
     // Inline flakes in the banner sky, not a ::after mask.
     const sky = page.locator(`.rda-promo-banner > [data-rda-seasonal="banner"]`);
@@ -1276,7 +1449,7 @@ test.describe("seasonal theme: first-visit banner flyby", () => {
   });
 });
 
-test.describe("seasonal theme: peak day (Christmas)", () => {
+test.describe("seasonal theme: eve phase (Christmas Eve and Day)", () => {
   test.skip(RETIRED, RETIRED_REASON);
 
   test.beforeEach(async ({ context }) => {
@@ -1321,7 +1494,7 @@ test.describe("seasonal theme: peak day (Christmas)", () => {
     await openPinned(page, PEAK_DAY, 1280);
     const html = page.locator("html");
 
-    await expect(html).toHaveAttribute(SEASONAL_PEAK_ATTRIBUTE, "");
+    await expect(html).toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, "eve");
     await expect(html).toHaveAttribute(SEASONAL_FLYBY_ATTRIBUTE, "");
 
     const wide = await star(page);
@@ -1361,13 +1534,13 @@ test.describe("seasonal theme: peak day (Christmas)", () => {
     }
   });
 
-  test("the day before there is no star, no second flurry and no steam", async ({ page }) => {
+  test("in advent (Dec 23) there is no star, no second flurry and no steam", async ({ page }) => {
     await openPinned(page, DAY_BEFORE_PEAK, 1440);
     const html = page.locator("html");
 
     await expect(html).toHaveAttribute(SEASONAL_THEME_ATTRIBUTE, "christmas");
     await expect(html).toHaveAttribute(SEASONAL_FLYBY_ATTRIBUTE, "");
-    await expect(html).not.toHaveAttribute(SEASONAL_PEAK_ATTRIBUTE, /.*/);
+    await expect(html).toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, "advent");
     expect((await star(page)).display).toBe("none");
     await expect
       .poll(() => animationNames(page, ".rda-seasonal-banner-flake:not(.rda-seasonal-banner-flake-peak) >> nth=0"))
@@ -1383,6 +1556,153 @@ test.describe("seasonal theme: peak day (Christmas)", () => {
   });
 });
 
+test.describe("seasonal theme: lit hero, pause control and favicon", () => {
+  test.skip(RETIRED, RETIRED_REASON);
+
+  test.beforeEach(async ({ context }) => {
+    await isolate(context);
+  });
+
+  const PAUSE_LABEL = "Pause holiday animations";
+
+  function box(page: Page, selector: string) {
+    return page.locator(selector).first().evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+
+      return { bottom: rect.bottom, display: style.display, left: rect.left, right: rect.right, top: rect.top };
+    });
+  }
+
+  const overlaps = (a: { bottom: number; left: number; right: number; top: number }, b: typeof a) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+  for (const viewport of [
+    { height: 900, width: 1440 },
+    { height: 768, width: 1024 },
+    { height: 844, width: 390 },
+  ]) {
+    test(`the garland (or phone valance) is lit, decorative and clear of the FAB and marquee at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await openAt(page, "/", "2026-12-10T17:30:00-08:00");
+      const html = page.locator("html");
+      await expect(html).toHaveAttribute(SEASONAL_DAYPART_ATTRIBUTE, "night");
+      await expect(html).toHaveAttribute(SEASONAL_MOTION_ATTRIBUTE, "full");
+
+      const phone = viewport.width < 640;
+      const piece = phone ? ".rda-seasonal-valance" : ".rda-seasonal-garland";
+      await expect(page.locator(piece)).toBeVisible();
+      // Phones keep the card garland too (below the first screen); wider screens drop the valance.
+      if (!phone) await expect(page.locator(".rda-seasonal-valance")).toBeHidden();
+      await expect(page.locator(piece)).toHaveAttribute("aria-hidden", "true");
+      expect(await page.locator(`${piece} .rda-bulb`).count()).toBeGreaterThanOrEqual(12);
+      await expect(page.locator(".rda-seasonal-snow")).toHaveAttribute("aria-hidden", "true");
+      // At most 40 flakes (20 on phones): the canvas is the only snow layer.
+      await expect(page.locator(".rda-seasonal-snow")).toHaveCount(1);
+
+      const art = await box(page, piece);
+      for (const other of [".rda-whatsapp-fab", ".ac-ticker"]) {
+        if ((await page.locator(other).count()) === 0) continue;
+        const target = await box(page, other);
+        if (target.display === "none") continue;
+        expect(overlaps(art, target), `${piece} vs ${other}`).toBe(false);
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        "horizontal overflow",
+      ).toBe(true);
+    });
+  }
+
+  test("Pause holiday animations stops every loop, remembers the choice, and plays again", async ({ page }) => {
+    await page.setViewportSize({ height: 900, width: 1440 });
+    await openAt(page, "/", MID_SEASON);
+    const html = page.locator("html");
+    const toggle = page.getByRole("button", { exact: true, name: PAUSE_LABEL }).first();
+
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect
+      // After the once-per-session lights-on reveal, the bulbs twinkle.
+      .poll(() => animationNames(page, ".rda-seasonal-garland .rda-bulb-halo", { running: true }), { timeout: 15_000 })
+      .toContain("rda-seasonal-bulb-twinkle");
+
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(html).toHaveAttribute(SEASONAL_MOTION_ATTRIBUTE, "paused");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate((key) => window.localStorage.getItem(key), SEASONAL_MOTION_STORAGE_KEY)).toBe(
+      SEASONAL_MOTION_PAUSED,
+    );
+    await expect
+      .poll(async () => (await runningSeasonalAnimations(page)).filter(({ infinite }) => infinite))
+      .toEqual([]);
+    // Both pause buttons agree.
+    await expect(page.getByRole("button", { exact: true, name: PAUSE_LABEL }).last()).toHaveAttribute("aria-pressed", "true");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(html).toHaveAttribute(SEASONAL_MOTION_ATTRIBUTE, "paused");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await toggle.click();
+    await expect(html).toHaveAttribute(SEASONAL_MOTION_ATTRIBUTE, "full");
+    expect(await page.evaluate((key) => window.localStorage.getItem(key), SEASONAL_MOTION_STORAGE_KEY)).toBeNull();
+  });
+
+  test("reduced motion shows the finished, lit state with nothing moving and no pause button", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ height: 900, width: 1440 });
+    await openAt(page, "/", MID_SEASON);
+
+    await expect(page.locator("html")).toHaveAttribute(SEASONAL_MOTION_ATTRIBUTE, "still");
+    await expect(page.locator(".rda-seasonal-garland")).toBeVisible();
+    await expect(page.locator(".rda-seasonal-garland")).not.toHaveAttribute("data-rda-reveal", /.*/);
+    expect(
+      await page.locator(".rda-seasonal-garland .rda-bulb-core").first().evaluate((element) => window.getComputedStyle(element).opacity),
+    ).not.toBe("0");
+    // Nothing to pause: both buttons are out of the page (and the accessibility tree).
+    await expect(page.locator(".rda-seasonal-motion-toggle")).toHaveCount(2);
+    await expect(page.locator(".rda-seasonal-motion-toggle").first()).toBeHidden();
+    await expect(page.getByRole("button", { exact: true, name: PAUSE_LABEL })).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(await runningSeasonalAnimations(page)).toEqual([]);
+  });
+
+  test("the seasonal favicon is added while the season is on", async ({ page }) => {
+    await openAt(page, "/", MID_SEASON);
+    await expect(page.locator("link#rda-seasonal-favicon")).toHaveAttribute("href", christmas2026.favicon);
+    await expect(page.locator("head link[rel~='icon']").last()).toHaveAttribute("id", "rda-seasonal-favicon");
+    const response = await page.request.get(`${localOrigin}${christmas2026.favicon}`);
+    expect(response.ok()).toBe(true);
+  });
+
+  test("?season=christmas previews any date with a pinned phase; ?season=off turns it off for the browser", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(AFTER_SEASON));
+    const html = page.locator("html");
+
+    await open(page, "/?season=christmas&phase=eve&daypart=dusk");
+    await expect(html).toHaveAttribute(SEASONAL_THEME_ATTRIBUTE, "christmas");
+    await expect(html).toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, "eve");
+    await expect(html).toHaveAttribute(SEASONAL_DAYPART_ATTRIBUTE, "dusk");
+
+    // The preview sticks for the tab; pins do not.
+    await open(page, "/contact");
+    await expect(html).toHaveAttribute(SEASONAL_THEME_ATTRIBUTE, "christmas");
+    await expect(html).toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, "newyear");
+
+    await page.clock.setFixedTime(new Date(MID_SEASON));
+    await open(page, "/?season=off&phase=eve");
+    await expect(html).not.toHaveAttribute(SEASONAL_THEME_ATTRIBUTE, /.*/);
+    await expect(html).not.toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, /.*/);
+    await open(page, "/");
+    await expect(html).not.toHaveAttribute(SEASONAL_THEME_ATTRIBUTE, /.*/);
+
+    await open(page, "/?season=auto");
+    await expect(html).toHaveAttribute(SEASONAL_THEME_ATTRIBUTE, "christmas");
+    await expect(html).toHaveAttribute(SEASONAL_PHASE_ATTRIBUTE, "advent");
+  });
+});
+
 test.describe("seasonal theme: hero sprig and falling flake", () => {
   test.skip(RETIRED, RETIRED_REASON);
 
@@ -1390,9 +1710,20 @@ test.describe("seasonal theme: hero sprig and falling flake", () => {
     await isolate(context);
   });
 
+  // The home hero hands both to the lit card garland, the phone valance and the
+  // snowfall; inner-page heroes keep them.
+  test("on the home hero the garland and snowfall replace the bough and lone flake", async ({ page }) => {
+    for (const width of [1280, 768, 390]) {
+      await page.setViewportSize({ height: 900, width });
+      await openAt(page, "/", MID_SEASON);
+      expect((await heroArt(page, "::before"))!.display, `${width}px`).toBe("none");
+      expect((await heroArt(page, "::after"))!.display, `${width}px`).toBe("none");
+    }
+  });
+
   test("a sprig sits in the corner and one flake falls once, then is gone", async ({ page }) => {
     await page.setViewportSize({ height: 900, width: 1280 });
-    await openAt(page, "/", MID_SEASON);
+    await openAt(page, "/infection-control", MID_SEASON);
 
     const sprig = (await heroArt(page, "::before"))!;
     expect(sprig.content).toBe('""');
@@ -1410,8 +1741,8 @@ test.describe("seasonal theme: hero sprig and falling flake", () => {
     await finishHeroFlake(page);
     await expect.poll(async () => (await heroArt(page, "::after"))!.opacity).toBe("0");
 
-    // Hover sways the sprig once.
-    await page.locator(".rda-home-hero").first().hover();
+    // Hovering the hero copy sways the sprig once.
+    await page.locator(".rda-home-hero-copy").first().hover();
     await expect.poll(async () => (await heroArt(page, "::before"))!.animations.map(({ name }) => name)).toEqual([
       "rda-seasonal-sway",
     ]);
@@ -1420,7 +1751,7 @@ test.describe("seasonal theme: hero sprig and falling flake", () => {
   for (const viewport of layoutWidths) {
     test(`sprig and falling flake stay clear of hero text and controls at ${viewport.width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
-      await openAt(page, "/", MID_SEASON);
+      await openAt(page, "/infection-control", MID_SEASON);
       await expect.poll(async () => (await heroArt(page, "::before"))?.content).toBe('""');
 
       const sprig = (await heroArt(page, "::before"))!;
@@ -1438,7 +1769,7 @@ test.describe("seasonal theme: hero sprig and falling flake", () => {
         ],
         boxes: false,
         exclude: "",
-        root: ".rda-home-hero",
+        root: ".ac-course-hero",
         tolerance: 1,
       });
 
@@ -1741,7 +2072,14 @@ test.describe("seasonal theme: footer mascot", () => {
 
     await expect(footerDecor(page)).not.toHaveAttribute("data-rda-awake", /.*/);
     const loops = await loopNames();
-    expect(loops).toEqual(["rda-seasonal-bop", "rda-seasonal-drift", "rda-seasonal-twirl"]);
+    // The greeting's foil sheen and the wreath's glow loop too (wide screens).
+    expect(loops).toEqual([
+      "rda-seasonal-bop",
+      "rda-seasonal-drift",
+      "rda-seasonal-foil-text",
+      "rda-seasonal-twirl",
+      "rda-seasonal-wreath-breathe",
+    ]);
     // Blinks are scheduled by JS (data-rda-blink), not an endless CSS loop.
     expect(loops).not.toContain("rda-seasonal-blink");
     expect(await playStates()).toEqual(["paused"]);
@@ -2243,7 +2581,7 @@ test.describe("seasonal theme: opt-out and parity", () => {
     await assertNoNotFoundMascot(page);
   });
 
-  test("decorations add no text to the homepage", async ({ browser }) => {
+  test("decorations add no text to the homepage beyond the footer greeting", async ({ browser }) => {
     test.skip(RETIRED, RETIRED_REASON);
 
     async function bodyText(seasonal: boolean) {
@@ -2273,7 +2611,10 @@ test.describe("seasonal theme: opt-out and parity", () => {
     const off = await bodyText(false);
 
     expect(on.length).toBeGreaterThan(500);
-    expect(on).toBe(off);
+    // The footer greeting is the layer's only words; everything else matches.
+    const greeting = " Happy holidays from all of us at Roseville Dental Academy";
+    expect(on).toContain(greeting);
+    expect(on.replace(greeting, "")).toBe(off);
   });
 });
 
@@ -2347,7 +2688,7 @@ test.describe("seasonal theme: layout safety", () => {
       await mascotButton(page).scrollIntoViewIfNeeded();
       await expect(mascotButton(page)).toBeVisible();
 
-      expect(await page.locator("html").getAttribute(SEASONAL_PEAK_ATTRIBUTE)).toBe(peak ? "" : null);
+      expect(await page.locator("html").getAttribute(SEASONAL_PHASE_ATTRIBUTE)).toBe(peak ? "eve" : "advent");
 
       const arts = await page.evaluate(() =>
         Array.from(document.querySelectorAll<Element>(".rda-seasonal-gifts-art, .rda-seasonal-mascot-art")).map(

@@ -9,11 +9,9 @@ import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import frozenManifest from "@/snapshot/live/manifest.json";
 import { DENTAL_ASSISTING_PROMO_ID } from "@/lib/site-promo";
 import {
-  SEASONAL_FLYBY_ATTRIBUTE,
+  SEASONAL_HTML_ATTRIBUTES,
   SEASONAL_OPT_OUT_STORAGE_KEY,
   SEASONAL_OPT_OUT_VALUE,
-  SEASONAL_PEAK_ATTRIBUTE,
-  SEASONAL_THEME_ATTRIBUTE,
 } from "@/lib/site-seasonal";
 
 import fixtures from "./qa-routes.json";
@@ -825,7 +823,7 @@ async function hideFloatingThirdPartyWidgets(page: Page) {
       for (const attribute of attributes) {
         document.documentElement.removeAttribute(attribute);
       }
-    }, [SEASONAL_THEME_ATTRIBUTE, SEASONAL_FLYBY_ATTRIBUTE, SEASONAL_PEAK_ATTRIBUTE])
+    }, [...SEASONAL_HTML_ATTRIBUTES])
     .catch(() => undefined);
 }
 

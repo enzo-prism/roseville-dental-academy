@@ -13,7 +13,7 @@ const FLURRY: ReadonlyArray<{ peak?: boolean; tone: FlakeTone }> = [
  * Sits behind the promo banner text. A string of fairy lights hangs along the
  * top edge all season; the snowflakes only blow past while the <head> script
  * sets <html data-rda-season-flyby> (once per session); the gold star and the
- * second flurry only appear on the peak day (<html data-rda-season-peak>).
+ * second flurry only appear in the eve phase (<html data-rda-phase="eve">).
  */
 export function SeasonalBannerSky() {
   return (
