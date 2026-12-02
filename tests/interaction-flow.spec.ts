@@ -1520,7 +1520,7 @@ test.describe("live-style interaction flows", () => {
         analyticsWindow.__rdaTestVercelEvents = [];
       });
 
-      await form.getByRole("button", { name: landingPage.primaryCtaLabel }).click();
+      await form.locator('button[type="submit"]').click();
       await expect(page.locator('[data-rda-lead-form-error="true"]')).toBeVisible();
 
       const eventNames = await page.evaluate(() => {
@@ -2102,7 +2102,7 @@ test.describe("live-style interaction flows", () => {
       await enrollForm.locator("label.rda-ad-form-consent").click();
       await expect(enrollForm.locator('input[name="Consent to contact"]')).toBeChecked();
       await enrollForm.locator(".ac-pill", { hasText: "Facebook or Instagram ad" }).click();
-      await enrollForm.getByRole("button", { name: enrollPage.primaryCtaLabel }).click();
+      await enrollForm.locator('button[type="submit"]').click();
       await expect(page.getByText("Request sent")).toBeVisible();
       await expect.poll(() => enrollRequestUrl).toContain("mpqgyjjg");
 

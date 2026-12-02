@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 import { adLandingPages, isPaidTrafficLanderSlug } from "@/lib/ad-landing-pages";
+import type { PublishedCourseScheduleStatus } from "@/lib/published-course-schedule";
 import { siteContact } from "@/lib/site-data";
 import { socialChannelPages } from "@/lib/social-channel-data";
 import {
@@ -603,7 +604,17 @@ for (const landingPage of adLandingPages) {
       mismatches.push(`${landingPage.path} attribution hidden fields are missing`);
     }
 
-    if (!result.submitText.includes(landingPage.primaryCtaLabel)) {
+    let expectedSubmitText = landingPage.primaryCtaLabel;
+    if (landingPage.slug === "dental-assisting-enroll") {
+      const status = await request.get(`${localOrigin}/api/course-schedule-status`);
+      expect(status.ok()).toBe(true);
+      const publication: PublishedCourseScheduleStatus = await status.json();
+      const hasOpenStart = publication.upcoming.some(
+        (entry) => entry.courseId === "dental-assisting-program" && entry.status === "open",
+      );
+      expectedSubmitText = hasOpenStart ? "Get enrollment info" : "Ask about the next start";
+    }
+    if (result.submitText.trim() !== expectedSubmitText) {
       mismatches.push(`${landingPage.path} primary CTA is missing from the form`);
     }
 
