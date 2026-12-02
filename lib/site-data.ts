@@ -1,3 +1,4 @@
+import { daLectureAnswer, daTuitionAnswer } from "@/lib/academy-catalog";
 import { frontOfficeInterests } from "@/lib/front-office-program";
 import { courseScheduleCourseDetails, courseScheduleNote, getAvailableCourseDateList, getNextCourseDateSentence, type CourseScheduleId } from "@/lib/course-schedule";
 import {
@@ -829,7 +830,7 @@ export const faqItems = [
   {
     question: "Do you accept financial aid?",
     answer:
-      "No. The academy does not offer traditional financial aid, but it does state that payment plans are available.",
+      "The academy does not list traditional financial aid. Ask admissions about current payment arrangements.",
   },
   {
     question: "Does submitting the online form reserve a seat?",
@@ -959,6 +960,14 @@ export const studentFaqHighlights = [
   {
     question: "What is the cancellation and refund policy?",
     answer: CANCELLATION_POLICY_PARAGRAPHS.join(" "),
+  },
+  {
+    question: "What does Dental Assisting tuition cover?",
+    answer: daTuitionAnswer,
+  },
+  {
+    question: "Are Dental Assisting lectures online?",
+    answer: `Chairside training is hands-on. ${daLectureAnswer}`,
   },
   {
     question: "Is full payment required for Infection Control?",
@@ -1170,7 +1179,7 @@ export const registrationCourseOptions: RegistrationCourseOption[] = [
     key: "dental-assisting",
     label: "Dental Assisting Training Program",
     price: "$2500.00",
-    note: `9-week, 210-hour program with online lectures, homework, chairside experience, and a 64-hour internship component. ${getNextCourseDateSentence("dental-assisting-program")}`,
+    note: `9-week, 210-hour program with lectures, homework, chairside experience, and a 64-hour internship component. ${getNextCourseDateSentence("dental-assisting-program")}`,
     icon: "graduation",
   },
   {
@@ -1200,7 +1209,7 @@ export const homeHero: HeroContent = {
   eyebrow: "Roseville Dental Academy",
   title: "Begin Your Career in Dental Assisting Now!",
   intro:
-    "Achieve certification in only 9 weeks with a smaller, hands-on training environment that feels personal, practical, and career-focused from day one.",
+    "Prepare for entry-level dental assisting in 9 weeks with a smaller, hands-on training environment that feels personal, practical, and career-focused from day one.",
   image: siteImages.hero,
   imageAlt: "Dental assisting student training at Roseville Dental Academy",
   slides: [
@@ -1252,7 +1261,7 @@ export const homePrimarySplit: SplitSectionContent = {
   eyebrow: "Signature program",
   copy: [
     "Our dental assisting program is designed for new students seeking entry-level dental assisting training.",
-    "The program is 9 weeks and 210 hours total, with online lectures, homework, chairside experience, and assigned externship hours.",
+    "The program is 9 weeks and 210 hours total, with lectures, homework, chairside experience, and assigned externship hours.",
     "Students complete a 64-hour internship component and receive resume and job assistance as part of the training path.",
   ],
   image: siteImages.programHero,
@@ -1494,7 +1503,7 @@ export const dentalProgramPage = {
     eyebrow: "Accelerated training",
     title: "Dental Assisting Program",
     intro:
-      "Entry-level dental assisting training for students age 16 and older, with online lectures, homework, chairside experience, assigned externship hours, and resume and job assistance.",
+      "Entry-level dental assisting training for students age 16 and older, with lectures, homework, chairside experience, assigned externship hours, and resume and job assistance.",
     image: siteImages.programHero,
     imageAlt: "Students learning chairside technique in the dental assisting program",
     pills: ["9 weeks", "210 hours", "64-hour internship"],
@@ -1528,7 +1537,7 @@ export const dentalProgramPage = {
     eyebrow: "Program overview",
     copy: [
       "Students receive dental assisting training with chairside experience and a 64-hour internship component.",
-      "The format combines online lectures, homework, chairside experience, and assigned externship hours across a 9-week, 210-hour schedule.",
+      "The format combines lectures, homework, chairside experience, and assigned externship hours across a 9-week, 210-hour schedule.",
     ],
     image: siteImages.programOverview,
     imageAlt: "Students practicing inside the operatory",

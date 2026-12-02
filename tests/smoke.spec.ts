@@ -2329,6 +2329,31 @@ test("local SEO landing pages serve indexable metadata, schema, and sitemap entr
   expect(mismatches).toEqual([]);
 });
 
+test("admissions answers agree across guides, FAQs and the AI-readable summary", async ({ page, request }) => {
+  const coursePath = "/dental-assisting-program";
+  for (const slug of ["how-to-become-a-dental-assistant-in-california", "dental-assisting-school-cost-california", "how-long-does-it-take-to-become-a-dental-assistant"]) {
+    await page.goto(`${localOrigin}/resources/${slug}`);
+    const guide = page.locator("main");
+    await expect(guide.locator("a[href$='/become_licensed_rda.shtml']")).toBeVisible();
+    await expect(guide.locator("a[href$='dap-registration-form.pdf']")).toBeVisible();
+    await expect(guide).not.toContainText(/bundles the certificates|combines online lectures/i);
+    await expect(guide.locator(`a[href="${coursePath}#quick-sign-up"]`)).toHaveText(/Ask about the next start date/);
+  }
+  await page.locator(`main a[href="${coursePath}#quick-sign-up"]`).click();
+  await expect(page.locator('#quick-sign-up input[name="course_interest"]')).toHaveValue(/Dental Assisting/i);
+
+  const summary = await (await request.get(`${localOrigin}/llms.txt`)).text();
+  const da = summary.split("\n").find((line) => line.startsWith("- [Dental Assisting Program]"));
+  expect(da).toContain("separate course selections");
+  expect(da).not.toMatch(/online lectures/i);
+
+  await page.goto(`${localOrigin}/radiation-safety`);
+  const decision = page.locator('[data-rda-course-decision="radiation-safety"]');
+  await expect(decision.getByRole("heading", { name: /X-ray certified near Sacramento/i })).toBeVisible();
+  await expect(decision.locator("a[href$='/course_rs.pdf']")).toBeVisible();
+  await expect(page.locator("#upcoming-classes")).toHaveText("Upcoming Class Dates");
+});
+
 test.afterAll(async () => {
   writeSuiteSummary("smoke.json", {
     generatedAt: new Date().toISOString(),

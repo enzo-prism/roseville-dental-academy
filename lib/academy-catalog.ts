@@ -49,6 +49,10 @@ export const dentalAssistingProgram: AcademyCourse = {
   tagline: "Start a dental career in 9 weeks",
 };
 
+// The admissions registration form lists the three certificate courses separately.
+export const daTuitionAnswer = `Tuition is ${dentalAssistingProgram.price} for nine weeks of dental assisting training, including chairside practice and a 64-hour internship. The registration form lists Infection Control, Radiation Safety and BLS/CPR as separate course selections. Ask admissions for an itemized total, including any materials or fees, before registering.`;
+export const daLectureAnswer = "Ask admissions to confirm how lectures are delivered for your class.";
+
 export const certificationCourses: AcademyCourse[] = [
   {
     blurb: "Initial or renewal BLS/CPR for healthcare providers with live skills practice.",

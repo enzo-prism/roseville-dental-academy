@@ -549,7 +549,7 @@ test("DA program hero lists upcoming weekday starts above the fold", async ({ pa
       await expect(nextClass).toHaveText(nextOpen ? formatOpenDateLabel("dental-assisting-program", nextOpen.isoDate) : "Ask admissions");
     }
 
-    await expect(course.locator('.ac-hero-actions a[href="#quick-sign-up"]')).toHaveText(/Ask about this course/);
+    await expect(course.locator('.ac-hero-actions a[href="#quick-sign-up"]')).toHaveText(nextOpen ? "Ask about this course" : "Ask about the next start date");
     await expect(page.locator("[data-rda-student-enroll-cta]")).toHaveCount(0);
 
     const geometry = await page.evaluate(() => {

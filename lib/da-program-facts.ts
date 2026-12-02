@@ -24,7 +24,7 @@ export const daProgramFacts = {
   minimumAge: 16,
   schedule:
     "1 class day (Monday, Friday, or Saturday — pick one) plus 1 assigned internship day",
-  format: "Online lectures, homework, chairside experience, and assigned externship hours",
+  format: "Lectures, homework, chairside experience, and assigned externship hours",
   cancellationPolicy: CANCELLATION_POLICY_SUMMARY,
 } as const;
 

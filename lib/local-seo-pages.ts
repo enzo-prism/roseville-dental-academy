@@ -86,7 +86,7 @@ export const localCities: LocalCity[] = [
         id: "sacramento-week",
         heading: "What a week looks like from Sacramento",
         paragraphs: [
-          "The program combines online lectures and homework with in-person chairside training, so some of each week's learning happens from home. You drive to Roseville for your one class day and for your assigned internship day.",
+          "The program combines lectures and homework with in-person chairside training. Ask admissions about the lecture format for your class. You drive to Roseville for your one class day and for your assigned internship day.",
           "Over 9 weeks that adds up to 210 hours of training, including the 64-hour internship. Class days are Monday, Friday, or Saturday — separate schedules, and you attend one of them.",
         ],
       },
@@ -377,7 +377,7 @@ export const localHubFaqs: SeoFaq[] = [
   {
     question: "How often do students need to come to Roseville?",
     answer:
-      "The program is 1 class day a week (Monday, Friday, or Saturday — pick one) plus 1 assigned internship day, for 9 weeks and 210 hours total. Lectures and homework are also completed online.",
+      "The program is 1 class day a week (Monday, Friday, or Saturday — pick one) plus 1 assigned internship day, for 9 weeks and 210 hours total. Ask admissions about lecture delivery for your class.",
   },
   {
     question: "How were the drive times on these pages measured?",

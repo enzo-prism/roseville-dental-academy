@@ -23,7 +23,7 @@ const COURSE_SCHEMA_BY_PATH: Record<
     name: string;
     description: string;
     courseCode?: string;
-    courseMode: "Blended" | "Onsite";
+    courseMode?: "Blended" | "Onsite";
     price: number;
     scheduleId: CourseScheduleId;
     timeRequired?: string;
@@ -33,8 +33,7 @@ const COURSE_SCHEMA_BY_PATH: Record<
   "/dental-assisting-program": {
     name: "Dental Assisting Program",
     description:
-      "Nine-week, 210-hour dental assisting training with online lectures, hands-on chairside instruction, resume and job assistance, and a 64-hour internship.",
-    courseMode: "Blended",
+      "Nine-week, 210-hour dental assisting training with lectures, hands-on chairside instruction, resume and job assistance, and a 64-hour internship.",
     price: 2500,
     scheduleId: "dental-assisting-program",
     timeRequired: "PT210H",
@@ -239,7 +238,7 @@ function buildCourseLocation(): JsonLdValue {
 
 function buildCourseInstances(
   scheduleId: CourseScheduleId,
-  courseMode: "Blended" | "Onsite",
+  courseMode?: "Blended" | "Onsite",
   courseWorkload?: string,
   duration?: string,
 ): JsonLdValue[] {
@@ -249,7 +248,7 @@ function buildCourseInstances(
     .filter((entry) => entry.status !== "full")
     .map((entry) => ({
       "@type": "CourseInstance",
-      courseMode,
+      ...(courseMode ? { courseMode } : {}),
       startDate: entry.isoDate,
       location: scheduleId === "dental-front-desk-program"
         ? { "@type": "Place", name: "Sacramento Dental Medicine", url: "https://sacramentodentalmedicine.com/" }

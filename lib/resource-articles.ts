@@ -1,3 +1,5 @@
+import { certificationCourses, daLectureAnswer, daTuitionAnswer, dentalAssistingProgram } from "@/lib/academy-catalog";
+import { dentalAssistingRegistrationFormHref } from "@/lib/site-data";
 import { frontOfficeProgram } from "@/lib/front-office-program";
 import {
   CERTIFICATE_EXPIRATION_FAQ_QUESTION,
@@ -66,6 +68,7 @@ export type ResourceArticle = {
   relatedCourses: ResourceRelatedCourse[];
   relatedSlugs: string[];
   showCertificateExpiration?: boolean;
+  sourceCheckBy?: string;
   sources?: { label: string; href: string }[];
 };
 
@@ -73,7 +76,7 @@ const DA_PROGRAM_COURSE: ResourceRelatedCourse = {
   href: "/dental-assisting-program",
   label: "9-Week Dental Assisting Program",
   blurb:
-    "Hands-on, 210-hour training with online lectures, chairside practice, a 64-hour internship, and resume and job assistance.",
+    "Hands-on, 210-hour training with lectures, chairside practice, a 64-hour internship, and resume and job assistance.",
 };
 
 const BLS_COURSE: ResourceRelatedCourse = {
@@ -106,6 +109,11 @@ const SEALANTS_COURSE: ResourceRelatedCourse = {
   blurb: "16-hour board-approved certification course for eligible dental assistants and RDAs.",
 };
 
+const admissionsAndBoardSources = [
+  { label: "Academy registration form with course prices (PDF)", href: dentalAssistingRegistrationFormHref },
+  { label: "Dental Board of California RDA application pathways and required courses", href: "https://www.dbc.ca.gov/applicants/become_licensed_rda.shtml" },
+];
+
 export const resourceArticles: ResourceArticle[] = [
   {
     slug: "how-to-become-a-dental-assistant-in-california",
@@ -117,7 +125,9 @@ export const resourceArticles: ResourceArticle[] = [
     category: "Career Guide",
     readMinutes: 8,
     datePublished: "2026-07-12",
-    dateModified: "2026-10-29",
+    dateModified: "2026-12-01",
+    sourceCheckBy: "Codex",
+    sources: admissionsAndBoardSources,
     showCertificateExpiration: true,
     heroImage: {
       src: "/assets/live/programs/dental-assisting-chairside.jpg",
@@ -128,7 +138,7 @@ export const resourceArticles: ResourceArticle[] = [
     keyTakeaways: [
       "An unlicensed dental assistant does not hold an RDA license, but training requirements still apply. Confirm the current Infection Control and Dental Practice Act requirements for the role before duties with potential exposure to infectious materials.",
       "A career-focused training program shortens the learning curve by teaching chairside skills, x-ray safety, and workflow before you ever apply for a job.",
-      "Becoming a Registered Dental Assistant (RDA) is a separate, later step that requires qualifying work experience, specific course certificates, and a state exam.",
+      "A California RDA license requires a separate application. The Board lists multiple qualifying pathways with their own education, experience and examination requirements.",
     ],
     sections: [
       {
@@ -148,7 +158,7 @@ export const resourceArticles: ResourceArticle[] = [
         ],
         bullets: [
           "Unlicensed dental assistant: entry-level, with training requirements that depend on duties and current California rules. Confirm the applicable Infection Control and Dental Practice Act requirements before starting clinical duties.",
-          "Registered Dental Assistant (RDA): requires qualifying work experience, required course certificates, an application to the Dental Board, and passing the written and law-and-ethics exam.",
+          "Registered Dental Assistant (RDA): applicants follow a qualifying Board pathway, document the required training and complete the applicable examination.",
         ],
       },
       {
@@ -171,7 +181,7 @@ export const resourceArticles: ResourceArticle[] = [
         heading: "Do you need a training program?",
         paragraphs: [
           "California does not require a formal program to work as an unlicensed dental assistant, but most offices strongly prefer candidates who already have hands-on training. A focused program compresses months of on-the-job trial and error into a few weeks and helps you walk in job-ready.",
-          `${SITE_NAME}'s 9-week Dental Assisting Program is built for this. It combines online lectures with chairside practice and a 64-hour internship, and it bundles the certificates offices look for, including Infection Control, Radiation Safety, and BLS/CPR.`,
+          `${daTuitionAnswer} ${daLectureAnswer}`,
         ],
       },
       {
@@ -192,7 +202,7 @@ export const resourceArticles: ResourceArticle[] = [
       {
         question: "How do I start as a dental assistant with no experience?",
         answer:
-          "Most people with no experience begin with a short, hands-on dental assisting training program that teaches chairside skills and includes the required certificates, then apply for entry-level roles. Roseville Dental Academy's 9-week program includes a 64-hour internship plus resume and job assistance to help you get hired.",
+          "Most people with no experience begin with a short, hands-on dental assisting training program that teaches chairside skills, then apply for entry-level roles. Roseville Dental Academy's 9-week program includes a 64-hour internship plus resume and job assistance to help you get hired.",
       },
       {
         question: "Is dental assisting a good career in California?",
@@ -202,7 +212,7 @@ export const resourceArticles: ResourceArticle[] = [
       {
         question: "What is the difference between a dental assistant and an RDA?",
         answer:
-          "A dental assistant (unlicensed) performs basic chairside support and can begin without a state license. A Registered Dental Assistant (RDA) is licensed by the Dental Board of California, can perform additional allowable duties, and typically earns more. Becoming an RDA requires qualifying work experience, specific course certificates, and a state exam.",
+          "A dental assistant (unlicensed) performs basic chairside support and can begin without a state license. A Registered Dental Assistant (RDA) is licensed by the Dental Board of California, can perform additional allowable duties, and typically earns more. The education and experience requirements depend on the licensing pathway.",
       },
       {
         question: CERTIFICATE_EXPIRATION_FAQ_QUESTION,
@@ -218,98 +228,58 @@ export const resourceArticles: ResourceArticle[] = [
   },
   {
     slug: "dental-assisting-school-cost-california",
-    title: "How Much Does Dental Assisting School Cost in California? (2026)",
+    title: `Dental Assisting School Cost in California | Roseville’s ${dentalAssistingProgram.price} Program`,
     h1: "How Much Does Dental Assisting School Cost in California?",
     description:
-      "What dental assisting school really costs in California, what should be included in tuition, hidden fees to watch for, and how Roseville Dental Academy's 9-week program compares.",
+      `Compare California dental assisting tuition with Roseville’s ${dentalAssistingProgram.price} program. See what the training covers, individual course prices and which fees to ask about.`,
     category: "Cost & Tuition",
     readMinutes: 6,
     datePublished: "2026-07-12",
-    dateModified: "2026-07-12",
+    dateModified: "2026-12-01",
+    sourceCheckBy: "Codex",
+    sources: admissionsAndBoardSources,
     heroImage: {
       src: "/assets/live/drive/typodont-practice.jpg",
       alt: "Dental assisting student practicing on a typodont during hands-on training.",
     },
     intro:
-      "Dental assisting tuition in California varies widely — from a few thousand dollars for a focused accelerated program to well over ten thousand at longer college programs. The real question is not just the sticker price, but what the price includes and how quickly you can start earning. This guide breaks down what drives the cost and what to look for.",
+      `California schools set their own prices. At Roseville Dental Academy, ${dentalAssistingProgram.price} covers the nine-week program with chairside training and a 64-hour internship. The registration form lists certificate courses separately. Ask admissions about your selections, materials and fees for a complete total.`,
     keyTakeaways: [
-      "Accelerated, career-focused dental assisting programs in California typically cost far less than multi-term college programs and get you working sooner.",
-      "The most important comparison is what is bundled into tuition — required certificates, materials, an internship, and job assistance can be worth thousands on their own.",
-      "Roseville Dental Academy's 9-week Dental Assisting Program is $2,500 and includes lectures, chairside training, and a 64-hour internship, with payment plans that may be available.",
+      "The nine-week program totals 210 hours. The 64-hour internship is part of that total.",
+      "A standalone course price is what you pay to take that course individually. Confirm your selections with admissions before adding up costs.",
+      "When comparing schools, ask for a written breakdown of tuition, supplies, certificate courses and registration fees.",
     ],
     sections: [
       {
         id: "cost-ranges",
-        heading: "What dental assisting school typically costs",
-        paragraphs: [
-          "Program length is the biggest cost driver. Short accelerated programs concentrate the essential chairside skills into a few weeks, while community-college and longer private programs spread training over one or more terms and cost more overall.",
-          "Roseville Dental Academy's 9-week program is $2,500. Individual certification courses on the RDA pathway are priced separately, so you only pay for the credentials you actually need.",
-        ],
+        heading: "Roseville tuition and individual course prices",
+        paragraphs: ["Use these prices to compare the program with a single course. Your total depends on what you register for."],
         bullets: [
-          "9-Week Dental Assisting Program: $2,500",
-          "Infection Control (IC189): $395",
-          "Radiation Safety & X-Ray (X1036): $695",
-          "Coronal Polish (CP148): $500",
-          "Pit & Fissure Sealants (PF186): $550",
-          "BLS / CPR certification: $85",
+          `9-week Dental Assisting Program: ${dentalAssistingProgram.price}`,
+          ...certificationCourses.map((course) => `${course.name}: ${course.price}`),
         ],
       },
       {
         id: "whats-included",
-        heading: "What should be included in tuition",
-        paragraphs: [
-          "Two programs with the same price tag can deliver very different value. Before you enroll, ask exactly what tuition covers so you can compare fairly.",
-        ],
-        bullets: [
-          "Hands-on chairside training, not just online lectures.",
-          "An internship or externship that builds real experience and something to put on your resume.",
-          "Required certificates offices expect, such as Infection Control, Radiation Safety, and BLS/CPR.",
-          "Materials and lab time.",
-          "Resume help and job placement assistance.",
-        ],
+        heading: "What does the nine-week program cover?",
+        paragraphs: [daTuitionAnswer, "Students also get help preparing a resume and applying for dental office jobs."],
       },
       {
         id: "hidden-costs",
-        heading: "Hidden costs to watch for",
-        paragraphs: [
-          "The advertised tuition is not always the total. Ask whether the following are included or billed separately so there are no surprises.",
-        ],
+        heading: "What should I ask before paying?",
+        paragraphs: ["Ask admissions for the total for your selected class and get the answers in writing."],
         bullets: [
-          "Separate exam, registration, or certificate fees.",
-          "Scrubs, instruments, or lab materials.",
-          "Background checks and Live Scan fingerprinting for RDA licensure.",
-          "State application and exam fees paid to the Dental Board (for RDA licensure, not the training itself).",
-        ],
-      },
-      {
-        id: "value",
-        heading: "Cost vs. speed to earning",
-        paragraphs: [
-          "A shorter program that gets you job-ready in weeks can be the better financial decision even at a similar price, because you start earning a dental assistant wage sooner. When you compare programs, weigh tuition against how quickly you can realistically be hired and how much support you get finding that first job.",
+          "Which certificates, if any, are included in my registration?",
+          "Will I need to pay separately for scrubs, instruments or lab materials?",
+          "What payment arrangements are available for this class?",
+          "If I later apply for an RDA license, which application and examination fees will I pay to the Board?",
         ],
       },
     ],
     faqs: [
-      {
-        question: "How much does dental assisting school cost in California?",
-        answer:
-          "It ranges widely. Accelerated, career-focused programs often cost a few thousand dollars, while longer college programs can cost well over ten thousand. Roseville Dental Academy's 9-week Dental Assisting Program is $2,500 and includes chairside training and a 64-hour internship.",
-      },
-      {
-        question: "Are payment plans available for dental assisting programs?",
-        answer:
-          "Payment plans may be available for dental assisting training and certification courses at Roseville Dental Academy. Contact admissions to ask about current options and class dates.",
-      },
-      {
-        question: "Does the cost of dental assisting school include certifications?",
-        answer:
-          "It depends on the program. Some bundle required certificates like Infection Control, Radiation Safety, and BLS/CPR into the program, while others charge separately. Always confirm what is included before enrolling.",
-      },
-      {
-        question: "Is dental assisting school worth the cost?",
-        answer:
-          "For most students, yes — a focused program compresses the learning curve, includes the certificates offices require, and provides job assistance, helping you start earning a dental assistant wage sooner than learning entirely on the job.",
-      },
+      { question: "How much does dental assisting school cost in California?", answer: `Each school sets its tuition. Roseville Dental Academy charges ${dentalAssistingProgram.price} for its nine-week entry-level program.` },
+      { question: "Does Roseville tuition include X-ray, Infection Control and CPR certificates?", answer: daTuitionAnswer },
+      { question: "Can I pay in installments?", answer: "Ask admissions which payment arrangements are available for your course and start date before you register." },
     ],
     relatedCourses: [DA_PROGRAM_COURSE, INFECTION_CONTROL_COURSE, BLS_COURSE],
     relatedSlugs: [
@@ -320,23 +290,25 @@ export const resourceArticles: ResourceArticle[] = [
   },
   {
     slug: "how-long-does-it-take-to-become-a-dental-assistant",
-    title: "How Long Does It Take to Become a Dental Assistant? (California)",
+    title: "How Long Is Dental Assistant Training? Roseville’s 9 Weeks and California RDA Timelines",
     h1: "How Long Does It Take to Become a Dental Assistant?",
     description:
-      "How long it takes to become a dental assistant in California — from an accelerated 9-week program to the longer timeline for becoming a Registered Dental Assistant (RDA).",
+      "Roseville’s entry-level dental assisting program takes 9 weeks and 210 hours, including a 64-hour internship. Compare that schedule with California RDA licensing pathways.",
     category: "Career Guide",
     readMinutes: 5,
     datePublished: "2026-07-12",
-    dateModified: "2026-07-12",
+    dateModified: "2026-12-01",
+    sourceCheckBy: "Codex",
+    sources: admissionsAndBoardSources,
     heroImage: {
       src: "/assets/live/drive/chairside-coaching-closeup.jpg",
       alt: "Student practicing chairside dental assisting skills with instructor support.",
     },
     intro:
-      "How fast you can become a dental assistant depends on which role you are aiming for. You can be job-ready as an entry-level dental assistant in a matter of weeks, while becoming a licensed Registered Dental Assistant (RDA) takes longer because California requires qualifying work experience and an exam.",
+      "At Roseville Dental Academy, entry-level dental assisting training takes 9 weeks. The 210 hours include a 64-hour internship. Students attend one scheduled class day and one assigned internship day each week. A California Registered Dental Assistant (RDA) license follows a separate application and examination process. Its timeline depends on your pathway.",
     keyTakeaways: [
       "You can complete an accelerated dental assisting program and be ready to apply for entry-level jobs in as little as 9 weeks.",
-      "Becoming a Registered Dental Assistant (RDA) takes longer — California pathways can involve at least 15 months and around 1,280 hours of qualifying work experience, depending on the route.",
+      "For the California RDA work-experience pathway, the Board requires at least 15 months and 1,280 hours of qualifying work. Other pathways have different requirements.",
       "Adding certificates like Radiation Safety, Coronal Polish, and Sealants can be done alongside work as you progress toward RDA eligibility.",
     ],
     sections: [
@@ -344,15 +316,15 @@ export const resourceArticles: ResourceArticle[] = [
         id: "entry-level-timeline",
         heading: "Entry-level dental assistant: a few weeks",
         paragraphs: [
-          "The fastest route into the field is an accelerated training program. Roseville Dental Academy's Dental Assisting Program runs 9 weeks and totals 210 hours, combining online lectures, hands-on chairside practice, and a 64-hour internship.",
+          "Roseville students choose one class schedule (Monday, Friday or Saturday) and complete one assigned internship day each week. Admissions can confirm how lectures are delivered for your class.",
           "After completing an accelerated program and the required Infection Control and Dental Practice Act courses, you can begin applying for unlicensed dental assistant roles right away.",
         ],
       },
       {
         id: "rda-timeline",
-        heading: "Registered Dental Assistant (RDA): 15+ months",
+        heading: "How long does California RDA licensure take?",
         paragraphs: [
-          "The RDA license is a longer commitment. California outlines work-experience and blended-education pathways that can involve at least 15 months and roughly 1,280 hours of qualifying chairside experience, depending on the pathway you choose.",
+          "The RDA license is a longer commitment. The Board’s work-experience pathway requires at least 15 months and 1,280 hours of qualifying work. Other pathways have different requirements. Check the Board’s pathway list before you plan a licensing date.",
           "During that time you complete the required course certificates, submit an application to the Dental Board of California, and pass the RDA Combined Written and Law and Ethics Examination.",
         ],
       },
@@ -379,7 +351,7 @@ export const resourceArticles: ResourceArticle[] = [
       {
         question: "How long does it take to become an RDA in California?",
         answer:
-          "Becoming a Registered Dental Assistant takes longer than entry-level assisting. California pathways can involve at least 15 months and about 1,280 hours of qualifying work experience, along with required course certificates and passing the state exam. Verify current requirements with the Dental Board of California.",
+          "Becoming a Registered Dental Assistant takes longer than entry-level assisting. The Board’s work-experience pathway requires at least 15 months and 1,280 hours of qualifying work experience, plus the applicable courses and examination. Verify current requirements with the Dental Board of California.",
       },
       {
         question: "Can you become a dental assistant fast?",

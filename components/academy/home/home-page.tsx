@@ -520,9 +520,9 @@ function ProgramsSection() {
                 Explore the program
                 <ArrowRight aria-hidden="true" data-ac-arrow="" />
               </Link>
-              <a className="ac-btn ac-btn-secondary" href="#quick-sign-up">
-                Ask about the next start
-              </a>
+              <Link className="ac-btn ac-btn-secondary" href={`${dentalAssistingProgram.href}#quick-sign-up`}>
+                Ask about the next start date
+              </Link>
             </div>
           </div>
         </article>
