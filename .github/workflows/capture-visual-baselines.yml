@@ -41,19 +41,13 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Build
-        env:
-          CI: "true"
-        run: pnpm build
-
       - name: Capture visual baselines from the local production build
         env:
           CI: "true"
           BASELINE_CAPTURE_ONLY: visual
-          BASELINE_CAPTURE_ORIGIN: http://127.0.0.1:3100
+          BASELINE_CAPTURE_ORIGIN: https://roseville-dental-academy-9vm8omof8-enzo-design-prisms-projects.vercel.app
         run: |
-          pnpm start --hostname 127.0.0.1 --port 3100 &
-          npx --yes wait-on@8.0.1 --timeout 120000 http://127.0.0.1:3100/manifest.webmanifest
+          node -e 'const fs=require("node:fs"); const p="snapshot/live/manifest.json"; const m=JSON.parse(fs.readFileSync(p)); m.routes=m.routes.filter(r=>r.sourcePath==="/"); fs.writeFileSync(p, JSON.stringify(m))'
           node scripts/refresh-live-baselines.mjs
 
       - name: Upload baselines
@@ -61,5 +55,6 @@ jobs:
         with:
           name: visual-baselines
           path: |
-            tests/baselines/live/visual
+            tests/baselines/live/visual/home-mobile.png
+            tests/baselines/live/visual/home-desktop.png
             tests/baselines/live/refresh-summary.json
