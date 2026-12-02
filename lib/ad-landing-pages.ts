@@ -254,7 +254,7 @@ export const adLandingPages: AdLandingPage[] = [
     primaryCtaLabel: "Request dental assisting info",
     proofPoints: [
       "Small classes with instructor support inside a working dental office.",
-      "Chairside experience, online lectures, homework, and assigned externship hours.",
+      "Chairside experience, lectures, homework, and assigned externship hours.",
       "Resume and job assistance for students preparing to enter dental offices.",
     ],
     sections: [
@@ -688,7 +688,7 @@ export const adLandingPages: AdLandingPage[] = [
     proofPoints: [
       "Accelerated 9-week, 210-hour program taught inside a working dental office.",
       "Monday, Friday, and Saturday are separate schedule options. Ask admissions which start dates are available for your preferred class day.",
-      "Chairside experience, online lectures, homework, and a 64-hour internship.",
+      "Chairside experience, lectures, homework, and a 64-hour internship.",
       "Resume and job assistance to help you land your first dental assistant role.",
     ],
     reviews: [
@@ -731,7 +731,7 @@ export const adLandingPages: AdLandingPage[] = [
         items: [
           `Upcoming start dates: ${getAvailableCourseDateList("dental-assisting-program")}.`,
           "Monday, Friday, and Saturday class schedules are separate options; students attend one, not all three.",
-          "Tuition, available payment plans, and registration next steps.",
+          "Tuition, current payment options, and registration next steps.",
           "How the 64-hour internship fits into the 9-week, 210-hour schedule.",
         ],
       },
@@ -849,7 +849,7 @@ export const adLandingPages: AdLandingPage[] = [
         title: "Why students ask about this program",
         items: [
           "A focused 9-week path for people who want to start dental assisting without a long college timeline.",
-          "Hands-on chairside practice, online lectures, homework, and local dental office readiness.",
+          "Hands-on chairside practice, lectures, homework, and local dental office readiness.",
           "Resume and job assistance for students preparing to apply for their first dental assistant role.",
         ],
       },
@@ -858,7 +858,7 @@ export const adLandingPages: AdLandingPage[] = [
         items: [
           `Upcoming start dates: ${getAvailableCourseDateList("dental-assisting-program")}.`,
           "Monday, Friday, and Saturday class schedules are separate options; students attend one, not all three.",
-          "Tuition, available payment plans, registration paperwork, and whether a tour makes sense.",
+          "Tuition, current payment options, registration paperwork, and whether a tour makes sense.",
           "How the 64-hour internship fits into the 9-week, 210-hour schedule.",
         ],
       },

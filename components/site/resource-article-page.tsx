@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Clock,
   GraduationCap,
-  Phone,
 } from "lucide-react";
 
 import { CertificateExpirationNotice } from "@/components/site/certificate-expiration-notice";
@@ -140,7 +139,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
               Official sources
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">
-              Checked {article.dateModified}. Review the Board’s current requirements before enrolling or applying.
+              Sources checked on <time dateTime={article.dateModified}>{article.dateModified}</time>. Review the Board’s current requirements before enrolling or applying.
             </p>
             <ul className="list-disc space-y-3 pl-5 text-base leading-7 marker:text-primary">
               {article.sources.map((source) => (
@@ -240,9 +239,9 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
                 className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
                 variant="outline"
               >
-                <Link href="/contact">
-                  <Phone aria-hidden="true" className="size-4" />
-                  Contact admissions
+                <Link href="/dental-assisting-program#quick-sign-up">
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                  Ask about the next start date
                 </Link>
               </Button>
             </div>

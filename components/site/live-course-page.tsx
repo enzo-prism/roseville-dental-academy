@@ -443,7 +443,7 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
             </dl>
             <div className="ac-hero-actions">
               <a className="ac-btn ac-btn-primary ac-btn-lg" href="#quick-sign-up">
-                Ask about this course
+                {course.id === "dental-assisting-program" && !nextDate ? "Ask about the next start date" : "Ask about this course"}
                 <ArrowRight aria-hidden="true" data-ac-arrow="" />
               </a>
               <a className="ac-btn ac-btn-secondary ac-btn-lg" data-rda-lead-source="phone" href={phoneHref}>
@@ -489,6 +489,7 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
       <section className="ac-section ac-section-tight">
         <div className="ac-container ac-course-layout">
           <div className="ac-course-main">
+            {course.id === "radiation-safety" ? <CourseDecisionGuide courseId={course.id} /> : null}
             {detailSections.map((section, index) => {
               const SectionIcon = sectionIcons[section.heading] ?? ClipboardList;
 
@@ -514,7 +515,7 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
               );
             })}
             {hasStandaloneClinicalRequirements(course.id) ? <ClinicalRequirements /> : null}
-            <CourseDecisionGuide courseId={course.id} />
+            {course.id === "dental-assisting-program" ? <CourseDecisionGuide courseId={course.id} /> : null}
             {course.id === "infection-control" ? (
               <InfectionControlRequirementNotice headingLevel="h2" />
             ) : null}
@@ -535,7 +536,7 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
                 <span className="ac-enroll-price">{catalog?.price ?? price?.body}</span>
                 <span className="ac-enroll-duration">{catalog?.duration}</span>
               </div>
-              <h2 className="ac-enroll-title">
+              <h2 className="ac-enroll-title" id="upcoming-classes">
                 <CalendarDays aria-hidden="true" />
                 Upcoming Class Dates
               </h2>

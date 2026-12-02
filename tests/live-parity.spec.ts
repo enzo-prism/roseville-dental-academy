@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import type { PublishedCourseScheduleStatus } from "@/lib/published-course-schedule";
 import { activeSitePromo, fallbackAnnouncement } from "@/lib/site-promo";
 import { publishedPromoActive } from "./support/published-promo";
 
@@ -21,8 +22,13 @@ const contentParitySummary: Array<Record<string, unknown>> = [];
 test.describe.configure({ mode: "serial" });
 
 let promoActive: boolean;
+let hasOpenDaClass: boolean;
 test.beforeAll(async ({ request }) => {
   promoActive = await publishedPromoActive(request);
+  const response = await request.get(`${localOrigin}/api/course-schedule-status`);
+  expect(response.ok()).toBe(true);
+  const publication: PublishedCourseScheduleStatus = await response.json();
+  hasOpenDaClass = publication.upcoming.some((entry) => entry.courseId === "dental-assisting-program" && entry.status === "open");
 });
 
 test.beforeEach(async ({ context }) => {
@@ -38,6 +44,13 @@ for (const route of routeMappings) {
       const promoText = activeSitePromo.bannerText.replace(/\s*→\s*$/u, "");
       baseline.snapshot.bodyText = baseline.snapshot.bodyText.replace(promoText, fallbackAnnouncement);
       baseline.snapshot.links = baseline.snapshot.links.filter((link) => link.href !== activeSitePromo.ctaHref || link.text !== promoText);
+    }
+    if (route.localPath === "/dental-assisting-program") {
+      const heroCta = baseline.snapshot.links.find((link) => link.href === "#quick-sign-up" && /^Ask about (this course|the next start date)$/.test(link.text));
+      if (!heroCta) throw new Error("Dental Assisting hero inquiry link missing from baseline");
+      const expectedLabel = hasOpenDaClass ? "Ask about this course" : "Ask about the next start date";
+      baseline.snapshot.bodyText = baseline.snapshot.bodyText.replace(heroCta.text, expectedLabel);
+      heroCta.text = expectedLabel;
     }
     // The reviewed live pilot adds one checkout link after the ordinary inquiry CTA.
     // The preview and frozen clone keep their original exact content and links.

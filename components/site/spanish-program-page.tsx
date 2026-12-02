@@ -114,7 +114,7 @@ export function SpanishProgramPage() {
           intro={
             <>
               <p>
-                Es una capacitación de nivel inicial en asistencia dental que combina clases en línea,
+                Es una capacitación de nivel inicial en asistencia dental que combina clases teóricas,
                 tareas, experiencia práctica junto al sillón dental y horas de pasantía asignadas.
               </p>
               <p>
@@ -156,7 +156,7 @@ export function SpanishProgramPage() {
                 label: "Costo",
                 value: daProgramFacts.tuitionLabel,
                 detail:
-                  "Consulte con admisiones las opciones de pago actuales.",
+                  "El formulario de inscripción enumera Control de Infecciones, Radiología Dental y BLS/RCP por separado. Pida a admisiones el costo total para su selección.",
               },
               {
                 label: "Próximo inicio disponible",
@@ -192,7 +192,7 @@ export function SpanishProgramPage() {
         <SeoSection heading="Lo que incluye" id="es-incluye">
           <SeoCheckList
             items={[
-              "Clases en línea y tareas.",
+              "Clases teóricas y tareas. Confirme con admisiones la modalidad de las clases.",
               "Práctica junto al sillón dental con el apoyo de instructores.",
               `Pasantía de ${daProgramFacts.internshipHours} horas dentro de un consultorio dental en funcionamiento.`,
               "Apoyo con su currículum y la búsqueda de empleo.",

@@ -156,7 +156,7 @@ const HOMEPAGE_COURSE_COPY_REPLACEMENTS = [
   "32-hour Radiation Safety training for dental personnel and dentists who want staff x-ray certified. Students need current BLS, Infection Control, Dental Practice Act, and must not be pregnant.",
   "12-hour Coronal Polish training for eligible dental assistants, with didactic, lab, manikin, written exam, and human patient clinical requirements.",
   "16-hour Pit and Fissure Sealant training for eligible dental assistants and RDAs. Completion does not allow students to perform sealants until they are licensed.",
-  "Dental Assisting is a 9-week, 210-hour training course for students age 16 and older, with online lectures, homework, chairside experience, resume and job assistance, and a 64-hour internship component.",
+  "Dental Assisting is a 9-week, 210-hour training course for students age 16 and older, with lectures, homework, chairside experience, resume and job assistance, and a 64-hour internship component.",
 ] as const;
 
 const COURSE_DATE_REPLACEMENTS: Array<{

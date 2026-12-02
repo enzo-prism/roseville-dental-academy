@@ -43,6 +43,9 @@ export type LiveCourseContent = {
   variant: "certification" | "program";
 };
 
+export const radiationSafetyPrerequisites =
+  "Students need current BLS certification from the American Heart Association or American Red Cross, current 8-hour Infection Control certification, and Dental Practice Act certification. The academy requires that students taking this course are not pregnant.";
+
 const dentalAssistingPdfHref =
   "/assets/forms/dap-registration-form.pdf";
 
@@ -187,7 +190,7 @@ export const liveCourseContents: Record<LiveCourseId, LiveCourseContent> = {
     bodyText: [
       "RADIATION SAFETY COURSE Dental personnel and dentists who want staff x-ray certified.",
       "Who is it for? Dental personnel and dentists who want staff x-ray certified.",
-      "Prerequisites Current BLS certification from AHA or ARC, current 8-hour Infection Control certification, and Dental Practice Act certification. The student must not be pregnant.",
+      `Prerequisites ${radiationSafetyPrerequisites}`,
       "What students get at the end Completion of a California Dental Board standards-based radiation safety course for operation of radiographic equipment.",
       "Price $695.",
       "Duration 32 hours.",
