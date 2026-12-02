@@ -521,7 +521,7 @@ function ProgramsSection() {
                 <ArrowRight aria-hidden="true" data-ac-arrow="" />
               </Link>
               <Link className="ac-btn ac-btn-secondary" href={`${dentalAssistingProgram.href}#quick-sign-up`}>
-                Ask about the next start date
+                Ask about the next start
               </Link>
             </div>
           </div>
