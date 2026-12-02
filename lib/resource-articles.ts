@@ -68,7 +68,6 @@ export type ResourceArticle = {
   relatedCourses: ResourceRelatedCourse[];
   relatedSlugs: string[];
   showCertificateExpiration?: boolean;
-  sourceCheckBy?: string;
   sources?: { label: string; href: string }[];
 };
 
@@ -126,7 +125,6 @@ export const resourceArticles: ResourceArticle[] = [
     readMinutes: 8,
     datePublished: "2026-07-12",
     dateModified: "2026-12-01",
-    sourceCheckBy: "Codex",
     sources: admissionsAndBoardSources,
     showCertificateExpiration: true,
     heroImage: {
@@ -236,7 +234,6 @@ export const resourceArticles: ResourceArticle[] = [
     readMinutes: 6,
     datePublished: "2026-07-12",
     dateModified: "2026-12-01",
-    sourceCheckBy: "Codex",
     sources: admissionsAndBoardSources,
     heroImage: {
       src: "/assets/live/drive/typodont-practice.jpg",
@@ -298,7 +295,6 @@ export const resourceArticles: ResourceArticle[] = [
     readMinutes: 5,
     datePublished: "2026-07-12",
     dateModified: "2026-12-01",
-    sourceCheckBy: "Codex",
     sources: admissionsAndBoardSources,
     heroImage: {
       src: "/assets/live/drive/chairside-coaching-closeup.jpg",

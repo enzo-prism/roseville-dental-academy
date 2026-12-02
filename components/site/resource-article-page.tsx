@@ -139,7 +139,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
               Official sources
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">
-              {article.sourceCheckBy ? `Sources checked by ${article.sourceCheckBy}` : "Checked"} on <time dateTime={article.dateModified}>{article.dateModified}</time>. Review the Board’s current requirements before enrolling or applying.
+              Sources checked on <time dateTime={article.dateModified}>{article.dateModified}</time>. Review the Board’s current requirements before enrolling or applying.
             </p>
             <ul className="list-disc space-y-3 pl-5 text-base leading-7 marker:text-primary">
               {article.sources.map((source) => (

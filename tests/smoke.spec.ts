@@ -2350,6 +2350,7 @@ test("admissions answers agree across guides, FAQs and the AI-readable summary",
   await page.goto(`${localOrigin}/radiation-safety`);
   const decision = page.locator('[data-rda-course-decision="radiation-safety"]');
   await expect(decision.getByRole("heading", { name: /X-ray certified near Sacramento/i })).toBeVisible();
+  await expect(decision).toContainText("not pregnant");
   await expect(decision.locator("a[href$='/course_rs.pdf']")).toBeVisible();
   await expect(page.locator("#upcoming-classes")).toHaveText("Upcoming Class Dates");
 });

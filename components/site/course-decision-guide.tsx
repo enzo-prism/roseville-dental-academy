@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { daLectureAnswer, daTuitionAnswer, getAcademyCourse } from "@/lib/academy-catalog";
 import { siteContact } from "@/lib/site-data";
-import type { LiveCourseId } from "@/lib/live-course-content";
+import { radiationSafetyPrerequisites, type LiveCourseId } from "@/lib/live-course-content";
 
 export function CourseDecisionGuide({ courseId }: { courseId: LiveCourseId }) {
   if (courseId !== "dental-assisting-program" && courseId !== "radiation-safety") return null;
@@ -22,7 +22,7 @@ export function CourseDecisionGuide({ courseId }: { courseId: LiveCourseId }) {
         <p className="ac-body">
           {program
             ? "The program prepares you for an entry-level dental assistant role. Completing this training does not itself issue a California Registered Dental Assistant license or qualify you as a dental hygienist. RDA applicants must meet the Board's current pathway and examination requirements."
-            : "Bring current BLS certification from the American Heart Association or American Red Cross, 8-hour Infection Control certification and Dental Practice Act certification. Ask admissions to check your eligibility before registering."}
+            : radiationSafetyPrerequisites}
         </p>
         <h3 className="ac-h3">{program ? "What should I confirm before enrolling?" : "How do I arrange the clinical portion?"}</h3>
         <p className="ac-body">
