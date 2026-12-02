@@ -5,6 +5,8 @@ import { expect, test } from "@playwright/test";
 import { adLandingPages, isPaidTrafficLanderSlug } from "@/lib/ad-landing-pages";
 import type { PublishedCourseScheduleStatus } from "@/lib/published-course-schedule";
 import { siteContact } from "@/lib/site-data";
+import { activeSitePromo, fallbackAnnouncement } from "@/lib/site-promo";
+import { publishedPromoActive } from "./support/published-promo";
 import { socialChannelPages } from "@/lib/social-channel-data";
 import {
   aliasMappings,
@@ -1422,12 +1424,15 @@ test("homepage course cards use unique descriptive copy", async ({ page }, testI
   expect(mismatches).toEqual([]);
 });
 
-test("Drive-derived homepage details render without private student data", async ({ page }, testInfo) => {
+test("Drive-derived homepage details render without private student data", async ({ page, request }, testInfo) => {
   const snapshot = await captureSnapshot(page, `${localOrigin}/`, {
     viewport: { width: 1280, height: 900 },
   });
+  const promoActive = await publishedPromoActive(request);
+  const promoText = activeSitePromo.bannerText.replace(/\s*→\s*$/u, "");
+  if (!promoActive) expect(snapshot.bodyText).not.toContain(promoText);
   const requiredPhrases = [
-    "Last Dental Assisting class of 2026 starts Saturday, Dec 5.",
+    promoActive ? promoText : fallbackAnnouncement,
     "Dental Board Course Details",
     "Radiation Safety X1036",
     "Infection Control IC189",
