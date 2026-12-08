@@ -38,7 +38,7 @@ test("an intentionally empty feed renders no stale dates or CourseInstances", as
         const schemas = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")));
         const courseSchema = schemas.find((schema) => schema["@type"] === "Course");
         expect(courseSchema, course).toBeDefined();
-        expect(courseSchema.hasCourseInstance, course).toEqual([]);
+        expect(courseSchema, course).not.toHaveProperty("hasCourseInstance");
       }
     },
   );
@@ -95,7 +95,7 @@ for (const source of ["committed", "dashboard"] as const) {
         await expect(page.getByText("Ask admissions", { exact: true })).toBeVisible();
         await expect(page.locator(".ac-course-facts dt", { hasText: "Next class" })).toBeVisible();
         const schema = JSON.parse((await page.locator("#rda-ld-course-dental-assisting-program").textContent()) ?? "{}");
-        expect(schema.hasCourseInstance).toEqual([]);
+        expect(schema).not.toHaveProperty("hasCourseInstance");
         await page.goto(`${origin}/lp/dental-assisting-enroll`);
         await expect(page.locator("[data-rda-lander-badge]")).toHaveText("Next start: Ask admissions");
         const llms = await (await request.get(`${origin}/llms.txt`)).text();

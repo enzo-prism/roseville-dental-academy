@@ -5,7 +5,7 @@
       "livePath": "/",
       "localPath": "/",
       "expectedStatus": 200,
-      "expectedTitle": "Roseville Dental Academy | Dental Assisting & Certification Training in Roseville, CA",
+      "expectedTitle": "Roseville Dental Academy | 9-Week Dental Assistant School",
       "smokeText": "ROSEVILLE DENTAL ACADEMY"
     },
     {
@@ -77,7 +77,7 @@
       "livePath": "/bls%2Fcpr-1",
       "localPath": "/bls%2Fcpr-1",
       "expectedStatus": 200,
-      "expectedTitle": "BLS/CPR Certification for Healthcare Providers | Roseville Dental Academy",
+      "expectedTitle": "BLS/CPR for Dental & Healthcare Providers | Roseville ($85)",
       "smokeText": "BLS CERTIFICATION COURSE"
     },
     {
@@ -85,7 +85,7 @@
       "livePath": "/infection-control",
       "localPath": "/infection-control",
       "expectedStatus": 200,
-      "expectedTitle": "Dental Infection Control Course (IC189) | Roseville Dental Academy",
+      "expectedTitle": "8-Hour Dental Infection Control (IC189) | Roseville, CA",
       "smokeText": "8-HOUR INFECTION CONTROL COURSE"
     },
     {
@@ -93,7 +93,7 @@
       "livePath": "/radiation-safety",
       "localPath": "/radiation-safety",
       "expectedStatus": 200,
-      "expectedTitle": "Dental Radiation Safety & X-Ray Course (X1036) | Roseville Dental Academy",
+      "expectedTitle": "Dental X-Ray & Radiation Safety Course (X1036) | Roseville",
       "smokeText": "Radiation Safety Course"
     },
     {
@@ -101,7 +101,7 @@
       "livePath": "/coronal-polish",
       "localPath": "/coronal-polish",
       "expectedStatus": 200,
-      "expectedTitle": "Coronal Polish Certification (CP148) | Roseville Dental Academy",
+      "expectedTitle": "Coronal Polish Certification (CP148) | Roseville, CA",
       "smokeText": "CORONAL POLISH COURSE"
     },
     {
@@ -109,7 +109,7 @@
       "livePath": "/sealants",
       "localPath": "/sealants",
       "expectedStatus": 200,
-      "expectedTitle": "Pit & Fissure Sealants Certification (PF186) | Roseville Dental Academy",
+      "expectedTitle": "Pit & Fissure Sealants Course (PF186) | Roseville, CA",
       "smokeText": "PIT AND FISSURE SEALANT COURSE"
     },
     {

@@ -1,8 +1,8 @@
 {
-  "captureOnly": "visual",
+  "captureOnly": "content",
   "captureOrigin": "http://127.0.0.1:3100",
-  "platform": "linux",
-  "generatedAt": "2026-11-06T18:19:02.934Z",
+  "platform": "darwin",
+  "generatedAt": "2026-12-08T04:47:28.577Z",
   "liveOrigin": "https://rosevilledentalacademy.com",
   "results": [
     {

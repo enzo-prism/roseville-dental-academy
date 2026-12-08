@@ -674,11 +674,21 @@ export function JourneyPage() {
           ))}
         </div>
 
-        <div className="rounded-lg border border-primary/25 bg-accent/20 p-5">
+        <div className="space-y-4 rounded-lg border border-primary/25 bg-accent/20 p-5">
           <p className="text-sm leading-6 text-accent-foreground">
             Start with 9-week training, then complete the required experience, course
             certificates, application, background check, and exam steps for your pathway.
           </p>
+          <nav aria-label="Courses and guides on the DA to RDA path" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+            <Link className="text-primary underline-offset-4 hover:underline" href="/dental-assisting-program">9-Week Dental Assisting Program</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/bls-cpr-1">BLS / CPR</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/infection-control">8-Hour Infection Control (IC189)</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/radiation-safety">Radiation Safety / X-Ray (X1036)</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/coronal-polish">Coronal Polish (CP148)</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/sealants">Pit &amp; Fissure Sealants (PF186)</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/rda-certification-courses">All RDA Courses in Order</Link>
+            <Link className="text-primary underline-offset-4 hover:underline" href="/resources">California DA &amp; RDA Guides</Link>
+          </nav>
         </div>
       </section>
     </main>

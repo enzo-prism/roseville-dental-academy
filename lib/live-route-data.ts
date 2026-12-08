@@ -62,49 +62,49 @@ const FALLBACK_DESCRIPTION =
 
 const ROUTE_TITLE_OVERRIDES: Record<string, string> = {
   "/":
-    "Roseville Dental Academy | Dental Assisting & Certification Training in Roseville, CA",
+    "Roseville Dental Academy | 9-Week Dental Assistant School",
   "/dental-assisting-program":
     "Dental Assistant School in Roseville, CA | 9-Week Program",
   "/meet-the-instructors":
     "Meet the Instructors | Roseville Dental Academy",
   "/photos": "Academy Photos & Student Moments | Roseville Dental Academy",
   "/bls%2Fcpr-1":
-    "BLS/CPR Certification for Healthcare Providers | Roseville Dental Academy",
+    "BLS/CPR for Dental & Healthcare Providers | Roseville ($85)",
   "/infection-control":
-    "Dental Infection Control Course (IC189) | Roseville Dental Academy",
+    "8-Hour Dental Infection Control (IC189) | Roseville, CA",
   "/radiation-safety":
-    "Dental Radiation Safety & X-Ray Course (X1036) | Roseville Dental Academy",
+    "Dental X-Ray & Radiation Safety Course (X1036) | Roseville",
   "/coronal-polish":
-    "Coronal Polish Certification (CP148) | Roseville Dental Academy",
+    "Coronal Polish Certification (CP148) | Roseville, CA",
   "/sealants":
-    "Pit & Fissure Sealants Certification (PF186) | Roseville Dental Academy",
+    "Pit & Fissure Sealants Course (PF186) | Roseville, CA",
   "/faqs-1": "Dental Assisting Program FAQs | Roseville Dental Academy",
   "/contact": "Contact Roseville Dental Academy | Roseville, CA",
 };
 
 const ROUTE_DESCRIPTION_OVERRIDES: Record<string, string> = {
   "/":
-    "Train as a dental assistant in 9 weeks at Roseville Dental Academy. Hands-on classes for dental assisting, BLS/CPR, infection control, radiation safety, coronal polish, and sealants in Roseville, California.",
+    "Train as a dental assistant in 9 weeks in Roseville, CA ($2,500). Hands-on chairside program plus BLS/CPR, Infection Control, X-Ray, Coronal Polish & Sealants.",
   "/dental-assisting-program":
     "Train in Roseville: a 9-week, 210-hour dental assisting program with a 64-hour internship and job support. Tuition $2,500. Ask about upcoming classes.",
   "/meet-the-instructors":
-    "Meet the licensed instructors at Roseville Dental Academy - Jessica, Sajal, and Katelyn - who lead hands-on dental assisting and certification training in Roseville, California.",
+    "Meet the licensed instructors at Roseville Dental Academy — Jessica, Sajal, Katelyn, and Sandra — leading hands-on dental training in Roseville, CA.",
   "/photos":
-    "Student moments, hands-on training, and graduation photos from Roseville Dental Academy's dental assisting and certification courses in Roseville, California.",
+    "Student moments, hands-on chairside training, and graduation photos from Roseville Dental Academy in Roseville, California.",
   "/bls%2Fcpr-1":
-    "Initial and renewal BLS/CPR certification for healthcare providers at Roseville Dental Academy — a 3-hour, $85 course. See the course schedule for upcoming dates.",
+    "Initial and renewal BLS/CPR for dental and healthcare providers in Roseville, CA — 3-hour, $85 course with live skills testing. Ask about next dates.",
   "/infection-control":
-    "Board-approved 8-hour Infection Control course (provider IC189) in Roseville, CA. Ask about course prerequisites and confirm current requirements for your role.",
+    "Board-approved 8-hour Infection Control course (IC189) in Roseville, CA ($395). Review prerequisites, dates, and confirm role requirements.",
   "/radiation-safety":
-    "California Dental Board approved 32-hour Radiation Safety and dental X-ray course (provider X1036) at Roseville Dental Academy. Prepare for chairside imaging in California dental offices.",
+    "Board-approved 32-hour Dental X-Ray & Radiation Safety course (X1036) in Roseville, CA ($695). Classroom, lab, and clinical training near Sacramento.",
   "/coronal-polish":
-    "California Dental Board approved 12-hour Coronal Polish course (provider CP148) for eligible dental assistants. Includes didactic, lab, manikin, written exam, and clinical requirements.",
+    "Board-approved 12-hour Coronal Polish course (CP148) in Roseville, CA ($500) for eligible dental assistants. Didactic, lab, exam, and clinical training.",
   "/sealants":
-    "California Dental Board approved 16-hour Pit and Fissure Sealants course (provider PF186) for eligible dental assistants and RDAs at Roseville Dental Academy.",
+    "Board-approved 16-hour Pit & Fissure Sealants course (PF186) in Roseville, CA ($550) for eligible dental assistants and RDAs.",
   "/faqs-1":
-    "Answers to common questions about Roseville Dental Academy's dental assisting program, course approvals, payment plans, accelerated format, and certificates.",
+    "Answers to common questions about Roseville Dental Academy's 9-week dental assisting program, Board approvals, tuition, schedules, and certificates.",
   "/contact":
-    "Contact Roseville Dental Academy for hours, address, phone number, email, directions, and questions about dental assisting and certification programs in Roseville, California.",
+    "Contact Roseville Dental Academy in Roseville, CA for office hours, directions, phone (916-888-9821), and questions about upcoming classes.",
 };
 
 const EXCLUDED_WIDGET_CLASS_PREFIXES = [

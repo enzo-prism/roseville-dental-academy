@@ -20,7 +20,7 @@ export type SeoFaq = {
 export type LocalCity = {
   slug: string;
   name: string;
-  county: "Placer County" | "Sacramento County";
+  county: "Placer County" | "Sacramento County" | "Sutter County";
   /** Origin string for the Google Maps directions link. */
   mapsOrigin: string;
   /** Where the drive was measured from, in plain words. */
@@ -358,12 +358,381 @@ export const localCities: LocalCity[] = [
       "rda-vs-dental-assistant-california",
     ],
   },
+  // Drive data source for the 8 cities below (retrieved 2026-12-07 via Nominatim + OSRM):
+  // Same academy coordinates (38.77179, -121.31549), driving profile, without traffic.
+  {
+    slug: "granite-bay",
+    name: "Granite Bay",
+    county: "Placer County",
+    mapsOrigin: "Granite Bay, CA",
+    measuredFrom: "central Granite Bay",
+    drive: {
+      miles: 10,
+      minutes: 19,
+      osrmMiles: 9.9,
+      osrmMinutes: 18.9,
+      route: "Barton Road and Douglas Boulevard to East Roseville Parkway, then Pleasant Grove Boulevard",
+    },
+    title: "Dental Assisting near Granite Bay | Roseville Dental Academy",
+    description:
+      "Dental assisting school about 19 minutes from Granite Bay via Douglas Blvd and East Roseville Pkwy. 9 weeks, 1 class day/week, $2,500 tuition.",
+    h1: "Dental Assisting Program for Granite Bay Students",
+    intro:
+      "Roseville Dental Academy is about 10 miles from central Granite Bay — roughly 19 minutes without traffic using local Placer County surface streets. With class meeting one day a week plus one assigned internship day, training fits cleanly around work or family.",
+    commuteNotes: [
+      "Head west via Barton Road and Douglas Boulevard, turn north onto East Roseville Parkway, and continue straight onto Pleasant Grove Boulevard — no freeway needed.",
+      "Pick one weekly class schedule (Monday, Friday, or Saturday); admissions confirms your assigned internship day when you enroll.",
+    ],
+    highlightCourses: ["infection-control", "radiation-safety"],
+    faqs: [
+      {
+        question: "How far is Roseville Dental Academy from Granite Bay?",
+        answer:
+          "About 10 miles and 19 minutes from central Granite Bay without traffic, via Barton Road, Douglas Boulevard, East Roseville Parkway, and Pleasant Grove Boulevard.",
+      },
+      {
+        question: "Do Granite Bay students need prior experience to start?",
+        answer:
+          "No. There are no prerequisites for the 9-week Dental Assisting Program; students must be 16 or older.",
+      },
+      {
+        question: "Can working dental assistants from Granite Bay take individual certification courses?",
+        answer:
+          "Yes. Standalone courses include BLS/CPR ($85), 8-Hour Infection Control IC189 ($395), Radiation Safety X1036 ($695), Coronal Polish CP148 ($500), and Pit & Fissure Sealants PF186 ($550).",
+      },
+    ],
+    relatedResourceSlugs: [
+      "how-to-become-a-dental-assistant-in-california",
+      "dental-assisting-school-cost-california",
+    ],
+  },
+  {
+    slug: "antelope",
+    name: "Antelope",
+    county: "Sacramento County",
+    mapsOrigin: "Antelope, CA",
+    measuredFrom: "central Antelope",
+    drive: {
+      miles: 6,
+      minutes: 11,
+      osrmMiles: 5.9,
+      osrmMinutes: 11.1,
+      route: "Antelope North Road and PFE Road to Foothills Boulevard, then Pleasant Grove Boulevard",
+    },
+    title: "Dental Assisting near Antelope, CA | Roseville Dental Academy",
+    description:
+      "Dental assisting school just 11 minutes from Antelope via PFE Rd and Foothills Blvd. 9 weeks, 210 hours, 64-hour internship, $2,500 tuition.",
+    h1: "Dental Assisting Program for Antelope Students",
+    intro:
+      "From central Antelope, Roseville Dental Academy is only about 6 miles away — roughly 11 minutes without traffic, straight up into west Roseville on surface streets. It is one of the shortest commutes in the Sacramento area.",
+    commuteNotes: [
+      "Take Antelope North Road to PFE Road, cross into Roseville, and head north on Foothills Boulevard to Pleasant Grove Boulevard — no freeway required.",
+      "The 9-week program meets one class day a week (Monday, Friday, or Saturday — pick one) plus one assigned internship day.",
+    ],
+    highlightCourses: ["bls-cpr-1", "infection-control", "radiation-safety"],
+    faqs: [
+      {
+        question: "How long is the drive from Antelope to Roseville Dental Academy?",
+        answer:
+          "About 6 miles and 11 minutes from central Antelope without traffic, via Antelope North Road, PFE Road, Foothills Boulevard, and Pleasant Grove Boulevard.",
+      },
+      {
+        question: "What does the 9-week program cost?",
+        answer: `Tuition is $2,500 for the 9-week, 210-hour program including the 64-hour internship. Ask admissions about current payment options. ${CANCELLATION_POLICY_SUMMARY}`,
+      },
+      {
+        question: "Can I take only the Dental X-Ray or Infection Control class?",
+        answer:
+          "Yes. Working assistants can enroll in individual Board-approved courses — including 8-Hour Infection Control (IC189) and 32-Hour Radiation Safety (X1036) — without taking the full program.",
+      },
+    ],
+    relatedResourceSlugs: [
+      "how-to-become-a-dental-assistant-in-california",
+      "how-long-does-it-take-to-become-a-dental-assistant",
+    ],
+  },
+  {
+    slug: "orangevale",
+    name: "Orangevale",
+    county: "Sacramento County",
+    mapsOrigin: "Orangevale, CA",
+    measuredFrom: "central Orangevale",
+    drive: {
+      miles: 11,
+      minutes: 20,
+      osrmMiles: 10.6,
+      osrmMinutes: 19.7,
+      route: "Hazel Avenue and Sierra College Boulevard to East Roseville Parkway, then Pleasant Grove Boulevard",
+    },
+    title: "Dental Assisting near Orangevale | Roseville Dental Academy",
+    description:
+      "Dental assisting school about 20 minutes from Orangevale via Hazel Ave and East Roseville Pkwy. 9 weeks, 1 class day/week, $2,500 tuition.",
+    h1: "Dental Assisting Program for Orangevale Students",
+    intro:
+      "Roseville Dental Academy is about 11 miles north of central Orangevale — roughly a 20-minute drive without traffic straight up Hazel Avenue and Sierra College Boulevard. Class meets just one day a week plus one assigned internship day.",
+    commuteNotes: [
+      "Head north on Hazel Avenue into Sierra College Boulevard, turn west onto East Roseville Parkway, and follow it straight to Pleasant Grove Boulevard.",
+      "Choose a Monday, Friday, or Saturday class day to keep your weekly schedule manageable alongside work.",
+    ],
+    highlightCourses: ["infection-control", "radiation-safety", "coronal-polish"],
+    faqs: [
+      {
+        question: "How far is the academy from Orangevale?",
+        answer:
+          "About 11 miles and 20 minutes from central Orangevale without traffic, via Hazel Avenue, Sierra College Boulevard, East Roseville Parkway, and Pleasant Grove Boulevard.",
+      },
+      {
+        question: "How many hours is the Dental Assisting Program?",
+        answer:
+          "210 hours over 9 weeks, including a 64-hour internship in a working dental office setting.",
+      },
+      {
+        question: "Do you offer dental front desk training near Orangevale?",
+        answer:
+          "Yes. Roseville Dental Academy also offers a separate 8-week Dental Front Desk & Receptionist program ($2,495) with Wednesday evening Zoom lectures and Saturday in-office sessions.",
+      },
+    ],
+    relatedResourceSlugs: [
+      "accelerated-dental-assisting-vs-community-college-sacramento",
+      "dental-assisting-school-cost-california",
+    ],
+  },
+  {
+    slug: "fair-oaks",
+    name: "Fair Oaks",
+    county: "Sacramento County",
+    mapsOrigin: "Fair Oaks, CA",
+    measuredFrom: "central Fair Oaks",
+    drive: {
+      miles: 13,
+      minutes: 25,
+      osrmMiles: 12.7,
+      osrmMinutes: 24.8,
+      route: "Fair Oaks Boulevard and Sunrise Boulevard to Cirby Way, then Foothills Boulevard and Pleasant Grove Boulevard",
+    },
+    title: "Dental Assisting near Fair Oaks | Roseville Dental Academy",
+    description:
+      "Dental assisting school about 25 minutes from Fair Oaks via Sunrise Blvd and Foothills Blvd. 9 weeks, 210 hours, 64-hour internship, $2,500.",
+    h1: "Dental Assisting Program for Fair Oaks Students",
+    intro:
+      "From central Fair Oaks, Roseville Dental Academy is about 13 miles north — roughly 25 minutes without traffic up Sunrise Boulevard and Foothills Boulevard. Students attend one weekly class day and one assigned internship day for 9 weeks.",
+    commuteNotes: [
+      "Take Fair Oaks Boulevard to Sunrise Boulevard north into Roseville, turn left on Cirby Way, then head north on Foothills Boulevard to Pleasant Grove Boulevard.",
+      "With Monday, Friday, and Saturday class options (pick one), Fair Oaks students only commute for class once a week.",
+    ],
+    highlightCourses: ["infection-control", "radiation-safety", "sealants"],
+    faqs: [
+      {
+        question: "How long is the commute from Fair Oaks to Roseville Dental Academy?",
+        answer:
+          "About 13 miles and 25 minutes from central Fair Oaks without traffic, via Fair Oaks Boulevard, Sunrise Boulevard, Cirby Way, and Foothills Boulevard.",
+      },
+      {
+        question: "What makes Roseville Dental Academy different from a classroom-only program?",
+        answer:
+          "Students train inside a working dental office with hands-on chairside practice, instructor coaching, a 64-hour internship, and resume and job-application support.",
+      },
+      {
+        question: "Can Fair Oaks dental offices send staff for 8-hour Infection Control or X-ray certification?",
+        answer:
+          "Yes. Local dental practices regularly register new hires and working assistants for IC189 Infection Control, X1036 Radiation Safety, CP148 Coronal Polish, PF186 Sealants, and BLS/CPR.",
+      },
+    ],
+    relatedResourceSlugs: [
+      "accelerated-dental-assisting-vs-community-college-sacramento",
+      "how-to-get-dental-xray-certified-california",
+    ],
+  },
+  {
+    slug: "carmichael",
+    name: "Carmichael",
+    county: "Sacramento County",
+    mapsOrigin: "Carmichael, CA",
+    measuredFrom: "central Carmichael",
+    drive: {
+      miles: 13,
+      minutes: 24,
+      osrmMiles: 13.1,
+      osrmMinutes: 24.1,
+      route: "Fair Oaks Boulevard, Manzanita Avenue, and I-80 east to Riverside Avenue, Cirby Way, and Foothills Boulevard",
+    },
+    title: "Dental Assisting near Carmichael | Roseville Dental Academy",
+    description:
+      "Dental assisting program about 24 minutes from Carmichael via I-80 east and Foothills Blvd. 9 weeks, 1 class day/week, 64-hour internship, $2,500.",
+    h1: "Dental Assisting Program for Carmichael Students",
+    intro:
+      "Roseville Dental Academy is about 13 miles northeast of central Carmichael — roughly 24 minutes without traffic via I-80 east and Foothills Boulevard. Because class meets once a week, Carmichael students avoid a daily commute.",
+    commuteNotes: [
+      "Head north via Manzanita Avenue and Madison Avenue to I-80 east, exit toward Riverside Avenue, and follow Cirby Way and Foothills Boulevard to Pleasant Grove Boulevard.",
+      "Choose the Monday, Friday, or Saturday class track; admissions confirms your assigned weekly internship day.",
+    ],
+    highlightCourses: ["infection-control", "radiation-safety", "coronal-polish"],
+    faqs: [
+      {
+        question: "How far is Roseville Dental Academy from Carmichael?",
+        answer:
+          "About 13 miles and 24 minutes from central Carmichael without traffic, via Manzanita Avenue, I-80 east, Riverside Avenue, Cirby Way, and Foothills Boulevard.",
+      },
+      {
+        question: "Can I attend on Saturdays if I work weekdays in Carmichael?",
+        answer:
+          "Class schedules are offered on Monday, Friday, or Saturday (separate schedules — pick one). Ask admissions about upcoming Saturday availability and how your assigned internship day fits your schedule.",
+      },
+      {
+        question: "Does the academy help graduates look for dental assisting jobs?",
+        answer:
+          "Yes. The program includes resume and job-application help plus access to the academy's private student and alumni job board where local offices post openings.",
+      },
+    ],
+    relatedResourceSlugs: [
+      "dental-assistant-salary-sacramento",
+      "how-to-become-a-dental-assistant-in-california",
+    ],
+  },
+  {
+    slug: "rancho-cordova",
+    name: "Rancho Cordova",
+    county: "Sacramento County",
+    mapsOrigin: "Rancho Cordova, CA",
+    measuredFrom: "central Rancho Cordova",
+    drive: {
+      miles: 16,
+      minutes: 30,
+      osrmMiles: 15.9,
+      osrmMinutes: 30.2,
+      route: "Folsom Boulevard and Sunrise Boulevard north to Cirby Way, Foothills Boulevard, and Pleasant Grove Boulevard",
+    },
+    title: "Dental Assisting near Rancho Cordova | Roseville Dental Academy",
+    description:
+      "Dental assisting school about 30 minutes from Rancho Cordova via Sunrise Blvd. 9 weeks, 210 hours, 1 class day/week, 64-hour internship, $2,500.",
+    h1: "Dental Assisting Program for Rancho Cordova Students",
+    intro:
+      "From central Rancho Cordova, Roseville Dental Academy is about 16 miles north — roughly 30 minutes without traffic straight up Sunrise Boulevard into Roseville. Class meets one day a week plus one assigned internship day over 9 weeks.",
+    commuteNotes: [
+      "Head north from Folsom Boulevard onto Sunrise Boulevard, stay straight into Roseville, turn west on Cirby Way, and finish north on Foothills Boulevard to Pleasant Grove Boulevard.",
+      "Expect slower traffic along Sunrise Boulevard during weekday rush hours; Saturday classes are often the quickest drive.",
+    ],
+    highlightCourses: ["infection-control", "radiation-safety", "coronal-polish"],
+    faqs: [
+      {
+        question: "How long is the drive from Rancho Cordova to Roseville Dental Academy?",
+        answer:
+          "About 16 miles and 30 minutes from central Rancho Cordova without traffic, straight north via Sunrise Boulevard, Cirby Way, and Foothills Boulevard.",
+      },
+      {
+        question: "How much does the 9-week Dental Assisting Program cost?",
+        answer: `Tuition is $2,500 for the 9-week, 210-hour program with a 64-hour internship. Individual certification courses are listed separately on the registration form. ${CANCELLATION_POLICY_SUMMARY}`,
+      },
+      {
+        question: "Can I take RDA certification courses if I already work in a Rancho Cordova office?",
+        answer:
+          "Yes. You can register individually for BLS/CPR, 8-Hour Infection Control (IC189), Radiation Safety (X1036), Coronal Polish (CP148), and Pit & Fissure Sealants (PF186).",
+      },
+    ],
+    relatedResourceSlugs: [
+      "dental-assistant-salary-sacramento",
+      "how-to-get-dental-xray-certified-california",
+    ],
+  },
+  {
+    slug: "natomas",
+    name: "Natomas",
+    county: "Sacramento County",
+    mapsOrigin: "Natomas, Sacramento, CA",
+    measuredFrom: "Natomas in north Sacramento",
+    drive: {
+      miles: 22,
+      minutes: 31,
+      osrmMiles: 21.8,
+      osrmMinutes: 31.0,
+      route: "I-80 east (North Sacramento Beltline) to Riverside Avenue, Cirby Way, and Foothills Boulevard",
+    },
+    title: "Dental Assisting near Natomas | Roseville Dental Academy",
+    description:
+      "Dental assisting school about 31 minutes from Natomas via I-80 east. 9-week, 210-hour hands-on program, 1 class day/week, $2,500 tuition.",
+    h1: "Dental Assisting Program for Natomas Students",
+    intro:
+      "Roseville Dental Academy is about 22 miles from Natomas — roughly 31 minutes without traffic heading straight east on I-80 into Roseville. Because class meets one day a week plus one assigned internship day, the weekly trip is straightforward.",
+    commuteNotes: [
+      "Merge onto I-80 east from Natomas, exit toward Riverside Avenue in Roseville, and follow Cirby Way and Foothills Boulevard north to Pleasant Grove Boulevard.",
+      "Leave extra time during weekday I-80 rush hours, or ask admissions about Saturday class availability.",
+    ],
+    highlightCourses: ["bls-cpr-1", "infection-control", "radiation-safety"],
+    faqs: [
+      {
+        question: "How far is Roseville Dental Academy from Natomas?",
+        answer:
+          "About 22 miles and 31 minutes from Natomas without traffic, via I-80 east to Riverside Avenue, Cirby Way, and Foothills Boulevard.",
+      },
+      {
+        question: "Is there also a Dental Front Desk program accessible from Natomas?",
+        answer:
+          "Yes. Our 8-week Dental Front Desk & Receptionist program ($2,495) uses Wednesday evening Zoom lectures plus half-day Saturday in-office training at Sacramento Dental Medicine.",
+      },
+      {
+        question: "What age and prerequisites are required to enroll in Dental Assisting?",
+        answer:
+          "There are no prerequisites; students must be 16 or older.",
+      },
+    ],
+    relatedResourceSlugs: [
+      "dental-assistant-vs-dental-front-desk",
+      "how-to-become-a-dental-assistant-in-california",
+    ],
+  },
+  {
+    slug: "yuba-city",
+    name: "Yuba City",
+    county: "Sutter County",
+    mapsOrigin: "Yuba City, CA",
+    measuredFrom: "central Yuba City",
+    drive: {
+      miles: 35,
+      minutes: 48,
+      osrmMiles: 35.4,
+      osrmMinutes: 48.3,
+      route: "Highway 20 east to Highway 65 south, then Washington Boulevard and Pleasant Grove Boulevard",
+    },
+    title: "Dental Assisting & RDA Courses near Yuba City | Roseville",
+    description:
+      "Dental assisting & Board-approved X-ray, Infection Control, Coronal Polish, and Sealants courses about 48 minutes south of Yuba City via Hwy 65.",
+    h1: "Dental Assisting Program for Yuba City Students",
+    intro:
+      "From central Yuba City, Roseville Dental Academy is about 35 miles south down Highway 65 — roughly 48 minutes without traffic. Students and working assistants from Yuba City and Marysville make the trip once a week for the 9-week program or for Board-approved standalone courses.",
+    commuteNotes: [
+      "Cross from Yuba City on Highway 20, take Highway 65 south past Lincoln into Roseville, exit at Washington Boulevard, and head west to Pleasant Grove Boulevard.",
+      "Because the 9-week Dental Assisting Program meets just 1 class day per week — and standalone certifications like X-Ray (X1036), Infection Control (IC189), Coronal Polish (CP148), and Sealants (PF186) run on scheduled dates — commuting down Highway 65 is practical without moving.",
+    ],
+    highlightCourses: ["infection-control", "radiation-safety", "coronal-polish", "sealants"],
+    faqs: [
+      {
+        question: "How far is Roseville Dental Academy from Yuba City?",
+        answer:
+          "About 35 miles and 48 minutes from central Yuba City without traffic, via Highway 20, Highway 65 south, Washington Boulevard, and Pleasant Grove Boulevard.",
+      },
+      {
+        question: "Which Board-approved RDA courses can Yuba City dental assistants take in Roseville?",
+        answer:
+          "Working dental assistants from Yuba City and Sutter County can enroll individually in 8-Hour Infection Control (IC189), 32-Hour Radiation Safety / X-Ray (X1036), 12-Hour Coronal Polish (CP148), 16-Hour Pit & Fissure Sealants (PF186), and 3-Hour BLS/CPR.",
+      },
+      {
+        question: "How often do 9-week Dental Assisting students drive from Yuba City?",
+        answer:
+          "The 9-week program meets 1 class day per week (Monday, Friday, or Saturday — pick one) plus 1 assigned internship day.",
+      },
+    ],
+    relatedResourceSlugs: [
+      "how-to-get-dental-xray-certified-california",
+      "california-coronal-polish-and-sealants-requirements",
+      "how-to-become-a-dental-assistant-in-california",
+    ],
+  },
 ];
 
 export const LOCAL_HUB_TITLE = "Dental Assisting School near Sacramento | Roseville Dental Academy";
 export const LOCAL_HUB_H1 = "Dental Assisting School near Sacramento";
 export const LOCAL_HUB_DESCRIPTION =
-  "9-week dental assisting program in Roseville serving Sacramento, Rocklin, Lincoln, Folsom, Citrus Heights, and Auburn. Real drive times and schedules.";
+  "9-week dental assisting program in Roseville serving Sacramento, Rocklin, Lincoln, Folsom, Citrus Heights, Auburn, Granite Bay, Fair Oaks, and nearby cities.";
 
 export const LOCAL_HUB_INTRO =
   "Roseville Dental Academy is in Woodcreek Plaza on Pleasant Grove Boulevard in Roseville, a short drive from much of the Sacramento region. The 9-week, 210-hour Dental Assisting Program meets one class day a week plus one assigned internship day, so the trip to Roseville is a weekly one. Pick your area below for measured drive times, routes, and local FAQs.";

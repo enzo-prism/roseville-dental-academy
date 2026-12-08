@@ -628,6 +628,24 @@ export function LiveHeader({ currentRoute, seasonal = false }: { currentRoute: s
           </div>
         </div>
       </div>
+
+      {/* Radix NavigationMenu unmounts closed dropdown panels until hover/click.
+          Expose the same course and resource routes in SSR header HTML for crawlers
+          without adding duplicate keyboard tab stops or changing visual layout. */}
+      <nav aria-label="Course and resource directory" className="sr-only" data-rda-ssr-nav="true">
+        <Link href={dentalAssistingProgram.href} tabIndex={-1}>{dentalAssistingProgram.name}</Link>
+        {certificationCourses.map((course) => (
+          <Link href={course.href} key={course.href} tabIndex={-1}>{course.name}</Link>
+        ))}
+        <Link href={frontOfficeProgram.path} tabIndex={-1}>{frontOfficeProgram.name}</Link>
+        <Link href="/rda-certification-courses" tabIndex={-1}>RDA Certification Courses</Link>
+        <Link href="/for-dental-offices" tabIndex={-1}>For Dental Offices</Link>
+        <Link href="/dental-assisting-school" tabIndex={-1}>Dental Assisting School Near Sacramento</Link>
+        <Link href="/resources" tabIndex={-1}>Dental Assisting Career Guides</Link>
+        <Link href="/journey" tabIndex={-1}>DA to RDA Career Journey</Link>
+        <Link href="/faqs-1" tabIndex={-1}>Dental Assisting FAQs</Link>
+        <Link href="/es/programa-de-asistente-dental" tabIndex={-1}>Programa de Asistente Dental</Link>
+      </nav>
     </header>
   );
 }

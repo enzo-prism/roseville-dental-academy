@@ -165,6 +165,35 @@ test("SEO contracts use the serving host and safe structured data", async ({ pag
   expect(courseData?.["@type"]).toBe("Course");
   expect(courseData).not.toHaveProperty("aggregateRating");
   expect(courseData).not.toHaveProperty("review");
+  if ("hasCourseInstance" in (courseData ?? {})) {
+    expect(Array.isArray(courseData.hasCourseInstance)).toBe(true);
+    expect(courseData.hasCourseInstance.length).toBeGreaterThan(0);
+  }
+  const courseFaqSchema = await page.locator("#rda-ld-faq-dental-assisting-program").textContent();
+  const courseFaqData = courseFaqSchema ? JSON.parse(courseFaqSchema) : null;
+  expect(courseFaqData?.["@type"]).toBe("FAQPage");
+  expect((courseFaqData?.mainEntity ?? []).length).toBeGreaterThanOrEqual(4);
+
+  const sitemapXml = await (await request.get(`${localOrigin}/sitemap.website.xml`)).text();
+  expect(sitemapXml).toContain("<lastmod>");
+  expect(sitemapXml).not.toContain("/instagram<");
+  expect(sitemapXml).not.toContain("/facebook<");
+  expect(sitemapXml).not.toContain("/tiktok<");
+
+  const homeHtml = await (await request.get(`${localOrigin}/`)).text();
+  expect(homeHtml).toContain('data-rda-ssr-nav="true"');
+  expect(homeHtml).toContain('href="/dental-assisting-program"');
+  expect(homeHtml).toContain('href="/radiation-safety"');
+  expect(homeHtml).toContain('href="/resources"');
+
+  await page.goto(`${localOrigin}/meet-the-instructors`, {
+    waitUntil: "domcontentloaded",
+    timeout: 120_000,
+  });
+  const instructorsSchema = await page.locator("#rda-ld-instructors").textContent();
+  const instructorsData = instructorsSchema ? JSON.parse(instructorsSchema) : null;
+  expect(instructorsData?.["@type"]).toBe("ItemList");
+  expect((instructorsData?.itemListElement ?? []).length).toBeGreaterThanOrEqual(4);
 });
 
 test("GA4 analytics tag and event tracking are configured", async ({ page }, testInfo) => {
@@ -2238,11 +2267,23 @@ test("local SEO landing pages serve indexable metadata, schema, and sitemap entr
       ["folsom", "Folsom", "Folsom"],
       ["citrus-heights", "Citrus Heights", "Citrus Heights"],
       ["auburn", "Auburn, CA", "Auburn"],
+      ["granite-bay", "Granite Bay", "Granite Bay"],
+      ["antelope", "Antelope, CA", "Antelope"],
+      ["orangevale", "Orangevale", "Orangevale"],
+      ["fair-oaks", "Fair Oaks", "Fair Oaks"],
+      ["carmichael", "Carmichael", "Carmichael"],
+      ["rancho-cordova", "Rancho Cordova", "Rancho Cordova"],
+      ["natomas", "Natomas", "Natomas"],
     ].map(([slug, titleCity, h1City]) => ({
       path: `/dental-assisting-school/${slug}`,
       title: `Dental Assisting near ${titleCity} | Roseville Dental Academy`,
       h1: `Dental Assisting Program for ${h1City} Students`,
     })),
+    {
+      path: "/dental-assisting-school/yuba-city",
+      title: "Dental Assisting & RDA Courses near Yuba City | Roseville",
+      h1: "Dental Assisting Program for Yuba City Students",
+    },
     {
       path: "/for-dental-offices",
       title: "Courses for Dental Offices | Roseville Dental Academy",
@@ -2258,6 +2299,21 @@ test("local SEO landing pages serve indexable metadata, schema, and sitemap entr
       title: "Programa de Asistente Dental | Roseville Dental Academy",
       h1: "Programa de Asistente Dental",
     },
+    {
+      path: "/es/como-ser-asistente-dental-en-california",
+      title: "Cómo Ser Asistente Dental en California | Roseville Dental Academy",
+      h1: "Cómo ser asistente dental en California",
+    },
+    {
+      path: "/es/certificacion-rayos-x-dental-california",
+      title: "Certificación de Rayos X Dental en California | Roseville (X1036)",
+      h1: "Cómo obtener la certificación de rayos X dental en California",
+    },
+    {
+      path: "/es/cuanto-gana-un-asistente-dental-en-sacramento",
+      title: "Cuánto Gana un Asistente Dental en Sacramento | Guía California",
+      h1: "Cuánto gana un asistente dental en el área de Sacramento",
+    },
   ];
   expect(landingPages.map((landing) => landing.path)).toEqual([
     "/dental-assisting-school",
@@ -2267,9 +2323,20 @@ test("local SEO landing pages serve indexable metadata, schema, and sitemap entr
     "/dental-assisting-school/folsom",
     "/dental-assisting-school/citrus-heights",
     "/dental-assisting-school/auburn",
+    "/dental-assisting-school/granite-bay",
+    "/dental-assisting-school/antelope",
+    "/dental-assisting-school/orangevale",
+    "/dental-assisting-school/fair-oaks",
+    "/dental-assisting-school/carmichael",
+    "/dental-assisting-school/rancho-cordova",
+    "/dental-assisting-school/natomas",
+    "/dental-assisting-school/yuba-city",
     "/for-dental-offices",
     "/rda-certification-courses",
     "/es/programa-de-asistente-dental",
+    "/es/como-ser-asistente-dental-en-california",
+    "/es/certificacion-rayos-x-dental-california",
+    "/es/cuanto-gana-un-asistente-dental-en-sacramento",
   ]);
   const sitemap = await (await request.get(`${localOrigin}/sitemap.website.xml`)).text();
   const llms = await (await request.get(`${localOrigin}/llms.txt`)).text();

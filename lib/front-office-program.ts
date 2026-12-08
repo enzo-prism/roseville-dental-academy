@@ -8,7 +8,7 @@ export const frontOfficeProgram = {
   path: "/dental-front-desk-program",
   name: "Dental Front Desk / Receptionist Program",
   shortName: "Dental Front Desk / Receptionist",
-  description: "Beginner dental front desk and receptionist training at Roseville Dental Academy. 8 weeks, starting Saturday, January 9, 2027: phones, scheduling, insurance basics, HIPAA and more. Tuition $2,495.",
+  description: "8-week beginner dental front desk & receptionist training near Sacramento & Roseville ($2,495). Zoom lectures, Saturday office training, and externship.",
   facts: {
     duration: "8 weeks",
     firstClassDay: "Saturday, January 9, 2027",
@@ -46,7 +46,7 @@ export const frontOfficeRoute: LiveRoute = {
   aliases: [], assetRoot: "", contentBaselinePath: "", htmlPath: "",
   id: "dental-front-desk-program", kind: "mirror", noindex: false,
   route: frontOfficeProgram.path, sourcePath: frontOfficeProgram.path,
-  title: "Dental Front Desk & Receptionist Training | Roseville Dental Academy",
+  title: "Dental Front Desk & Receptionist Training | Roseville, CA",
   description: frontOfficeProgram.description, shellVariant: "public", sitemap: true,
   status: 200, visualBaselines: {}, visualMasks: [], widgetSlots: [],
 };

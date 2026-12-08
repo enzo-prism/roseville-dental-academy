@@ -954,6 +954,32 @@ function BoardSection() {
               );
             })}
           </div>
+          <nav aria-label="Academy guides and regional resources" className="ac-board-hub-links">
+            <Link className="ac-link" href="/rda-certification-courses">
+              RDA certification courses
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className="ac-link" href="/for-dental-offices">
+              Training for dental offices
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className="ac-link" href="/journey">
+              DA to RDA career journey
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className="ac-link" href="/resources">
+              Career guides &amp; cost breakdowns
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className="ac-link" href="/dental-assisting-school">
+              Drive times near Sacramento
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className="ac-link" href="/es/programa-de-asistente-dental" hrefLang="es">
+              Información en español
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </nav>
         </div>
       </div>
     </section>

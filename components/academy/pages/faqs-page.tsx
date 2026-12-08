@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MessageCircleQuestion, Phone } from "lucide-react";
 
 import { PageHero } from "@/components/academy/page-hero";
@@ -36,6 +37,17 @@ export function FaqsPage({ sourceLabel }: { sourceLabel: string }) {
           </div>
           <aside className="ac-faq-aside">
             <CertificateExpirationNotice />
+            <nav aria-label="Explore courses and guides" className="ac-faq-links-card">
+              <h2 className="ac-h3">Explore courses &amp; guides</h2>
+              <ul>
+                <li><Link className="ac-inline-link" href="/dental-assisting-program">9-Week Dental Assisting Program</Link></li>
+                <li><Link className="ac-inline-link" href="/dental-front-desk-program">Dental Front Desk Program</Link></li>
+                <li><Link className="ac-inline-link" href="/rda-certification-courses">RDA Certification Courses</Link></li>
+                <li><Link className="ac-inline-link" href="/for-dental-offices">Courses for Dental Offices</Link></li>
+                <li><Link className="ac-inline-link" href="/journey">DA to RDA Career Journey</Link></li>
+                <li><Link className="ac-inline-link" href="/resources">Dental Assisting Career Guides</Link></li>
+              </ul>
+            </nav>
           </aside>
         </div>
       </section>

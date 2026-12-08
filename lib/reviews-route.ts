@@ -10,7 +10,7 @@ export const reviewsRoute: LiveRoute = {
   assetRoot: "",
   contentBaselinePath: "",
   description:
-    "Read every Google review from Roseville Dental Academy students and graduates — dental assisting program, x-ray, BLS, infection control, and RDA certification courses in Roseville, CA.",
+    "Read real Google reviews from Roseville Dental Academy students and graduates across our 9-week dental assisting, X-ray, BLS, and RDA courses.",
   htmlPath: "",
   id: "reviews",
   kind: "mirror",

@@ -26,8 +26,8 @@ runs the isolated pilot/student fixture suites; `pnpm preview:student-enrollment
 - `public/__live/` and `public/assets/live/` contain mirrored live assets.
 - `tests/baselines/live/` contains committed content and visual baselines.
 - `lib/site-seasonal.ts` + `components/site/seasonal-*.tsx` are the date-gated seasonal decoration layer (Christmas, November 27 – December 31 Pacific, with an advent / Christmas Eve and Day / New Year arc and day, dusk and night lighting; preview any date with `?season=christmas`). A `<head>` script switches it on and off by the academy's calendar day without a redeploy; rules live in the "Seasonal Layer" section of `DESIGN.md`, and `pnpm test:seasonal` covers it.
-- `components/site/structured-data.tsx` emits all JSON-LD (Organization/LocalBusiness, WebSite, Course list, Course, FAQ, Breadcrumb, Article). Google-sourced testimonials remain visible content but are intentionally omitted from review schema.
-- `lib/resource-articles.ts` + `app/resources/**` are the indexable `/resources` content hub (SEO guides). See [docs/seo.md](docs/seo.md).
+- `components/site/structured-data.tsx` emits all JSON-LD (Organization/LocalBusiness, WebSite, Course list, Course, Instructors, FAQ, Breadcrumb, Article). Google-sourced testimonials remain visible content but are intentionally omitted from review schema.
+- `lib/resource-articles.ts` + `app/resources/**` (15 guides), `lib/local-seo-pages.ts` + `app/dental-assisting-school/**` (hub + 14 cities), and `lib/spanish-guides.ts` + `app/es/**` (Spanish program + 3 guides) power the organic search hubs. See [docs/seo.md](docs/seo.md).
 
 ## Design System
 

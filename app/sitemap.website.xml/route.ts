@@ -1,18 +1,43 @@
+import { COURSE_SCHEDULE_REVIEWED_ON } from "@/lib/course-schedule";
+import { frontOfficeRoute } from "@/lib/front-office-program";
+import { journeyRoute } from "@/lib/journey-roadmap-data";
 import {
   getPublicSitemapRoutes,
   type LiveRoute,
 } from "@/lib/live-route-data";
-import { cancellationPolicyRoute } from "@/lib/academy-policies";
-import { frontOfficeRoute } from "@/lib/front-office-program";
-import { journeyRoute } from "@/lib/journey-roadmap-data";
 import { getLocalSeoSitemapRoutes } from "@/lib/local-seo-pages";
+import {
+  getResourceSitemapRoutes,
+  resourceArticlePath,
+  resourceArticles,
+} from "@/lib/resource-articles";
 import { reviewsRoute } from "@/lib/reviews-route";
-import { getResourceSitemapRoutes } from "@/lib/resource-articles";
 import { getSeoLandingSitemapRoutes } from "@/lib/seo-landing-pages";
 import { SITE_URL } from "@/lib/site-config";
-import { socialChannelPages } from "@/lib/social-channel-data";
+import {
+  getSpanishGuideSitemapRoutes,
+  spanishGuidePath,
+  spanishGuides,
+} from "@/lib/spanish-guides";
 
 export const dynamic = "force-static";
+
+const SITE_SEO_REFRESH_DATE = "2026-12-07";
+
+const SCHEDULE_BACKED_PATHS = new Set([
+  "/",
+  "/dental-assisting-program",
+  "/dental-front-desk-program",
+  "/bls-cpr-1",
+  "/infection-control",
+  "/radiation-safety",
+  "/coronal-polish",
+  "/sealants",
+  "/rda-certification-courses",
+  "/for-dental-offices",
+  "/es/programa-de-asistente-dental",
+  "/dental-assisting-school",
+]);
 
 function escapeXml(value: string) {
   return value
@@ -30,55 +55,60 @@ function canonicalPathFor(route: LiveRoute): string {
   return route.route;
 }
 
-function priorityFor(path: string): string {
-  if (path === "/") return "1.0";
-  if (path === "/contact" || path === "/dental-assisting-program") return "0.8";
-  if (path === "/journey" || path === "/reviews") return "0.8";
-  if (path === "/resources") return "0.7";
-  if (path === "/registration") return "0.7";
-  if (path === "/dental-assisting-school") return "0.7";
-  if (path === "/dental-front-desk-program") return "0.8";
-  if (path === "/for-dental-offices" || path === "/rda-certification-courses") return "0.7";
-  if (path.startsWith("/resources/")) return "0.6";
-  return "0.6";
+function maxIsoDate(a: string, b: string): string {
+  return a >= b ? a : b;
+}
+
+const ARTICLE_LASTMOD_BY_PATH = new Map<string, string>([
+  ...resourceArticles.map((article) => [resourceArticlePath(article.slug), article.dateModified] as const),
+  ...spanishGuides.map((guide) => [spanishGuidePath(guide.slug), guide.dateModified] as const),
+]);
+
+const LATEST_ARTICLE_DATE = resourceArticles.reduce(
+  (latest, article) => maxIsoDate(latest, article.dateModified),
+  SITE_SEO_REFRESH_DATE,
+);
+
+function lastmodFor(path: string): string {
+  const articleDate = ARTICLE_LASTMOD_BY_PATH.get(path);
+  if (articleDate) return articleDate;
+  if (path === "/resources") return LATEST_ARTICLE_DATE;
+  if (SCHEDULE_BACKED_PATHS.has(path) || path.startsWith("/dental-assisting-school/")) {
+    return maxIsoDate(COURSE_SCHEDULE_REVIEWED_ON, SITE_SEO_REFRESH_DATE);
+  }
+  return SITE_SEO_REFRESH_DATE;
 }
 
 export function GET() {
   const seen = new Set<string>();
-  const entries: { path: string; priority: string }[] = [];
+  const entries: { lastmod: string; path: string }[] = [];
 
   for (const route of getPublicSitemapRoutes()) {
     const path = canonicalPathFor(route);
     if (seen.has(path)) continue;
     seen.add(path);
-    entries.push({ path, priority: priorityFor(path) });
+    entries.push({ lastmod: lastmodFor(path), path });
   }
 
   for (const route of [
     journeyRoute,
     reviewsRoute,
-    cancellationPolicyRoute,
     frontOfficeRoute,
     ...getResourceSitemapRoutes(),
     ...getLocalSeoSitemapRoutes(),
     ...getSeoLandingSitemapRoutes(),
+    ...getSpanishGuideSitemapRoutes(),
   ]) {
     const path = canonicalPathFor(route);
     if (seen.has(path)) continue;
     seen.add(path);
-    entries.push({ path, priority: priorityFor(path) });
-  }
-
-  for (const page of socialChannelPages) {
-    if (seen.has(page.path)) continue;
-    seen.add(page.path);
-    entries.push({ path: page.path, priority: "0.4" });
+    entries.push({ lastmod: lastmodFor(path), path });
   }
 
   const urls = entries
-    .map(({ path, priority }) => {
+    .map(({ lastmod, path }) => {
       const loc = `${SITE_URL}${path === "/" ? "" : path}`;
-      return `<url><loc>${escapeXml(loc)}</loc><changefreq>weekly</changefreq><priority>${priority}</priority></url>`;
+      return `<url><loc>${escapeXml(loc)}</loc><lastmod>${escapeXml(lastmod)}</lastmod></url>`;
     })
     .join("");
 

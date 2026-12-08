@@ -5,8 +5,11 @@ import {
   BreadcrumbStructuredData,
   CourseListStructuredData,
   CourseStructuredData,
+  FaqListStructuredData,
   FaqStructuredData,
+  InstructorsStructuredData,
 } from "@/components/site/structured-data";
+import { courseSeoById } from "@/lib/course-seo-data";
 import { HomePage } from "@/components/academy/home/home-page";
 import { ContactPage } from "@/components/academy/pages/contact-page";
 import { FaqsPage } from "@/components/academy/pages/faqs-page";
@@ -99,6 +102,7 @@ export default async function LiveRoutePage({ params }: PageProps) {
       <LiveShell route={route}>
         <CourseStructuredData path={canonicalPath} />
         {route.route === "/faqs-1" ? <FaqStructuredData /> : null}
+        {route.route === "/meet-the-instructors" ? <InstructorsStructuredData /> : null}
         <BreadcrumbStructuredData items={breadcrumbItems} />
         <main className="rda-live-main" data-rda-route={route.id} id="rda-main-content">
           {reactPage}
@@ -110,9 +114,14 @@ export default async function LiveRoutePage({ params }: PageProps) {
   const course = getLiveCourseContent(route.id);
 
   if (course) {
+    const courseSeo = courseSeoById[course.id];
     return (
       <LiveShell route={route}>
         <CourseStructuredData path={canonicalPath} />
+        <FaqListStructuredData
+          faqs={courseSeo.faqs}
+          id={`rda-ld-faq-${course.id}`}
+        />
         <BreadcrumbStructuredData items={breadcrumbItems} />
         <main className="rda-live-main" data-rda-route={route.id} id="rda-main-content">
           <LiveCoursePage course={course} />

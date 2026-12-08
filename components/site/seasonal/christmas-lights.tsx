@@ -31,6 +31,7 @@ const BULB_SHAPE = "M0 2.2C2.9 3 3.4 6.6 2 9.6C1.3 11.1 .6 11.9 0 12.4C-.6 11.9 
 export function BulbDefs({ id }: { id: string }) {
   return (
     <>
+      <path d={BULB_SHAPE} id={`${id}-bulb`} />
       {COLORS.map((color) => (
         <radialGradient cx=".38" cy=".3" id={`${id}-glass-${color}`} key={`glass-${color}`} r=".8">
           <stop offset="0" stopColor={BULB_GLASS[color][0]} />
@@ -77,8 +78,8 @@ export function GarlandBulbs({
         >
           <circle className="rda-bulb-halo" cy="7.6" fill={`url(#${id}-halo-${bulb.color})`} r={haloRadius} />
           <rect fill="#24302A" height="3.4" rx=".7" width="3.2" x="-1.6" y="-.6" />
-          <path d={BULB_SHAPE} fill={`url(#${id}-glass-${bulb.color})`} />
-          <path className="rda-bulb-off" d={BULB_SHAPE} fill="#1D2620" />
+          <use fill={`url(#${id}-glass-${bulb.color})`} href={`#${id}-bulb`} />
+          <use className="rda-bulb-off" fill="#1D2620" href={`#${id}-bulb`} />
           <ellipse className="rda-bulb-core" cy="7.6" fill="#FFFDF2" rx="1.15" ry="2.3" />
           <ellipse cx="-1.05" cy="5" fill="#FFFFFF" opacity=".9" rx=".55" ry="1.3" />
         </g>

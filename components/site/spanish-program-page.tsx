@@ -9,9 +9,11 @@ import {
   SeoFactGrid,
   SeoFaqList,
   SeoHero,
+  SeoLinkList,
   SeoPageMain,
   SeoSection,
 } from "@/components/site/seo-landing-parts";
+import { spanishGuidePath, spanishGuides } from "@/lib/spanish-guides";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -248,6 +250,16 @@ export function SpanishProgramPage() {
         </SeoSection>
 
         <SeoFaqList faqs={spanishDaFaqs} heading="Preguntas frecuentes" id="es-faq" />
+
+        <SeoSection heading="Guías en español" id="es-guias">
+          <SeoLinkList
+            links={spanishGuides.map((guide) => ({
+              href: spanishGuidePath(guide.slug),
+              label: guide.h1,
+              description: guide.description,
+            }))}
+          />
+        </SeoSection>
 
         <SeoSection
           heading="Solicite información"

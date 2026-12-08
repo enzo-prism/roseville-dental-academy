@@ -16,6 +16,7 @@ import {
 } from "@/lib/seo-landing-pages";
 import { SITE_URL } from "@/lib/site-config";
 import { googleReviewsAggregate } from "@/lib/site-data";
+import { spanishGuidePath, spanishGuides } from "@/lib/spanish-guides";
 
 export const dynamic = "force-static";
 
@@ -23,6 +24,13 @@ const guidesSection = resourceArticles
   .map(
     (article) =>
       `- [${article.h1}](${SITE_URL}${resourceArticlePath(article.slug)}): ${article.description}`,
+  )
+  .join("\n");
+
+const spanishGuidesSection = spanishGuides
+  .map(
+    (guide) =>
+      `- [${guide.h1}](${SITE_URL}${spanishGuidePath(guide.slug)}): ${guide.description}`,
   )
   .join("\n");
 
@@ -65,8 +73,13 @@ ${areasSection}
 
 ## Guides & Resources
 
-- [Dental Assisting Career Guides](${SITE_URL}/resources): Free guides on becoming a dental assistant in California — how to start, cost, timeline, the RDA path, and dental assistant pay in the Sacramento area.
+- [Dental Assisting Career Guides](${SITE_URL}/resources): Free guides on becoming a dental assistant in California — how to start, cost, timeline, the RDA path, dental front desk careers, Board certifications, and dental assistant pay in the Sacramento area.
 ${guidesSection}
+
+## Guías en Español
+
+- [Programa de Asistente Dental (Spanish)](${SITE_URL}${spanishDaRoute.route}): ${spanishDaRoute.description}
+${spanishGuidesSection}
 
 ## Site
 

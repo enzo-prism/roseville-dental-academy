@@ -1,3 +1,4 @@
+import { academyInstructors } from "@/lib/academy-instructors";
 import { getUpcomingCourseSchedule, type CourseScheduleId } from "@/lib/course-schedule";
 import {
   siteContact,
@@ -6,6 +7,7 @@ import {
 } from "@/lib/site-data";
 import { getSiteUrl } from "@/lib/site-config";
 import type { ResourceArticle } from "@/lib/resource-articles";
+import type { SpanishGuide } from "@/lib/spanish-guides";
 
 const STREET_ADDRESS = "1271 Pleasant Grove Boulevard, Ste. 100";
 const ADDRESS_LOCALITY = "Roseville";
@@ -265,6 +267,12 @@ export function CourseStructuredData({ path }: { path: string }) {
   }
 
   const siteUrl = getSiteUrl();
+  const instances = buildCourseInstances(
+    courseInfo.scheduleId,
+    courseInfo.courseMode,
+    courseInfo.timeRequired,
+    courseInfo.duration,
+  );
   const data = {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -280,12 +288,7 @@ export function CourseStructuredData({ path }: { path: string }) {
       price: courseInfo.price,
       priceCurrency: "USD",
     },
-    hasCourseInstance: buildCourseInstances(
-      courseInfo.scheduleId,
-      courseInfo.courseMode,
-      courseInfo.timeRequired,
-      courseInfo.duration,
-    ),
+    ...(instances.length > 0 ? { hasCourseInstance: instances } : {}),
     ...(courseInfo.courseCode ? { courseCode: courseInfo.courseCode } : {}),
     ...(courseInfo.timeRequired ? { timeRequired: courseInfo.timeRequired } : {}),
   } satisfies JsonLdValue;
@@ -362,6 +365,44 @@ export function BreadcrumbStructuredData({
   return <StructuredDataScript id="rda-ld-breadcrumb" data={data} />;
 }
 
+export function InstructorsStructuredData() {
+  const siteUrl = getSiteUrl();
+  const pageUrl = `${siteUrl}/meet-the-instructors`;
+  const team: JsonLdValue[] = [
+    ...academyInstructors.map((instructor) => ({
+      "@type": "Person",
+      name: instructor.name,
+      jobTitle: instructor.credential,
+      description: instructor.summary,
+      image: `${siteUrl}${instructor.image}`,
+      url: pageUrl,
+      worksFor: { "@id": `${siteUrl}#organization` },
+    })),
+    {
+      "@type": "Person",
+      name: "Dr. Michael Narodovich",
+      alternateName: "Dr. Mike",
+      jobTitle: "Dentist & Clinical Educator",
+      url: pageUrl,
+      worksFor: { "@id": `${siteUrl}#organization` },
+    },
+  ];
+
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Roseville Dental Academy Instructors",
+    url: pageUrl,
+    itemListElement: team.map((person, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: person,
+    })),
+  } satisfies JsonLdValue;
+
+  return <StructuredDataScript id="rda-ld-instructors" data={data} />;
+}
+
 export function ResourceArticleStructuredData({
   article,
   path,
@@ -379,6 +420,7 @@ export function ResourceArticleStructuredData({
     description: article.description,
     url,
     mainEntityOfPage: url,
+    isPartOf: { "@id": `${siteUrl}#website` },
     image: `${siteUrl}${article.heroImage.src}`,
     datePublished: article.datePublished,
     dateModified: article.dateModified,
@@ -409,4 +451,34 @@ export function ResourceArticleStructuredData({
       ) : null}
     </>
   );
+}
+
+export function SpanishGuideStructuredData({
+  guide,
+  path,
+}: {
+  guide: SpanishGuide;
+  path: string;
+}) {
+  const siteUrl = getSiteUrl();
+  const url = `${siteUrl}${path}`;
+
+  const articleData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: guide.h1,
+    description: guide.description,
+    url,
+    mainEntityOfPage: url,
+    isPartOf: { "@id": `${siteUrl}#website` },
+    image: `${siteUrl}/assets/live/programs/dental-assisting-chairside.jpg`,
+    datePublished: guide.datePublished,
+    dateModified: guide.dateModified,
+    inLanguage: "es-US",
+    articleSection: guide.eyebrow,
+    author: { "@id": `${siteUrl}#organization` },
+    publisher: { "@id": `${siteUrl}#organization` },
+  } satisfies JsonLdValue;
+
+  return <StructuredDataScript id={`rda-ld-es-article-${guide.slug}`} data={articleData} />;
 }

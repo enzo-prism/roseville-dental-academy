@@ -34,9 +34,33 @@ const DA_PROGRAM_LANGUAGES = {
   "x-default": "/dental-assisting-program",
 } as const;
 
+const BECOME_DA_LANGUAGES = {
+  "en-US": "/resources/how-to-become-a-dental-assistant-in-california",
+  "es-US": "/es/como-ser-asistente-dental-en-california",
+  "x-default": "/resources/how-to-become-a-dental-assistant-in-california",
+} as const;
+
+const XRAY_GUIDE_LANGUAGES = {
+  "en-US": "/resources/how-to-get-dental-xray-certified-california",
+  "es-US": "/es/certificacion-rayos-x-dental-california",
+  "x-default": "/resources/how-to-get-dental-xray-certified-california",
+} as const;
+
+const SALARY_GUIDE_LANGUAGES = {
+  "en-US": "/resources/dental-assistant-salary-sacramento",
+  "es-US": "/es/cuanto-gana-un-asistente-dental-en-sacramento",
+  "x-default": "/resources/dental-assistant-salary-sacramento",
+} as const;
+
 const HREFLANG_ALTERNATES: Record<string, Record<string, string>> = {
   "/dental-assisting-program": DA_PROGRAM_LANGUAGES,
   "/es/programa-de-asistente-dental": DA_PROGRAM_LANGUAGES,
+  "/resources/how-to-become-a-dental-assistant-in-california": BECOME_DA_LANGUAGES,
+  "/es/como-ser-asistente-dental-en-california": BECOME_DA_LANGUAGES,
+  "/resources/how-to-get-dental-xray-certified-california": XRAY_GUIDE_LANGUAGES,
+  "/es/certificacion-rayos-x-dental-california": XRAY_GUIDE_LANGUAGES,
+  "/resources/dental-assistant-salary-sacramento": SALARY_GUIDE_LANGUAGES,
+  "/es/cuanto-gana-un-asistente-dental-en-sacramento": SALARY_GUIDE_LANGUAGES,
 };
 
 function canonicalPathFromRoute(route: LiveRoute): string {

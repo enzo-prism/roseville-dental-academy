@@ -161,7 +161,7 @@ export function LiveFooter({ seasonal = false }: { seasonal?: boolean }) {
             {CANCELLATION_POLICY_SUMMARY}{" "}
             <Link href={CANCELLATION_POLICY_PATH}>{CANCELLATION_POLICY_TITLE}</Link>
           </p>
-          <p className="rda-footer-copy">Copyright © 2026 rosevilledental - All Rights Reserved.</p>
+          <p className="rda-footer-copy">Copyright © 2026 Roseville Dental Academy - All Rights Reserved.</p>
         </div>
       </div>
     </footer>

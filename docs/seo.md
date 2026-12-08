@@ -12,11 +12,11 @@ or adding indexable content.
 | Page metadata (title, description, canonical, OG/Twitter, robots) | `lib/site-metadata.ts` (`buildPageMetadata`) | Per-route; canonical prefers a clean alias over encoded-slash routes. |
 | Global JSON-LD (Organization/LocalBusiness + WebSite) | `components/site/structured-data.tsx` (`GlobalStructuredData`, mounted in `app/layout.tsx`) | Includes NAP, geo, hours, and `sameAs`. |
 | Per-route JSON-LD (Course list, Course, FAQ, Breadcrumb, Article) | `components/site/structured-data.tsx` | Emitted by the route that needs it. |
-| Sitemap | `app/sitemap.xml/route.ts` (index) → `app/sitemap.website.xml/route.ts` (urls) | `force-static`. Public, indexable routes only. |
+| Sitemap | `app/sitemap.xml/route.ts` (index) → `app/sitemap.website.xml/route.ts` (urls) | `force-static`. Public, indexable routes with `<lastmod>` timestamps; excludes noindex routes and mirrored social feeds. |
 | Robots | `app/robots.txt/route.ts` | Disallows utility paths; explicitly allows named AI crawlers. |
-| LLM discovery | `app/llms.txt/route.ts` | Human-readable index of programs, guides, and contact info for AI search. |
-| Content hub | `lib/resource-articles.ts` + `app/resources/**` | Indexable informational/local guides (see below). |
-| Local SEO landers | `lib/local-seo-pages.ts`, `lib/seo-landing-pages.ts` + `app/dental-assisting-school/**`, `app/for-dental-offices`, `app/rda-certification-courses`, `app/es/programa-de-asistente-dental` | City hub + six city pages, dental-office IC page, RDA path, Spanish DA page. |
+| LLM discovery | `app/llms.txt/route.ts` | Human-readable index of programs, guides, Spanish guides, areas served, and contact info for AI search. |
+| Content hub | `lib/resource-articles.ts` + `app/resources/**` | 15 indexable informational, certification, front-desk, and comparison guides (see below). |
+| Local SEO & Spanish landers | `lib/local-seo-pages.ts`, `lib/seo-landing-pages.ts`, `lib/spanish-guides.ts` + `app/dental-assisting-school/**`, `app/for-dental-offices`, `app/rda-certification-courses`, `app/es/**` | City hub + 14 Sacramento/Placer/Sutter city pages, dental-office IC page, RDA path, Spanish DA page + 3 Spanish guides. |
 
 ## Structured data (JSON-LD)
 
@@ -29,11 +29,12 @@ shared `StructuredDataScript` helper (escapes `<` as `\\u003c`).
 - **Course list** (`CourseListStructuredData`) — homepage `ItemList` linking the six course
   detail pages with unique canonical URLs.
 - **Course** (`CourseStructuredData`) — one per course path in `COURSE_SCHEMA_BY_PATH`, with
-  `hasCourseInstance` for upcoming *open* dates only (sold-out/`full` instances are omitted),
+  `hasCourseInstance` emitted only when upcoming *open* dates exist (sold-out/`full` instances and empty arrays are omitted),
   `offers`, and provider codes.
-- **FAQPage** (`FaqStructuredData` for `/faqs-1`, built from `studentFaqHighlights` so the markup mirrors the visible FAQ cards; `ResourceArticleStructuredData` for guide FAQs; `FaqListStructuredData` for the local SEO landers). Do not point it at `faqItems`, whose questions are not rendered on the live page.
+- **Instructors** (`InstructorsStructuredData`) — `ItemList` of `Person` entries on `/meet-the-instructors`, linked to `${siteUrl}#organization`.
+- **FAQPage** (`FaqStructuredData` for `/faqs-1`, built from `studentFaqHighlights` so the markup mirrors the visible FAQ cards; `FaqListStructuredData` for all 7 commercial course pages via `lib/course-seo-data.ts` + `frontOfficeProgram.faqs`, local SEO landers, and Spanish guides; `ResourceArticleStructuredData` for guide FAQs). Do not point it at `faqItems`, whose questions are not rendered on the live page.
 - **BreadcrumbList** (`BreadcrumbStructuredData`).
-- **Article** (`ResourceArticleStructuredData`) — one per `/resources/*` guide.
+- **Article** (`ResourceArticleStructuredData` and `SpanishGuideStructuredData`) — one per `/resources/*` and `/es/*` guide.
 
 ### Ratings and reviews (guideline rationale)
 
@@ -53,11 +54,13 @@ title, description, canonical (`alternates.canonical`), `robots` (index/follow d
 route's `noindex`), OpenGraph, Twitter card, and a default OG image from `app/opengraph-image.tsx`.
 Encoded-slash routes (e.g. `/bls%2Fcpr-1`) emit their clean alias (`/bls-cpr-1`) as canonical.
 
-The Dental Assisting Program English/Spanish pair is the only hreflang convention on the site:
-`/dental-assisting-program` (en-US, x-default) ↔ `/es/programa-de-asistente-dental` (es-US). Both
-sides emit the same `alternates.languages` map. The Spanish page also sets `openGraph.locale` to
-`es_US` and `lang="es"` on `<main>`; the document `<html lang>` stays `en` (no per-route html-lang
-layout exists). The page does not claim that classes are taught in Spanish.
+Reciprocal `hreflang` pairs (`en-US`, `es-US`, `x-default`) live in `HREFLANG_ALTERNATES` inside `lib/site-metadata.ts`:
+- `/dental-assisting-program` ↔ `/es/programa-de-asistente-dental`
+- `/resources/how-to-become-a-dental-assistant-in-california` ↔ `/es/como-ser-asistente-dental-en-california`
+- `/resources/how-to-get-dental-xray-certified-california` ↔ `/es/certificacion-rayos-x-dental-california`
+- `/resources/dental-assistant-salary-sacramento` ↔ `/es/cuanto-gana-un-asistente-dental-en-sacramento`
+
+Spanish routes set `openGraph.locale` to `es_US` and `lang="es"` on `<main>`; the document `<html lang>` stays `en`. Spanish pages do not claim that classes or staff are in Spanish.
 
 ## Sitemap, robots, llms.txt
 
@@ -155,3 +158,12 @@ FAQ markup describes visible answers; it does not guarantee rich results or AI c
 Remaining externally dependent work: admissions confirmation of any unpublished cost inclusions, original clinician/instructor media with usage rights, Google Business Profile reconciliation through an authorized account, and downstream enrollment reporting. Do not start payment/email operations that are held in the operational runbook.
 
 Content review found conflicting legacy lecture-format statements (online versus all lectures in person). Until admissions confirms delivery for the 9-week clinical DA program, public copy describes lectures/coursework and verified in-person chairside training without promising either lecture mode. The separate front-desk course retains its confirmed Zoom/Saturday format.
+
+## December 7, 2026 SEO & organic growth release
+
+- **Structured data & sitemap:** `CourseStructuredData` now omits `hasCourseInstance` when no open upcoming dates exist (avoiding invalid empty `[]` arrays in Rich Results between cohorts). Added `InstructorsStructuredData` (`Person` `ItemList` on `/meet-the-instructors`), `FAQPage` JSON-LD on all 7 commercial course pages (`lib/course-seo-data.ts` + `/dental-front-desk-program`), and `Article` + `FAQPage` schema on the 3 new Spanish guides. `app/sitemap.website.xml/route.ts` now emits accurate `<lastmod>` timestamps and removes mirrored social feed routes (`/facebook`, `/instagram`, `/tiktok`) and `/cancellation-policy` from the sitemap while keeping those pages live and navigable.
+- **SSR crawlability & internal linking:** Added an accessible `sr-only` SSR course/resource directory nav inside `<header>` (`components/site/live-header.tsx`) so crawlers discover all 7 courses and SEO hubs in initial header HTML even while Radix `NavigationMenu` panels are closed. Added prerequisite/next-step course links and guide links on every course page (`components/site/live-course-page.tsx`), regional/guide hub links in the homepage Dental Board section, course links in `/journey` and `/faqs-1`, and Spanish guide cross-links on `/es/programa-de-asistente-dental`.
+- **Title, description & H1 CTR upgrades:** Shortened truncated titles and meta descriptions across `/`, standalone certification courses, `/dental-front-desk-program`, `/reviews`, and `/resources/*` (leading with "Dental X-Ray" on `/radiation-safety`, "$85" on `/bls-cpr-1`, and 2027 freshness on guides). Updated H1s on `/radiation-safety` and `/dental-front-desk-program` for clearer search-intent alignment and updated the footer copyright brand to `Roseville Dental Academy`.
+- **Content & local expansion:** Added 8 grounded resource guides to `lib/resource-articles.ts` (bringing `/resources` to 15 guides across Dental Front Desk, Dental X-Ray X1036, Coronal Polish/Sealants, Dental Practice Act, BLS/CPR, and 9-week vs. community college comparison), 3 Spanish guides under `/es/[slug]` (`lib/spanish-guides.ts`) with reciprocal `hreflang`, and 8 OSRM-measured city pages in `lib/local-seo-pages.ts` (Granite Bay, Antelope, Orangevale, Fair Oaks, Carmichael, Rancho Cordova, Natomas, Yuba City — 14 cities total).
+- **HTML/SVG payload trim:** Deduplicated repeated path strings inside `InstagramBrandLogo` (`components/site/social-brand-logo.tsx`) and `GarlandBulbs` (`components/site/seasonal/christmas-lights.tsx`) using SVG `<defs>` + `<use>`, reducing decoded HTML on `/` from ~636 KB to ~615 KB even after adding SSR header links and homepage hub links.
+- **Remaining external items (outside repo):** Publishing Q1 2027 cohort dates in the RDA Dashboard Class dates editor, Google Business Profile Products/Services & Posts, third-party Yelp/Facebook review diversification, and verifying canonical URLs on Dental Board of California `.ca.gov` provider PDFs and local partner directories.

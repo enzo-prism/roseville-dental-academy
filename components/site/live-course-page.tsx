@@ -5,8 +5,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
+  BookOpenText,
   BriefcaseBusiness,
   CalendarDays,
+  ChevronDown,
   ChevronRight,
   CircleDollarSign,
   ClipboardList,
@@ -15,6 +17,7 @@ import {
   GraduationCap,
   Layers,
   ListChecks,
+  MessageCircleQuestion,
   Phone,
   Quote,
   Star,
@@ -30,6 +33,7 @@ import { CourseDecisionGuide } from "@/components/site/course-decision-guide";
 import { InfectionControlRequirementNotice } from "@/components/site/infection-control-requirement-notice";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { showsCertificateExpiration } from "@/lib/certificate-expiration";
+import { courseSeoById } from "@/lib/course-seo-data";
 import { studentPublicEnrollCtas } from "@/lib/student-enrollment";
 import { CANCELLATION_POLICY_PATH, CANCELLATION_POLICY_SUMMARY, CANCELLATION_POLICY_TITLE, hasStandaloneClinicalRequirements, INFECTION_CONTROL_PAYMENT_NOTE } from "@/lib/academy-policies";
 import { getAcademyCourse } from "@/lib/academy-catalog";
@@ -382,7 +386,15 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
   const heroStarts = getHeroStartDates(course.id);
   const showHeroStarts = course.id === "dental-assisting-program" && heroStarts.length > 0;
   const phoneHref = `tel:${siteContact.phone.replace(/\D/g, "")}`;
-  const title = course.id === "dental-assisting-program" ? "Dental Assisting Training in Roseville" : hero ? toDisplayTitle(hero.heading) : catalog?.name ?? "";
+  const title =
+    course.id === "dental-assisting-program"
+      ? "Dental Assisting Training in Roseville"
+      : course.id === "radiation-safety"
+        ? "Dental X-Ray & Radiation Safety Course"
+        : hero
+          ? toDisplayTitle(hero.heading)
+          : catalog?.name ?? "";
+  const courseSeo = courseSeoById[course.id];
 
   return (
     <div className="ac-course" data-rda-live-course={course.id}>
@@ -529,6 +541,75 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
                 {CANCELLATION_POLICY_TITLE}
               </Link>
             </p>
+            {courseSeo.faqs.length > 0 ? (
+              <section
+                aria-labelledby={`rda-course-faq-title-${course.id}`}
+                className="ac-course-faq"
+                data-rda-course-faq={course.id}
+              >
+                <div className="ac-course-faq-head">
+                  <span className="ac-icon-tile">
+                    <MessageCircleQuestion aria-hidden="true" />
+                  </span>
+                  <h2 className="ac-h3" id={`rda-course-faq-title-${course.id}`}>
+                    Frequently asked questions
+                  </h2>
+                </div>
+                <div className="ac-course-faq-list">
+                  {courseSeo.faqs.map((item) => (
+                    <details className="ac-course-faq-item" key={item.question}>
+                      <summary>
+                        <span>{item.question}</span>
+                        <ChevronDown aria-hidden="true" className="ac-course-faq-chevron" />
+                      </summary>
+                      <p className="ac-body">{item.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+            <section
+              aria-labelledby={`rda-course-links-title-${course.id}`}
+              className="ac-course-crosslinks"
+              data-rda-course-crosslinks={course.id}
+            >
+              <div className="ac-course-faq-head">
+                <span className="ac-icon-tile">
+                  <BookOpenText aria-hidden="true" />
+                </span>
+                <h2 className="ac-h3" id={`rda-course-links-title-${course.id}`}>
+                  Prerequisites, next steps &amp; career guides
+                </h2>
+              </div>
+              <div className="ac-course-crosslink-groups">
+                <div>
+                  <h3 className="ac-course-crosslink-label">Related courses</h3>
+                  <ul className="ac-course-crosslink-list">
+                    {courseSeo.relatedCourses.map((item) => (
+                      <li key={item.href}>
+                        <Link className="ac-course-crosslink" href={item.href}>
+                          <strong>{item.label}</strong>
+                          <span>{item.note}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="ac-course-crosslink-label">Helpful guides</h3>
+                  <ul className="ac-course-crosslink-list">
+                    {courseSeo.relatedGuides.map((item) => (
+                      <li key={item.href}>
+                        <Link className="ac-course-crosslink" href={item.href}>
+                          <strong>{item.label}</strong>
+                          <span>{item.note}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
           </div>
           <aside className="ac-course-aside">
             <div className="ac-enroll-card">
