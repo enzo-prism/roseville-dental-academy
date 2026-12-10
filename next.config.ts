@@ -18,6 +18,41 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: false,
       },
+      {
+        source: "/courses",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/schedule",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/class-dates",
+        destination: "/",
+        permanent: false,
+      },
+      {
+        source: "/dental-assisting",
+        destination: "/dental-assisting-program",
+        permanent: false,
+      },
+      {
+        source: "/bls",
+        destination: "/bls-cpr-1",
+        permanent: false,
+      },
+      {
+        source: "/de",
+        destination: "/dental-assisting-program",
+        permanent: false,
+      },
+      {
+        source: "/n95-fit-test",
+        destination: "/",
+        permanent: false,
+      },
     ];
   },
   async headers() {
