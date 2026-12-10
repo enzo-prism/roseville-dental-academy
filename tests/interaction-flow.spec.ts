@@ -1005,11 +1005,18 @@ test.describe("live-style interaction flows", () => {
           "email_click",
           "get_directions",
           "generate_lead",
+          "conversion",
           "cta_click",
           "contact_action",
           "lead_form_submit",
         ]),
       );
+      const adsConversions = gaEvents.filter((event) => event[1] === "conversion");
+      expect(adsConversions).toHaveLength(1);
+      expect(adsConversions[0]?.[2]).toEqual({
+        send_to: "AW-1012019828/ihz-CPW9xJQdEPTkyOID",
+        transaction_id: "accepted-analytics-test",
+      });
       expect(leadEvent).toMatchObject({
         form_id: "quick_sign_up",
         lead_source: "website_quick_sign_up",
@@ -1292,6 +1299,7 @@ test.describe("live-style interaction flows", () => {
       const ctaEvent = gaEvents.find((event) => event[1] === "cta_click")?.[2] ?? {};
       const gaLeadEvent = gaEvents.find((event) => event[1] === "generate_lead")?.[2] ?? {};
       const gaSubmitEvent = gaEvents.find((event) => event[1] === "lead_form_submit")?.[2] ?? {};
+      const adsConversions = gaEvents.filter((event) => event[1] === "conversion");
       const vercelLeadEvent =
         vercelEvents.find((event) => event[1].name === "lead_form_submit")?.[1].data ?? {};
       const expectedAttribution = {
@@ -1394,6 +1402,11 @@ test.describe("live-style interaction flows", () => {
       expect(leadEventIds[0]).toEqual(expect.any(String));
       expect(leadEventIds.every((leadEventId) => leadEventId === leadEventIds[0])).toBe(true);
       expect(leadEventOptions).toEqual({ eventID: leadEventIds[0] });
+      expect(adsConversions).toHaveLength(1);
+      expect(adsConversions[0]?.[2]).toEqual({
+        send_to: "AW-1012019828/ihz-CPW9xJQdEPTkyOID",
+        transaction_id: leadEventIds[0],
+      });
       expect(openAILeadEvents).toEqual([]);
       await expect.poll(() => attributionReceipt).not.toBeNull();
       const receivedReceipt = attributionReceipt as unknown as Record<string, unknown>;
@@ -1544,6 +1557,7 @@ test.describe("live-style interaction flows", () => {
       });
 
       expect(eventNames.ga).not.toContain("generate_lead");
+      expect(eventNames.ga).not.toContain("conversion");
       expect(eventNames.ga).not.toContain("lead_form_submit");
       expect(eventNames.meta).not.toContain("Lead");
       expect(eventNames.openai).not.toContain("lead_created");

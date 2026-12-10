@@ -1,9 +1,10 @@
 import { getMetaPixelBootstrapCode, getMetaPixelId } from "@/lib/meta-pixel-config";
 
-import { getMeasurementId } from "@/lib/ga-config";
+import { getAdsId, getMeasurementId } from "@/lib/ga-config";
 
 export function AnalyticsBootstrap() {
   const measurementId = getMeasurementId();
+  const adsId = getAdsId();
   const pixelId = getMetaPixelId();
 
   return (
@@ -22,6 +23,7 @@ export function AnalyticsBootstrap() {
                   page_location: window.location.origin + window.location.pathname + window.location.search,
                   page_path: window.location.pathname + window.location.search
                 });
+                window.gtag('config', '${adsId}');
               `,
             }}
           />

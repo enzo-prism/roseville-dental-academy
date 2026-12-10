@@ -1,11 +1,11 @@
 # Analytics Event Contract
 
-Roseville Dental Academy uses Vercel Web Analytics for page views and custom events, plus GA4, Hotjar, Meta Pixel, and the ChatGPT Ads Measurement Pixel for the current reporting and paid-media paths.
+Roseville Dental Academy uses Vercel Web Analytics for page views and custom events, plus GA4, Google Ads, Hotjar, Meta Pixel, and the ChatGPT Ads Measurement Pixel for the current reporting and paid-media paths.
 
 ## Runtime Sources
 
 - `app/layout.tsx` mounts `@vercel/analytics/next`, GA4, Hotjar, Meta Pixel, the ChatGPT Ads Measurement Pixel, and the shared interaction listener. GA4 and Meta Pixel stay in `<head>` for early paid-media attribution; Hotjar loads with `lazyOnload` (after load, when the browser is idle) to keep it off the phone's main thread during startup.
-- `components/site/analytics-bootstrap.tsx` injects the GA4 and Meta Pixel snippets in the document head so a 2–3s in-app visit still records `page_view`.
+- `components/site/analytics-bootstrap.tsx` injects the GA4, Google Ads (`AW-1012019828`), and Meta Pixel snippets in the document head so a 2–3s in-app visit still records `page_view`. One `gtag.js` tag (loaded with the GA4 ID) then `config`s both the GA4 measurement ID and the Google Ads ID. Do not add a second `gtag.js` script.
 - `app/lp/[slug]/page.tsx` serves noindex ad landing pages for paid social campaigns. The three live Meta landers (`/lp/dental-assisting-enroll`, `/lp/coronal-sealants-renewal`, `/lp/infection-control-office-compliance`) use stripped chrome and a first-viewport form.
 - `components/site/interaction-analytics.tsx` is the custom event source of truth.
 - `components/site/google-analytics.tsx` owns SPA page-view updates after the head bootstrap.
@@ -153,6 +153,7 @@ GA4 receives a mix of recommended events and named custom events. Recommended ev
 | `nav_click` | Custom | Header and footer navigation | `nav_label`, `link_location`, `link_url` |
 | `contact_action` | Custom | Phone, email, WhatsApp, directions, or contact-form-open actions | `contact_method`, `link_location`, `link_url`; phone/WhatsApp also send `how_heard` and `lead_source` |
 | `click_to_call` / `email_click` / `whatsapp_click` | Custom | Phone, email, and WhatsApp click-to-chat clicks | `contact_method`, `link_location`, `link_text`, `link_url`; phone/WhatsApp also send `how_heard` and `lead_source` |
+| `conversion` | Google Ads | Formspree accepts a valid lead request (same success-only, de-duplicated path as `generate_lead`) | `send_to` (`AW-1012019828/ihz-CPW9xJQdEPTkyOID`), `transaction_id` (the same `lead_event_id` passed to Meta as `eventID`) |
 | `social_click` | Custom | Facebook, Instagram, or TikTok links | `method`, `social_platform`, `link_location`, `link_url` |
 | `portal_click` | Custom | Resume portal entry points | `portal`, `link_location`, `link_url` |
 | `outbound_click` | Custom | External links not otherwise categorized | `link_domain`, `link_location`, `link_url`, `outbound` |

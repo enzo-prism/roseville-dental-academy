@@ -29,7 +29,7 @@
     "test:empty-schedule-types": "node scripts/check-empty-schedule-types.mjs",
     "test:course-dates-contract": "pnpm test:empty-schedule-types && PLAYWRIGHT_NO_WEBSERVER=1 playwright test tests/course-dates-contract.spec.ts",
     "test:smoke": "BASELINE_DIR=${BASELINE_DIR:-tests/baselines/live} LOCAL_ORIGIN=${LOCAL_ORIGIN:-http://127.0.0.1:3000} playwright test tests/smoke.spec.ts",
-    "test:interactions": "BASELINE_DIR=${BASELINE_DIR:-tests/baselines/live} LOCAL_ORIGIN=${LOCAL_ORIGIN:-http://127.0.0.1:3000} playwright test tests/interaction-flow.spec.ts tests/redesign.spec.ts",
+    "test:interactions": "BASELINE_DIR=${BASELINE_DIR:-tests/baselines/live} LOCAL_ORIGIN=${LOCAL_ORIGIN:-http://127.0.0.1:3000} playwright test tests/interaction-flow.spec.ts tests/redesign.spec.ts tests/google-ads.spec.ts",
     "test:attribution": "BASELINE_DIR=${BASELINE_DIR:-tests/baselines/live} LOCAL_ORIGIN=${LOCAL_ORIGIN:-http://127.0.0.1:3000} playwright test tests/attribution-api.spec.ts tests/attribution-integrity.spec.ts tests/browser-attribution.spec.ts tests/meta-ads-flow.spec.ts tests/meta-pixel-config.spec.ts tests/postback-worker.spec.ts tests/site-promo.spec.ts tests/qa-network-isolation.spec.ts",
     "test:parity-content": "BASELINE_DIR=${BASELINE_DIR:-tests/baselines/live} LOCAL_ORIGIN=${LOCAL_ORIGIN:-http://127.0.0.1:3000} playwright test tests/live-parity.spec.ts",
     "test:parity-visual": "BASELINE_DIR=${BASELINE_DIR:-tests/baselines/live} LOCAL_ORIGIN=${LOCAL_ORIGIN:-http://127.0.0.1:3000} playwright test tests/live-parity.visual.spec.ts tests/visual-calendar-baseline.spec.ts",
