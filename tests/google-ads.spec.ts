@@ -127,12 +127,62 @@ test.describe("Google Ads conversion tracking", () => {
       destination: "/",
       permanent: false,
     });
+    expect(redirects["/courses"]).toMatchObject({
+      destination: "/",
+      permanent: false,
+    });
+    expect(redirects["/schedule"]).toMatchObject({
+      destination: "/",
+      permanent: false,
+    });
+    expect(redirects["/class-dates"]).toMatchObject({
+      destination: "/",
+      permanent: false,
+    });
+    expect(redirects["/dental-assisting"]).toMatchObject({
+      destination: "/dental-assisting-program",
+      permanent: false,
+    });
+    expect(redirects["/bls"]).toMatchObject({
+      destination: "/bls-cpr-1",
+      permanent: false,
+    });
+    expect(redirects["/de"]).toMatchObject({
+      destination: "/dental-assisting-program",
+      permanent: false,
+    });
+    expect(redirects["/n95-fit-test"]).toMatchObject({
+      destination: "/",
+      permanent: false,
+    });
     expect(vercelConfig.redirects.some((redirect) => redirect.source.includes("/lp/:"))).toBe(
       false,
     );
     expect(vercelConfig.redirects.some((redirect) => redirect.source.includes("/lp*"))).toBe(
       false,
     );
+    expect(
+      vercelConfig.redirects.some((redirect) => /[:*]/.test(redirect.source.replace("%2F", ""))),
+    ).toBe(false);
+
+    const nextConfigSource = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
+    for (const source of [
+      "/lp/infection-control",
+      "/lp",
+      "/thank-you",
+      "/courses",
+      "/schedule",
+      "/class-dates",
+      "/dental-assisting",
+      "/bls",
+      "/de",
+      "/n95-fit-test",
+    ]) {
+      expect(nextConfigSource).toContain(`source: "${source}"`);
+    }
+    expect(nextConfigSource).toContain('destination: "/bls-cpr-1"');
+    expect(nextConfigSource).toContain('destination: "/dental-assisting-program"');
+    expect(nextConfigSource).not.toContain("permanent: true");
   });
 
   test("bootstrap configs GA4 and Google Ads once from a single gtag.js tag", async ({
@@ -266,27 +316,39 @@ test.describe("Google Ads conversion tracking", () => {
   });
 
   test("legacy marketing paths redirect and /lp landers stay reachable", async ({ request }) => {
-    const lp = await request.get("/lp", { maxRedirects: 0 });
-    expect(lp.status()).toBe(307);
-    expect(new URL(lp.headers()["location"] ?? "", localOrigin).pathname).toBe(
+    const expectedRedirects: Array<{ destination: string; source: string }> = [
+      { source: "/lp", destination: "/dental-assisting-program" },
+      { source: "/lp/infection-control", destination: "/lp/infection-control-office-compliance" },
+      { source: "/thank-you", destination: "/" },
+      { source: "/courses", destination: "/" },
+      { source: "/schedule", destination: "/" },
+      { source: "/class-dates", destination: "/" },
+      { source: "/dental-assisting", destination: "/dental-assisting-program" },
+      { source: "/bls", destination: "/bls-cpr-1" },
+      { source: "/de", destination: "/dental-assisting-program" },
+      { source: "/n95-fit-test", destination: "/" },
+    ];
+
+    for (const { source, destination } of expectedRedirects) {
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), source).toBe(307);
+      expect(new URL(response.headers()["location"] ?? "", localOrigin).pathname).toBe(
+        destination,
+      );
+    }
+
+    const reachable = [
+      "/",
       "/dental-assisting-program",
-    );
-
-    const infectionControl = await request.get("/lp/infection-control", { maxRedirects: 0 });
-    expect(infectionControl.status()).toBe(307);
-    expect(new URL(infectionControl.headers()["location"] ?? "", localOrigin).pathname).toBe(
+      "/bls-cpr-1",
+      "/infection-control",
+      "/dental-assisting-school",
+      "/lp/dental-assisting-enroll",
       "/lp/infection-control-office-compliance",
-    );
-
-    const thankYou = await request.get("/thank-you", { maxRedirects: 0 });
-    expect(thankYou.status()).toBe(307);
-    expect(new URL(thankYou.headers()["location"] ?? "", localOrigin).pathname).toBe("/");
-
-    const enroll = await request.get("/lp/dental-assisting-enroll", { maxRedirects: 0 });
-    expect(enroll.status()).toBe(200);
-    const compliance = await request.get("/lp/infection-control-office-compliance", {
-      maxRedirects: 0,
-    });
-    expect(compliance.status()).toBe(200);
+    ];
+    for (const path of reachable) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+    }
   });
 });
