@@ -1,6 +1,25 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/lp/infection-control",
+        destination: "/lp/infection-control-office-compliance",
+        permanent: false,
+      },
+      {
+        source: "/lp",
+        destination: "/dental-assisting-program",
+        permanent: false,
+      },
+      {
+        source: "/thank-you",
+        destination: "/",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     const headers = [
       { key: "Cache-Control", value: "private, no-store, max-age=0" },

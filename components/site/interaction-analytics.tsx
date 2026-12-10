@@ -9,6 +9,7 @@ import {
   LEAD_FORM_SUCCESS_EVENT,
   type LeadFormSuccessDetail,
 } from "@/components/site/use-lead-form";
+import { getAdsLeadSendTo } from "@/lib/ga-config";
 import { HOW_HEARD_FIELD, howHeardAnalyticsValue } from "@/lib/how-heard";
 import { CONTACT_CHANNEL_SOURCE, type ContactChannelSource } from "@/lib/site-data";
 
@@ -569,6 +570,10 @@ function trackLeadSubmit(formId: string, formData: FormData, selectedItems: stri
     selected_count: selectedItems.length || undefined,
     selected_items: summarizeSelectedItems(selectedItems),
     source_page: sourcePage,
+  });
+  window.gtag?.("event", "conversion", {
+    send_to: getAdsLeadSendTo(),
+    transaction_id: campaignContext.lead_event_id,
   });
   trackSafeGaEvent("lead_form_submit", {
     ...campaignContext,

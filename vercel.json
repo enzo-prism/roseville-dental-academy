@@ -40,6 +40,21 @@
       "source": "/resume-portal-dr/oms-only",
       "destination": "/resume-portal-dr-oms-only",
       "permanent": true
+    },
+    {
+      "source": "/lp/infection-control",
+      "destination": "/lp/infection-control-office-compliance",
+      "permanent": false
+    },
+    {
+      "source": "/lp",
+      "destination": "/dental-assisting-program",
+      "permanent": false
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "headers": [

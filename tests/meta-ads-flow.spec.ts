@@ -122,6 +122,7 @@ test.describe("RDA Meta ads: local intercepted lead measurement", () => {
       expect(leads).toHaveLength(1);
       expect(leads[0][2]).toMatchObject({ ad_id: adId, utm_content: content });
       expect(observed.ga.filter((event) => event[0] === "event" && event[1] === "generate_lead")).toHaveLength(1);
+      expect(observed.ga.filter((event) => event[0] === "event" && event[1] === "conversion")).toHaveLength(1);
       expect(receipt).toMatchObject({
         firstTouch: { dimensions: { ad_id: adId, adset_id: adsetId }, consent: { marketing: false } },
         conversionTouch: { dimensions: { ad_id: adId, adset_id: adsetId }, consent: { marketing: false } },
@@ -190,6 +191,12 @@ test.describe("RDA Meta ads: local intercepted lead measurement", () => {
       }
       expect(leads[0][3]).toEqual({ eventID: eventId });
       expect(gaLeads[0][2]).toMatchObject({ lead_event_id: eventId });
+      const adsConversions = observed.ga.filter((event) => event[0] === "event" && event[1] === "conversion");
+      expect(adsConversions).toHaveLength(1);
+      expect(adsConversions[0][2]).toEqual({
+        send_to: "AW-1012019828/ihz-CPW9xJQdEPTkyOID",
+        transaction_id: eventId,
+      });
       expect(observed.successes[0]).toMatchObject({ leadEventId: eventId, openAIAdsReference: { allowed: false } });
       expect(receipt).toMatchObject({ leadEventId: eventId });
       assertNoStudentData([leads, gaLeads, openaiLeads, observed.successes, receipt]);
@@ -207,6 +214,7 @@ test.describe("RDA Meta ads: local intercepted lead measurement", () => {
       const replayed = await captures(page);
       expect(replayed.meta.filter((event) => event[1] === "Lead")).toHaveLength(1);
       expect(replayed.ga.filter((event) => event[1] === "generate_lead")).toHaveLength(1);
+      expect(replayed.ga.filter((event) => event[1] === "conversion")).toHaveLength(1);
     });
   }
 
@@ -254,6 +262,7 @@ test.describe("RDA Meta ads: local intercepted lead measurement", () => {
       expect(observed.meta.filter((event) => event[1] === "Lead")).toHaveLength(0);
       expect(observed.meta.filter((event) => event[0] === "trackSingle")).toHaveLength(0);
       expect(observed.ga.filter((event) => event[1] === "generate_lead")).toHaveLength(0);
+      expect(observed.ga.filter((event) => event[1] === "conversion")).toHaveLength(0);
     expect(observed.openai.filter((event) => event[1] === "lead_created")).toHaveLength(0);
     expect(observed.successes).toHaveLength(0);
     expect(receipts).toBe(0);
