@@ -1,8 +1,10 @@
 {
   "version": 1,
-  "source": "committed",
+  "source": "dashboard",
+  "revision": "1e09c61df28f9cff63f8143f68bda535bb2cc0009b17ac653af74274a2729125",
+  "reviewedOn": "2026-12-11",
+  "builtOn": "2026-12-11",
   "generatedAt": null,
-  "reviewedOn": "2026-10-14",
   "entries": [
     {
       "courseId": "bls-cpr-1",
@@ -207,11 +209,46 @@
     {
       "courseId": "coronal-polish",
       "isoDate": "2026-12-12",
-      "status": "open"
+      "status": "full"
     },
     {
       "courseId": "sealants",
       "isoDate": "2026-12-12",
+      "status": "full"
+    },
+    {
+      "courseId": "bls-cpr-1",
+      "isoDate": "2027-01-09",
+      "status": "open"
+    },
+    {
+      "courseId": "dental-front-desk-program",
+      "isoDate": "2027-01-09",
+      "status": "open"
+    },
+    {
+      "courseId": "infection-control",
+      "isoDate": "2027-01-09",
+      "status": "open"
+    },
+    {
+      "courseId": "radiation-safety",
+      "isoDate": "2027-01-09",
+      "status": "open"
+    },
+    {
+      "courseId": "dental-assisting-program",
+      "isoDate": "2027-01-11",
+      "status": "open"
+    },
+    {
+      "courseId": "coronal-polish",
+      "isoDate": "2027-01-16",
+      "status": "open"
+    },
+    {
+      "courseId": "sealants",
+      "isoDate": "2027-01-16",
       "status": "open"
     }
   ]
