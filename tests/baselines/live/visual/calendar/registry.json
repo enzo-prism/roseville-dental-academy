@@ -339,6 +339,87 @@
           "height": 2200
         }
       }
+    },
+    {
+      "source": "dashboard",
+      "upcomingRevision": "a1594a16f022dae7fcd39e3b6aa4615e25ec1209135338ac9846b0701ba3ae18",
+      "platform": "linux",
+      "recordedReviewedOn": "2026-12-11",
+      "recordedBuiltOn": "2026-12-11",
+      "sourceRevision": "1e09c61df28f9cff63f8143f68bda535bb2cc0009b17ac653af74274a2729125",
+      "sourceHead": "d21e8f7306a7e26b17dcabbe13916b534cdc7338",
+      "sourceDeployment": "https://roseville-dental-academy-9gv6zwjj1-enzo-design-prisms-projects.vercel.app",
+      "sourceRun": "https://github.com/enzo-prism/roseville-dental-academy/actions/runs/48904108357",
+      "publicationAtCapture": {
+        "version": 1,
+        "revision": "1e09c61df28f9cff63f8143f68bda535bb2cc0009b17ac653af74274a2729125",
+        "upcomingRevision": "a1594a16f022dae7fcd39e3b6aa4615e25ec1209135338ac9846b0701ba3ae18",
+        "reviewedOn": "2026-12-11",
+        "builtOn": "2026-12-11",
+        "source": "dashboard",
+        "upcoming": [
+          {
+            "courseId": "coronal-polish",
+            "isoDate": "2026-12-12",
+            "status": "full"
+          },
+          {
+            "courseId": "sealants",
+            "isoDate": "2026-12-12",
+            "status": "full"
+          },
+          {
+            "courseId": "bls-cpr-1",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "dental-front-desk-program",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "infection-control",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "radiation-safety",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "dental-assisting-program",
+            "isoDate": "2027-01-11",
+            "status": "open"
+          },
+          {
+            "courseId": "coronal-polish",
+            "isoDate": "2027-01-16",
+            "status": "open"
+          },
+          {
+            "courseId": "sealants",
+            "isoDate": "2027-01-16",
+            "status": "open"
+          }
+        ],
+        "empty": false
+      },
+      "baselinePath": "tests/baselines/live/visual/calendar/a1594a16f022dae7fcd39e3b6aa4615e25ec1209135338ac9846b0701ba3ae18/linux/home-mobile.png",
+      "imageSha256": "31dbad297ee2737755acf3960879c6317ee1581991407dc9a0156cc31e72e1d3",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "desktop": {
+        "baselinePath": "tests/baselines/live/visual/calendar/a1594a16f022dae7fcd39e3b6aa4615e25ec1209135338ac9846b0701ba3ae18/linux/home-desktop.png",
+        "imageSha256": "2d301020062dc5471e66d20280054d6c8a92794c4cfb7cb20ca6fcd87b43d4c8",
+        "viewport": {
+          "width": 1440,
+          "height": 2200
+        }
+      }
     }
   ]
 }

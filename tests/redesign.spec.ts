@@ -294,3 +294,82 @@ test.describe("redesign contracts", () => {
     });
   }
 });
+
+test.describe("Responsive course discovery", () => {
+  test("course filters narrow the calendar and clear without changing availability", async ({ page }) => {
+    await gotoSettled(page, "/");
+    const calendar = page.locator("#schedule");
+    const picker = calendar.getByRole("combobox", { name: "Filter dates by course" });
+    const entries = calendar.locator(".ac-schedule-course");
+    const snapshot = () => entries.evaluateAll(items => items.map(el => [el.textContent, el.getAttribute("data-status")]));
+    const before = await snapshot();
+    if (!before.length) {
+      await expect(calendar).toContainText("Ask admissions for upcoming dates.");
+      return;
+    }
+    const first = await picker.locator("option").nth(1).innerText();
+    await picker.selectOption({ label: first });
+    expect(await snapshot()).toEqual(before.filter(([text]) => text === first || text === first + "Full"));
+    await picker.selectOption("");
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test("course choice is editable and never leaves an empty collapsed group", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoSettled(page, "/dental-assisting-program#quick-sign-up");
+    const form = page.locator("[data-rda-signup-form]");
+    const selected = form.locator(".ac-tile[data-selected]");
+    await expect(selected).toHaveCount(1);
+    await expect(selected).toContainText("Dental Assisting Program");
+    await expect(form.getByLabel("Full name")).toBeInViewport();
+    await form.getByRole("button", { name: "Change or add courses" }).click();
+    const second = form.locator(".ac-tile", { hasText: "Infection Control" });
+    await second.click();
+    await form.getByRole("button", { name: "Show selected courses" }).click();
+    await expect(form.locator(".ac-tile:visible")).toHaveCount(2);
+    await expect(form.locator('[name="course_interest"]')).toHaveValue("Dental Assisting Program, Infection Control");
+    await second.click();
+    await selected.click();
+    await expect(form.locator(".ac-tile:visible")).toHaveCount(9);
+    await expect(form.locator('[name="course_interest"]')).toHaveValue("");
+  });
+
+  test("photo keys, pause controls and card rail buttons work without dragging", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await gotoSettled(page, "/");
+    const stage = page.locator("[data-rda-active-slide]");
+    const first = page.locator('[data-rda-home-hero-control="0"]');
+    await first.click();
+    await first.press("ArrowLeft");
+    await expect(stage).toHaveAttribute("data-rda-active-slide", "2");
+    await first.press("ArrowRight");
+    await expect(stage).toHaveAttribute("data-rda-active-slide", "0");
+    await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
+    await page.getByRole("button", { name: "Pause skills ticker" }).click();
+    await expect(page.locator(".ac-ticker-track").first()).toHaveCSS("animation-play-state", "paused");
+    const next = page.getByRole("button", { name: "Next courses" });
+    await next.click();
+    await expect.poll(() => page.locator(".ac-course-grid").evaluate(el => el.scrollLeft)).toBeGreaterThan(100);
+    await expect(page.getByRole("button", { name: "Previous courses" })).toBeEnabled();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.getByRole("button", { name: "Play skills ticker" })).toBeHidden();
+    await expect(page.locator("html")).not.toHaveClass(/rda-motion/);
+  });
+
+  test("floating chat clears tuition and the inquiry action at phone breakpoints", async ({ page }) => {
+    await gotoSettled(page, "/?season=christmas");
+    for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932]]) {
+      await page.setViewportSize({ width, height });
+      const collisions = await page.evaluate(() => {
+        const fab = document.querySelector(".rda-whatsapp-fab")!.getBoundingClientRect();
+        return Array.from(document.querySelectorAll(".ac-program-facts dd, .ac-hero .ac-btn-primary"))
+          .filter(node => {
+            const box = node.getBoundingClientRect();
+            return box.right > fab.left && box.left < fab.right && box.top < fab.bottom && box.bottom > fab.top;
+          }).map(node => node.textContent);
+      });
+      expect(collisions, `${width}×${height}`).toEqual([]);
+    }
+  });
+});
