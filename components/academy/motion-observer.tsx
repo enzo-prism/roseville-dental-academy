@@ -54,7 +54,9 @@ function runCount(element: HTMLElement) {
 export function MotionObserver() {
   useEffect(() => {
     const root = document.documentElement;
-    const reduced = prefersReducedMotion();
+    root.classList.add("rda-enhanced");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = motion.matches;
 
     const reveal = (element: Element) => {
       if (element instanceof HTMLElement) {
@@ -75,7 +77,7 @@ export function MotionObserver() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px 40px 0px", threshold: 0 },
     );
 
     const scan = () => {
@@ -84,7 +86,7 @@ export function MotionObserver() {
           return;
         }
 
-        if (reduced) {
+        if (motion.matches) {
           (element as HTMLElement).dataset.revealed = "true";
           (element as HTMLElement).dataset.counted = "true";
           return;
@@ -115,11 +117,22 @@ export function MotionObserver() {
       { rootMargin: "200px 0px" },
     );
     const observeMarquees = () => {
-      if (reduced) return;
+      if (motion.matches) return;
       // Observing an element twice is a no-op.
       document.querySelectorAll(".ac-marquee").forEach((element) => marquees.observe(element));
     };
 
+    const syncMotion = () => {
+      root.classList.toggle("rda-motion", !motion.matches);
+      if (motion.matches) {
+        marquees.disconnect();
+        document.querySelectorAll("[data-marquee-active]").forEach(node => node.removeAttribute("data-marquee-active"));
+        document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(node => { node.dataset.revealed = "instant"; });
+      } else {
+        observeMarquees();
+      }
+    };
+    motion.addEventListener("change", syncMotion);
     scan();
     observeMarquees();
     const mutations = new MutationObserver(() => {
@@ -132,7 +145,8 @@ export function MotionObserver() {
       observer.disconnect();
       marquees.disconnect();
       mutations.disconnect();
-      root.classList.remove("rda-motion");
+      motion.removeEventListener("change", syncMotion);
+      root.classList.remove("rda-motion", "rda-enhanced");
     };
   }, []);
 

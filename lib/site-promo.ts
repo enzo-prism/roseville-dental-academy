@@ -1,4 +1,5 @@
 import {
+  CONFIRMED_FINAL_DA_START,
   COURSE_SCHEDULE_REVIEWED_ON,
   getCourseSchedule,
   isLastScheduledStartOfYear,
@@ -14,7 +15,7 @@ export const DENTAL_ASSISTING_PROMO_ID = "rda-promo-da-2026-12-05-last";
 
 export const dentalAssistingLastOfYearPromo = {
   courseId: "dental-assisting-program",
-  startDate: "2026-12-05",
+  startDate: CONFIRMED_FINAL_DA_START,
   lastOfYear: true,
   id: DENTAL_ASSISTING_PROMO_ID,
   storageKey: DENTAL_ASSISTING_PROMO_ID,
@@ -46,7 +47,7 @@ export type SitePromo = {
 export const activeSitePromo: SitePromo = dentalAssistingLastOfYearPromo;
 
 export const fallbackAnnouncement =
-  "Now accepting registration for 2026 Dental Assisting Training programs.";
+  "Hands-on dental training in Roseville, CA";
 
 export function isSitePromoActive(
   promo: Pick<SitePromo, "endsAt" | "courseId" | "startDate" | "lastOfYear">,

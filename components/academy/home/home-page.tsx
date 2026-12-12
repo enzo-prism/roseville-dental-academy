@@ -27,13 +27,15 @@ import {
   ShieldCheck,
   Sparkles,
   Stethoscope,
-  Syringe,
+  Radiation,
   UserCheck,
   Users,
 } from "lucide-react";
 
 import { AcademyMediaSection } from "@/components/academy/academy-media";
 import { courseIcons } from "@/components/academy/course-icons";
+import { CardRail, MotionStrip } from "@/components/academy/home/browse";
+import { ScheduleGrid } from "@/components/academy/home/schedule-grid";
 import { HomeHero, type HeroSlide } from "@/components/academy/home/home-hero";
 import { LazyVideo } from "@/components/academy/lazy-video";
 import { PhotoLightboxGrid } from "@/components/academy/photo-lightbox";
@@ -49,11 +51,12 @@ import {
 import { academyInstructors } from "@/lib/academy-instructors";
 import { academyClassPhotos, academyHomeVideos } from "@/lib/academy-media";
 import {
-  courseScheduleCourseDetails,
   courseScheduleNote,
   getAvailableCourseDates,
   getLastOfYearOpenStart,
   getUpcomingScheduleMonths,
+  getUpcomingCourseSchedule,
+  formatWeekdayShortDate,
 } from "@/lib/course-schedule";
 import { frontOfficeProgram } from "@/lib/front-office-program";
 import { homepageCourseSections } from "@/lib/homepage-course-sections";
@@ -67,23 +70,18 @@ import {
   homepageReviewHighlights,
   socialLinks,
 } from "@/lib/site-data";
-import { activeSitePromo } from "@/lib/site-promo";
 
 const heroSlides: HeroSlide[] = [
-  {
-    alt: "Roseville Dental Academy graduates holding their certificates behind a Congratulations banner.",
-    caption: "Graduation day",
-    src: "/assets/live/drive/certificate-celebration.jpg",
-  },
-  {
-    alt: "Instructor coaching a student through chairside suction on a patient.",
-    caption: "Chairside coaching",
-    src: "/assets/live/drive/chairside-coaching-closeup.jpg",
-  },
+  { ...dentalAssistingProgram.image, caption: "Chairside coaching" },
   {
     alt: "Students positioning an x-ray sensor during radiography practice.",
     caption: "X-ray practice",
     src: "/assets/live/drive/xray-chairside.jpg",
+  },
+  {
+    alt: "Roseville Dental Academy graduates holding their certificates behind a Congratulations banner.",
+    caption: "Graduation day",
+    src: "/assets/live/drive/certificate-celebration.jpg",
   },
 ];
 
@@ -134,7 +132,7 @@ const studentsInAction: ActionTile[] = [
   {
     alt: "Students practicing radiography and chairside workflow with a patient.",
     caption: "Radiography",
-    icon: Syringe,
+    icon: Radiation,
     layout: "square",
     src: "/assets/live/programs/radiography-chairside.jpg",
   },
@@ -142,7 +140,7 @@ const studentsInAction: ActionTile[] = [
 
 const tickerItems = [
   { icon: Stethoscope, label: "Chairside assisting" },
-  { icon: Microscope, label: "Dental x-rays" },
+  { icon: Radiation, label: "Dental x-rays" },
   { icon: ShieldCheck, label: "Infection control" },
   { icon: HeartPulse, label: "BLS / CPR" },
   { icon: Sparkles, label: "Coronal polish" },
@@ -206,10 +204,12 @@ function TickerStrip() {
 
   return (
     <div aria-label="What you'll learn" className="ac-ticker" role="region">
-      <div className="ac-marquee" style={{ "--marquee-duration": "45s" } as CSSProperties}>
-        {track(false)}
-        {track(true)}
-      </div>
+      <MotionStrip label="skills ticker">
+        <div className="ac-marquee" style={{ "--marquee-duration": "45s" } as CSSProperties}>
+          {track(false)}
+          {track(true)}
+        </div>
+      </MotionStrip>
     </div>
   );
 }
@@ -401,7 +401,7 @@ function ReviewsSection() {
           </div>
         </div>
 
-        <div className="ac-review-grid">
+        <CardRail label="reviews" className="ac-review-grid">
           {homepageReviewHighlights.map((review, index) => (
             <article
               className="ac-review-card rda-review-photo-card"
@@ -436,9 +436,9 @@ function ReviewsSection() {
               </div>
             </article>
           ))}
-        </div>
+        </CardRail>
       </div>
-      <ReviewMarquee />
+      <MotionStrip label="moving reviews"><ReviewMarquee /></MotionStrip>
     </section>
   );
 }
@@ -527,7 +527,7 @@ function ProgramsSection() {
           </div>
         </article>
 
-        <div className="ac-course-grid">
+        <CardRail label="courses" className="ac-course-grid">
           {certificationCourses.map((course, index) => {
             const Icon = courseIcons[course.icon];
             const next = getNextOpenShortDate(course.id);
@@ -600,7 +600,7 @@ function ProgramsSection() {
               </span>
             </span>
           </Link>
-        </div>
+        </CardRail>
 
         <div className="ac-extra-grid">
           <article className="ac-extra-card ac-card" data-reveal="">
@@ -761,7 +761,7 @@ function InstructorsSection() {
             Meet the whole team
           </Link>
         </div>
-        <div className="ac-team-grid">
+        <CardRail label="instructors" className="ac-team-grid">
           {academyInstructors.map((instructor, index) => (
             <article
               className="ac-team-card"
@@ -789,7 +789,7 @@ function InstructorsSection() {
               )}
             </article>
           ))}
-        </div>
+        </CardRail>
       </div>
     </section>
   );
@@ -802,53 +802,13 @@ function ScheduleSection() {
     <section aria-labelledby="ac-schedule-title" className="ac-section" data-rda-home-course-block="schedule" id="schedule">
       <div className="ac-container">
         <SectionHeading
-          eyebrow="2026 dates"
+          eyebrow="Class dates"
           id="ac-schedule-title"
           intro={courseScheduleNote}
           title="Upcoming Class Schedule"
         />
         {months.length ? (
-          <div className="ac-schedule">
-            {months.map((month, monthIndex) => (
-              <article
-                className="ac-schedule-month ac-card"
-                data-reveal=""
-                key={month.month}
-                style={{ "--reveal-delay": monthIndex } as CSSProperties}
-              >
-                <h3 className="ac-schedule-month-title">
-                  <CalendarDays aria-hidden="true" />
-                  {month.month}
-                </h3>
-                <ul>
-                  {month.entries.map((entry) => {
-                    const [, , day] = entry.isoDate.split("-");
-
-                    return (
-                      <li className="ac-schedule-row rda-home-schedule-date-row" key={entry.isoDate}>
-                        <time className="ac-schedule-date" dateTime={entry.isoDate}>
-                          <span>{entry.day.slice(0, 3)}</span>
-                          <strong>{Number(day)}</strong>
-                        </time>
-                        <span className="ac-schedule-courses">
-                          {entry.courses.map((course) => (
-                            <span
-                              className="ac-schedule-course rda-home-schedule-course-wrap"
-                              data-status={course.status === "full" ? "full" : "available"}
-                              key={course.id}
-                            >
-                              <Link href={courseScheduleCourseDetails[course.id].href}>{course.label}</Link>
-                              {course.status === "full" ? <span className="ac-full-flag">Full</span> : null}
-                            </span>
-                          ))}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </article>
-            ))}
-          </div>
+          <ScheduleGrid months={months} />
         ) : (
           <p className="ac-body">Ask admissions for upcoming dates.</p>
         )}
@@ -1069,15 +1029,11 @@ function SocialFollow() {
 }
 
 export function HomePage({ sourceLabel }: { sourceLabel: string }) {
-  const daNext = getNextOpenShortDate(dentalAssistingProgram.id);
-  const daLastOfYear = getLastOfYearOpenStart(dentalAssistingProgram.id);
-  const nextClassLabel = daLastOfYear && daNext
-    ? `Last class of ${daLastOfYear.year} · Starts ${daNext}`
-    : activeSitePromo.courseId === "dental-assisting-program" && daNext
-    ? `Now enrolling · Next class ${daNext}`
-    : daNext
-      ? `Next Dental Assisting class ${daNext}`
-      : undefined;
+  const next = getUpcomingCourseSchedule(dentalAssistingProgram.id).find((entry) => entry.status !== "full");
+  const finalStart = getLastOfYearOpenStart(dentalAssistingProgram.id);
+  const nextClassLabel = next
+    ? `${finalStart ? "Last class of " + finalStart.year : "Next start"} · ${formatWeekdayShortDate(next.isoDate)}`
+    : "Ask about upcoming dates";
 
   return (
     <div className="ac-home" data-rda-home="true">
@@ -1087,6 +1043,7 @@ export function HomePage({ sourceLabel }: { sourceLabel: string }) {
       <HomeHero
         instructorFaces={academyInstructors.map((instructor) => ({ name: instructor.name, src: instructor.image }))}
         nextClassLabel={nextClassLabel}
+        tuition={dentalAssistingProgram.price}
         rating={googleReviewsAggregate.ratingValue.toFixed(1)}
         reviewCount={googleReviewsAggregate.reviewCount}
         seasonal={activeSeasonalTheme !== null}

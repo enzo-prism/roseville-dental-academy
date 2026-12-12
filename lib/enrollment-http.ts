@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { cookies } from "next/headers";
-import { getUpcomingCourseSchedule } from "@/lib/course-schedule";
+import { activeScheduleSnapshot, toUpcomingStartDates } from "@/lib/course-schedule";
 import { ENROLLMENT_PILOT_COOKIE, ENROLLMENT_PRIVATE_HEADERS, enrollmentAuthConfig, validEnrollmentSession } from "@/lib/enrollment-auth";
 import { enrollmentConfig } from "@/lib/enrollment-contract";
 
@@ -18,7 +18,10 @@ export function availableTestDates(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
   const part = (type: string) => parts.find((item) => item.type === type)?.value;
   const today = `${part("year")}-${part("month")}-${part("day")}`;
-  return getUpcomingCourseSchedule("infection-control", today).filter((entry) => entry.status === "available");
+  // The isolated pilot uses the same rolling calendar as its fixture server.
+  // Outside the harness this is the bundled schedule.
+  const dates = activeScheduleSnapshot().entries.filter((entry) => entry.courseId === "infection-control");
+  return toUpcomingStartDates(dates, today).filter((entry) => entry.status === "available");
 }
 export function validHoldId(value: unknown): value is string {
   return typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);

@@ -326,9 +326,12 @@ export function validateFormControls(form: HTMLFormElement, extraValid = true) {
 
   if (firstInvalid || !extraValid) {
     form.dataset.shake = String(Date.now());
-    const target = firstInvalid ?? form.querySelector<HTMLElement>("[aria-invalid='true'] input, [data-ac-first-group] input");
+    const target = !extraValid ? form.querySelector<HTMLElement>("[data-ac-first-group] input") ?? firstInvalid : firstInvalid;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "center",
+    });
     return false;
   }
 

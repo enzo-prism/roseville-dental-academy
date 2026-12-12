@@ -401,7 +401,7 @@ export function expectedNextStartsBadge(
   if (!open.length) return "Next start: Ask admissions";
   const first = open[0].isoDate;
   const year = first.slice(0, 4);
-  if (!published.some(({ isoDate }) => isoDate.startsWith(year) && isoDate > first)) {
+  if (first === "2026-12-05" && !published.some(({ isoDate }) => isoDate.startsWith(year) && isoDate > first)) {
     return `Last class of ${year} starts ${expectedHeroChipLabel(first, reviewedOn)}`;
   }
   const full = published.filter((entry) => entry.status === "full");

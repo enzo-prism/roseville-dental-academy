@@ -10,6 +10,7 @@ import {
   Check,
   CircleAlert,
   CircleHelp,
+  ChevronDown,
   ClipboardCheck,
   Clock3,
   GraduationCap,
@@ -115,6 +116,8 @@ export function LiveSignupSection({
     defaultInterests ? [...defaultInterests] : interestOptions.filter((option) => option.scheduleId && pagePath === `/${option.scheduleId}`)
       .map((option) => option.value),
   );
+  const [canCollapse] = useState(selectedInterests.length > 0 && interestOptions.length > 1);
+  const [expanded, setExpanded] = useState(!canCollapse);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [contact, setContact] = useState<ContactProgress>({ email: false, name: false, phone: false });
   const [howHeardComplete, setHowHeardComplete] = useState(false);
@@ -133,6 +136,7 @@ export function LiveSignupSection({
   );
 
   function handleInterestChange(value: string, checked: boolean) {
+    if (!checked && selectedInterests.length === 1) setExpanded(true);
     setSelectedInterests((current) =>
       checked ? [...current, value] : current.filter((interest) => interest !== value),
     );
@@ -188,9 +192,7 @@ export function LiveSignupSection({
             </h2>
             <span aria-hidden="true" />
             <p className="ac-lede rda-signup-intro">
-              This is the first step, not a reserved seat. Tell us what you are interested in and
-              the academy team will follow up with availability, requirements, and how to finish
-              registration.
+              This is the first step, not a reserved seat. Admissions will confirm dates and requirements.
             </p>
           </div>
           <ol aria-label="What happens after you send this request" className="rda-signup-next-steps ac-steps">
@@ -298,9 +300,21 @@ export function LiveSignupSection({
                   What would you like to learn?
                 </legend>
                 <p className="ac-group-help rda-interest-help" id={interestHelpId}>
-                  Pick one or more. Dates show the next open class.
+                  {expanded ? "Pick one or more. Dates show the next open class." : "Your course is selected. You can add more."}
                 </p>
-                <div className="rda-interest-options ac-tiles">
+                {canCollapse && hasInterest && (
+                  <button
+                    className="ac-edit-courses"
+                    type="button"
+                    aria-controls={`${formId}-courses`}
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded(!expanded)}
+                  >
+                    {expanded ? "Show selected courses" : "Change or add courses"}
+                    <ChevronDown aria-hidden="true" />
+                  </button>
+                )}
+                <div id={`${formId}-courses`} className="rda-interest-options ac-tiles" data-expanded={expanded}>
                   {interestOptions.map((option) => {
                     const isSelected = selectedInterests.includes(option.value);
                     const InterestIcon = interestIcons[option.value] ?? BadgeCheck;

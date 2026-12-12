@@ -174,6 +174,7 @@ test("a later full class prevents the last-of-year claim, while a later year doe
     { courseId: "dental-assisting-program", isoDate: "2027-01-09", status: "open" },
   ] as const;
   assert.equal(expectedNextStartsBadge([...upcoming], "2026-11-22"), "Last class of 2026 starts Sat, Dec 5");
+  assert.equal(expectedNextStartsBadge([upcoming[1]], "2026-12-11"), "Next starts: Sat, Jan 9, 2027");
   const laterFull = { ...upcoming[0], isoDate: "2026-12-12", status: "full" } as const;
   assert.equal(expectedNextStartsBadge([upcoming[0], laterFull], "2026-11-22"), "Next starts: Sat, Dec 5 · Sat, Dec 12 (Full)");
 });

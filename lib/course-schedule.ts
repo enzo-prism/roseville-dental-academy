@@ -140,7 +140,7 @@ function overrideScheduleSnapshot(): CourseScheduleSnapshot | undefined {
   };
 }
 
-function activeScheduleSnapshot(): CourseScheduleSnapshot {
+export function activeScheduleSnapshot(): CourseScheduleSnapshot {
   return (
     overrideScheduleSnapshot() ?? {
       entries: courseScheduleData.entries,
@@ -274,10 +274,13 @@ export function isLastScheduledStartOfYear(isoDate: string, schedule: readonly {
   );
 }
 
-/** The next open start when it is also the last scheduled start of its year, else undefined. */
+// A partial dashboard calendar cannot certify the end of a year. Only the
+// explicitly confirmed campaign may use scarcity wording.
+export const CONFIRMED_FINAL_DA_START = "2026-12-05";
 export function getLastOfYearOpenStart(courseId: CourseScheduleId, asOf = COURSE_SCHEDULE_REVIEWED_ON) {
   const next = getUpcomingCourseSchedule(courseId, asOf).find((entry) => entry.status !== "full");
-  if (!next || !isLastScheduledStartOfYear(next.isoDate, getCourseSchedule(courseId))) {
+  if (courseId !== "dental-assisting-program" || next?.isoDate !== CONFIRMED_FINAL_DA_START ||
+      !isLastScheduledStartOfYear(next.isoDate, getCourseSchedule(courseId))) {
     return undefined;
   }
   return { isoDate: next.isoDate, year: next.isoDate.slice(0, 4) };

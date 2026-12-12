@@ -423,7 +423,13 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
             </div>
             <h1 className="ac-h1">{title}</h1>
             {showHeroStarts ? <CourseHeroStartDates courseId={course.id} dates={heroStarts} /> : null}
-            {hero?.body ? <p className="ac-lede">{renderTextWithLinks(hero.body, course.links)}</p> : null}
+            {hero?.body ? (
+              <p className="ac-lede">
+                {course.id === "dental-assisting-program"
+                  ? "No experience needed. Practice chairside skills in a working dental office and complete a 64-hour internship."
+                  : renderTextWithLinks(hero.body, course.links)}
+              </p>
+            ) : null}
             <dl className={`ac-course-facts${showHeroStarts ? " is-pair" : ""}`}>
               {price ? (
                 <div data-rda-quick-fact="true">
@@ -471,7 +477,7 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
             data-rda-course-hero="true"
           >
             <figure className="ac-photo ac-course-mosaic-main">
-              <CourseMedia loading="eager" media={course.image} sizes="(max-width: 639px) 100vw, 34vw" />
+              <CourseMedia loading="eager" media={course.image} sizes="(max-width: 639px) 96vw, (max-width: 1023px) 58vw, 34vw" />
             </figure>
             {supportingMedia.map((media, index) => (
               <figure

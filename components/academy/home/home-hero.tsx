@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
+  CircleDollarSign,
+  Stethoscope,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -26,7 +27,8 @@ export type HeroSlide = {
 
 type HomeHeroProps = {
   instructorFaces: ReadonlyArray<{ name: string; src: string }>;
-  nextClassLabel?: string;
+  nextClassLabel: string;
+  tuition: string;
   rating: string;
   reviewCount: number;
   /** Render the seasonal layer's hero pieces (CSS still gates them by date and scope). */
@@ -36,17 +38,35 @@ type HomeHeroProps = {
 
 const AUTOPLAY_MS = 6500;
 
-export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount, seasonal = false, slides }: HomeHeroProps) {
+export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount, seasonal = false, slides, tuition }: HomeHeroProps) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const reducedMotion = useRef(false);
+  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const media = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const running = inView && !userPaused && !hovered;
 
   useEffect(() => {
-    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion.current) {
-      setUserPaused(true);
-    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => {
+      if (reduced.matches) setUserPaused(true);
+    };
+    let visible = false;
+    const syncVisibility = () => setInView(visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncVisibility();
+    });
+    if (media.current) observer.observe(media.current);
+    syncMotion();
+    reduced.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, []);
 
   const go = useCallback(
@@ -55,13 +75,18 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
   );
 
   useEffect(() => {
-    if (paused || userPaused) {
+    if (!running) {
       return;
     }
 
     const timer = window.setTimeout(() => go(active + 1), AUTOPLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [active, go, paused, userPaused]);
+  }, [active, go, running]);
+
+  function select(index: number) {
+    setUserPaused(true);
+    go(index);
+  }
 
   return (
     <section
@@ -73,20 +98,23 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
       {seasonal ? <SeasonalHeroSky /> : null}
       <div className="ac-container ac-hero-grid">
         <div className="ac-hero-copy rda-home-hero-copy">
-          {nextClassLabel ? (
-            <Link className="ac-chip ac-chip-live ac-hero-chip" href="#schedule">
-              {nextClassLabel}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          ) : null}
+          <Link className="ac-chip ac-hero-chip" href="#schedule">
+            <CalendarDays aria-hidden="true" />
+            {nextClassLabel}
+            <ArrowRight aria-hidden="true" />
+          </Link>
           <h1 className="ac-display ac-hero-title">
             Begin Your Career in <em>Dental Assisting</em>
           </h1>
           <p className="ac-lede ac-hero-lede">
-            Train hands-on inside a working dental office with small classes and instructor coaching.
-            Dental offices need trained assistants, and our team helps you through the hiring process
-            when you finish.
+            Train hands-on inside a working dental office. Learn in small classes and get help
+            with your resume and job applications.
           </p>
+          <dl className="ac-program-facts">
+            <div><dt><CalendarDays aria-hidden="true" />Program</dt><dd>9 weeks</dd></div>
+            <div><dt><Stethoscope aria-hidden="true" />Internship</dt><dd>64 hours</dd></div>
+            <div><dt><CircleDollarSign aria-hidden="true" />Tuition</dt><dd>{tuition}</dd></div>
+          </dl>
           <div className="ac-hero-actions">
             <a
               className="ac-btn ac-btn-primary ac-btn-lg"
@@ -98,7 +126,7 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
             </a>
             <Link className="ac-btn ac-btn-secondary ac-btn-lg" href="/dental-assisting-program">
               <GraduationCap aria-hidden="true" />
-              Explore the 9-week program
+              Explore the program
             </Link>
           </div>
           <div className="ac-hero-proof">
@@ -134,10 +162,18 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
 
         <div
           className="ac-hero-media"
-          onBlur={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          ref={media}
+          data-playing={running}
+          onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={(event) => {
+            if (event.target.matches(":focus-visible")) setUserPaused(true);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            select(active + (event.key === "ArrowRight" ? 1 : -1));
+          }}
         >
           <div
             aria-label="Academy photos"
@@ -145,6 +181,17 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
             className="ac-hero-stage is-interactive"
             data-rda-active-slide={active}
             role="region"
+            onTouchStart={({ touches }) => {
+              touch.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+            }}
+            onTouchCancel={() => { touch.current = null; }}
+            onTouchEnd={({ changedTouches }) => {
+              if (!touch.current) return;
+              const dx = changedTouches[0].clientX - touch.current.x;
+              const dy = changedTouches[0].clientY - touch.current.y;
+              touch.current = null;
+              if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.5)) select(active + (dx < 0 ? 1 : -1));
+            }}
           >
             {slides.map((slide, index) => {
               const offset = (index - active + slides.length) % slides.length;
@@ -162,13 +209,9 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
                     alt={slide.alt}
                     fill
                     priority={index === 0}
-                    sizes="(max-width: 1023px) 92vw, 46vw"
+                    sizes="(max-width: 760px) 92vw, (max-width: 1216px) 48vw, 564px"
                     src={slide.src}
                   />
-                  <figcaption className="ac-photo-caption">
-                    <Award aria-hidden="true" />
-                    {slide.caption}
-                  </figcaption>
                 </figure>
               );
             })}
@@ -176,31 +219,16 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
 
           {seasonal ? <SeasonalHeroGarland /> : null}
 
-          <div className="ac-hero-float ac-hero-float-top" aria-hidden="true">
-            <span className="ac-icon-tile">
-              <Award />
-            </span>
-            <span>
-              <strong>4 Board-approved</strong>
-              <small>Dental Board of California courses</small>
-            </span>
-          </div>
-          <div className="ac-hero-float ac-hero-float-bottom" aria-hidden="true">
-            <span className="ac-icon-tile">
-              <CalendarDays />
-            </span>
-            <span>
-              <strong>9 weeks · 210 hours</strong>
-              <small>incl. 64-hour internship</small>
-            </span>
-          </div>
-
           <div className="ac-hero-controls">
+            <span className="ac-slide-caption" aria-live={userPaused ? "polite" : "off"} aria-atomic="true">
+              <span>{String(active + 1).padStart(2, "0")}</span>
+              {slides[active].caption}
+            </span>
             <button
               aria-label="Previous photo"
               className="ac-round-button"
               data-rda-home-hero-previous="true"
-              onClick={() => go(active - 1)}
+              onClick={() => select(active - 1)}
               type="button"
             >
               <ChevronLeft aria-hidden="true" />
@@ -213,12 +241,12 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
                   className="ac-hero-dot"
                   data-rda-home-hero-control={index}
                   key={slide.src}
-                  onClick={() => go(index)}
+                  onClick={() => select(index)}
                   type="button"
                 >
                   <span
                     className="ac-hero-dot-fill"
-                    data-running={index === active && !paused && !userPaused ? "true" : undefined}
+                    data-running={index === active && running ? "true" : undefined}
                     style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
                   />
                 </button>
@@ -228,7 +256,7 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
               aria-label="Next photo"
               className="ac-round-button"
               data-rda-home-hero-next="true"
-              onClick={() => go(active + 1)}
+              onClick={() => select(active + 1)}
               type="button"
             >
               <ChevronRight aria-hidden="true" />

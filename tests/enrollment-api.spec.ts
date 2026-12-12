@@ -4,14 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, expect } from "@playwright/test";
 import { createEnrollmentSession, ENROLLMENT_PILOT_COOKIE } from "@/lib/enrollment-auth";
-import { availableTestDates } from "@/lib/enrollment-http";
+import { infectionControlFixtureCourseDates } from "@/lib/student-enrollment-offerings";
 import { suppressSeasonalTheme } from "./support/qa-helpers";
 
 const fixture = process.env.ENROLLMENT_FIXTURE_TESTS === "1";
 const origin = process.env.LOCAL_ORIGIN ?? "http://127.0.0.1:3117";
 const auth = { password: "fixture-staff-password-long", secret: "fixture-staff-session-secret-xxxxxxxxxxxxxxxx", origin };
 const cookie = `${ENROLLMENT_PILOT_COOKIE}=${createEnrollmentSession(auth)}`;
-const date = availableTestDates()[0]?.isoDate;
+const [date] = infectionControlFixtureCourseDates();
 const payload = (holdId = randomUUID()) => ({ holdId, date, policyAccepted: true, policyVersion: "2026-09-30" });
 const headers = { Origin: origin, Cookie: cookie };
 async function control(value: object) { await writeFile(process.env.RDA_ENROLLMENT_FIXTURE_FILE!, JSON.stringify(value)); }

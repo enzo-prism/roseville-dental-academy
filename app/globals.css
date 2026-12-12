@@ -1024,6 +1024,10 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 @media (max-width: 760px) {
+  body:has(.ac-form :is(input, textarea, select):focus) .rda-whatsapp-fab {
+    visibility: hidden;
+  }
+
   .rda-whatsapp-fab {
     bottom: max(16px, env(safe-area-inset-bottom));
     right: max(16px, env(safe-area-inset-right));
