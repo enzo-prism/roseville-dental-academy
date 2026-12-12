@@ -277,3 +277,5 @@ Use `pnpm test:interactions --grep "Responsive course discovery"` for calendar f
 The isolated enrollment pilot now reads the same rolling Infection Control dates as its fixture server. A static December 5 fixture had elapsed, which prevented the API suite from exercising a future hold. The normal server continues to read its bundled publication. Keep the public calendar and transactional fixtures separate.
 
 Ten default Linux captures and two calendar-specific home captures were reviewed for the December release. See [capture provenance](../tests/baselines/live/visual/PROVENANCE.md) and the [calendar registry notes](../tests/baselines/live/visual/calendar/README.md). No tolerance or masking changes were needed.
+
+The holiday mascot check records the hat's actual `animationstart` event after a press. The 700 ms animation can finish while Playwright inspects the face on a busy browser. The test still checks the expected animation name, four paths, replay and cleanup. For phone forms, check that the floating chat control yields to the inquiry card and comes back when the card leaves the viewport. The inline chat link stays available.

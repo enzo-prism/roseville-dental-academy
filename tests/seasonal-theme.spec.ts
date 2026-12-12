@@ -1972,15 +1972,26 @@ test.describe("seasonal theme: footer mascot", () => {
 
     expect(await mouths()).toEqual({ gasp: "0", smile: "1" });
 
+    // Record the press animation at start. A busy browser may finish the
+    // 700 ms movement before Playwright returns from checking the mouth.
+    await mascot.evaluate((button) => {
+      button.addEventListener("animationstart", (event) => {
+        if (button.hasAttribute("data-rda-bursting") && event.target instanceof Element &&
+            event.target.matches(".rda-seasonal-mascot-art .rda-mascot-hat")) {
+          button.setAttribute("data-qa-hat-start", (event as AnimationEvent).animationName);
+        }
+      });
+    });
     await makeItSnow(page, () => mascot.click());
     await expect(mascot).toHaveAttribute("data-rda-mood", "surprised");
     // Each press flips data-rda-bursting so the hop replays.
     const firstBurst = await mascot.getAttribute("data-rda-bursting");
     expect(firstBurst).toMatch(/^(odd|even)$/u);
     await expect.poll(mouths).toEqual({ gasp: "1", smile: "0" });
-    expect(await animationNames(page, ".rda-seasonal-mascot-art .rda-mascot-hat")).toEqual([
+    await expect(mascot).toHaveAttribute(
+      "data-qa-hat-start",
       firstBurst === "odd" ? "rda-seasonal-hat-flop" : "rda-seasonal-hat-flop-again",
-    ]);
+    );
 
     const burst = await page.locator(".rda-seasonal-snow-burst").evaluate((element) => ({
       ariaHidden: element.getAttribute("aria-hidden"),
