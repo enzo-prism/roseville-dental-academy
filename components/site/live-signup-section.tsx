@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import {
   AirVent,
@@ -116,6 +116,15 @@ export function LiveSignupSection({
     defaultInterests ? [...defaultInterests] : interestOptions.filter((option) => option.scheduleId && pagePath === `/${option.scheduleId}`)
       .map((option) => option.value),
   );
+  // The inline WhatsApp link remains available beside the inquiry.
+  const card = useRef<HTMLDivElement>(null);
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setFormInView(entry.isIntersecting));
+    if (card.current) observer.observe(card.current);
+    return () => observer.disconnect();
+  }, []);
+
   const [canCollapse] = useState(selectedInterests.length > 0 && interestOptions.length > 1);
   const [expanded, setExpanded] = useState(!canCollapse);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
@@ -261,7 +270,13 @@ export function LiveSignupSection({
           </div>
         </div>
 
-        <div className="ac-form-card" data-reveal="" style={{ "--reveal-delay": 1 } as CSSProperties}>
+        <div
+          className="ac-form-card"
+          ref={card}
+          data-rda-inquiry-visible={formInView || undefined}
+          data-reveal=""
+          style={{ "--reveal-delay": 1 } as CSSProperties}
+        >
           {status === "success" ? (
             <LeadFormSuccess
               copy="Your course info request is on its way. Admissions will follow up with availability, requirements, and registration next steps — usually within one business day."

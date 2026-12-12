@@ -3405,6 +3405,7 @@ html.rda-motion .ac-hero-dot-fill[data-running="true"] {
 
   .ac-hero-lede {
     grid-row: 6;
+    padding-inline-end: 4rem;
   }
 
   .ac-hero .ac-hero-actions {

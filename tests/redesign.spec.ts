@@ -322,6 +322,8 @@ test.describe("Responsive course discovery", () => {
     await expect(selected).toHaveCount(1);
     await expect(selected).toContainText("Dental Assisting Program");
     await expect(form.getByLabel("Full name")).toBeInViewport();
+    await expect(page.locator(".rda-whatsapp-fab")).toBeHidden();
+    await expect(page.locator(".ac-signup-alt [data-rda-whatsapp]")).toBeVisible();
     await form.getByRole("button", { name: "Change or add courses" }).click();
     const second = form.locator(".ac-tile", { hasText: "Infection Control" });
     await second.click();

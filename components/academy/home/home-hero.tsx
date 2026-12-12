@@ -107,8 +107,7 @@ export function HomeHero({ instructorFaces, nextClassLabel, rating, reviewCount,
             Begin Your Career in <em>Dental Assisting</em>
           </h1>
           <p className="ac-lede ac-hero-lede">
-            Train hands-on inside a working dental office. Learn in small classes and get help
-            with your resume and job applications.
+            Train hands-on inside a working dental office. Get help with your resume and job applications.
           </p>
           <dl className="ac-program-facts">
             <div><dt><CalendarDays aria-hidden="true" />Program</dt><dd>9 weeks</dd></div>
