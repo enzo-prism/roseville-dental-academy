@@ -3429,7 +3429,14 @@ html.rda-motion .ac-hero-dot-fill[data-running="true"] {
   }
 }
 
-@media (max-width: 900px) {
+/* Reserve the floating chat corner when it lines up with the gallery. */
+@media (min-width: 761px) {
+  .ac-hero-controls {
+    padding-inline-end: max(2.75rem, 5.75rem - var(--gutter) - max(0px, (100vw - var(--container)) / 2));
+  }
+}
+
+@media (max-width: 1060px) {
   .ac-hero-controls {
     justify-content: center;
   }
@@ -3449,7 +3456,9 @@ html.rda-motion .ac-hero-dot-fill[data-running="true"] {
     color: var(--brand-sky);
     font-size: 0.9rem;
   }
+}
 
+@media (max-width: 900px) {
   .ac-program-facts dt {
     font-size: 0.72rem;
   }
@@ -3477,19 +3486,9 @@ html.rda-motion .ac-hero-dot-fill[data-running="true"] {
 }
 
 @media (min-width: 901px) {
-  .ac-hero-controls {
-    padding-right: 2.75rem;
-  }
-
   .ac-hero-proof .ac-avatar-stack img {
     height: 2.3rem;
     width: 2.3rem;
-  }
-}
-
-@media (min-width: 901px) and (max-width: 1040px) {
-  .ac-hero-controls {
-    padding-right: 0;
   }
 }
 

@@ -17,6 +17,7 @@ runs the isolated pilot/student fixture suites; `pnpm preview:student-enrollment
 
 - `app/[[...slug]]/page.tsx` renders public and utility routes through the App Router.
 - `lib/live-route-data.ts` decorates `snapshot/live/manifest.json` into the typed route registry.
+- For the responsive enrollment flow see [DESIGN.md](DESIGN.md#enrollment-on-small-screens). `components/academy/home/browse.tsx` handles scrollable cards and pause controls. `schedule-grid.tsx` filters the published calendar. The lead form keeps its existing field names and lets visitors change a preselected course. Run `pnpm test:interactions --grep "Responsive course discovery"` for focused coverage.
 - `components/academy/` is the redesign: `home/home-page.tsx` (homepage sections), `pages/*` (instructors, photos, reviews, contact, FAQs), `form-kit.tsx` (floating fields, How-did-you-hear pills, progress, validation), `photo-lightbox.tsx`, `lazy-video.tsx`, `page-hero.tsx`, `theme-provider.tsx` / `theme-toggle.tsx`, and `motion-observer.tsx` (scroll reveals + count-ups).
 - `components/site/live-*.tsx` is the shell (header, footer, shell wrapper), the course page, and the shared signup/contact forms.
 - `app/academy.css` holds the design tokens (light + `.dark`) and all redesign styles; `app/globals.css` keeps Tailwind/shadcn setup, stacking variables, the WhatsApp FAB, lander/journey/resource styles, and the seasonal layer.

@@ -26,3 +26,5 @@ reviewed at their published widths. Run 45099534875 captured both from the
 immutable production deployment of 45427db. Older desktop publications retain
 the existing desktop reference. This registration does not change the local
 frozen references or the pixel comparison.
+
+December 11, 2026 · [Run 48904108357](https://github.com/enzo-prism/roseville-dental-academy/actions/runs/48904108357) built the redesigned homepage using a QA-only reproduction of the dashboard's nine public upcoming entries at d21e8f7. The full revision belongs to that reproduction, which retains committed history. The upcoming hash matches the public feed. Reviewed the complete desktop and mobile images including the two full December 12 classes, four January 9 openings, January 11 Dental Assisting and both January 16 classes. The QA calendar is excluded from main. Older records remain as historical evidence.

@@ -37,7 +37,7 @@ For UI or design-system changes, run the smallest meaningful set first, then bro
 - `pnpm build` for route/runtime changes.
 - `pnpm test:interactions` for nav, contact, forms, attribution, and widget behavior. (There is no newsletter feature and no cookie banner; the suite asserts the banner is absent.)
 - `pnpm test:ux` for cross-device stability.
-- `pnpm test:parity-content` when page output changes (re-capture content baselines from a local prod build with `BASELINE_CAPTURE_ORIGIN=http://127.0.0.1:3100 node scripts/refresh-live-baselines.mjs` when the change is intended). The old pixel-diff visual parity gate was retired with the redesign.
+- `pnpm test:parity-content` when page output changes (re-capture content baselines from a local prod build with `BASELINE_CAPTURE_ORIGIN=http://127.0.0.1:3100 node scripts/refresh-live-baselines.mjs` when the change is intended). Run `pnpm test:parity-visual` against reviewed Chairside screenshots and follow `docs/release-qa.md` for calendar-specific references.
 
 ## Review Guidelines
 

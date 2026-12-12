@@ -269,3 +269,11 @@ November 6 SEO/AEO baseline acceptance: all 20 content cases pass after acceptin
 The final copy refinement was recaptured in Linux run 42269015840 at 41eec46; only Home and Dental Assisting Program desktop/mobile changed. All ten captures were reviewed and the four changed references accepted. The refined local content suite passes all 20 cases; the restored cached-logo branding contract passes the official-social-channel smoke case.
 
 December 7, 2026 SEO & organic growth baseline acceptance: all 20 content baselines (including `/journey`) were refreshed and verified passing (`pnpm test:parity-content`, `pnpm test:smoke`, `pnpm test:course-dates`, `pnpm test:interactions`, `pnpm test:ux`, `pnpm test:seasonal`, `pnpm test:academy`). All ten desktop/mobile visual PNGs were captured on Ubuntu 24.04 in Linux run 47993416704 at `0a4832c` and visually reviewed (course FAQ accordions, prerequisite/guide cross-link cards, homepage hub links row, and updated footer copyright). Existing calendar baselines, masks, and tolerances are unchanged.
+
+### December 11, 2026 · Responsive course discovery
+
+Use `pnpm test:interactions --grep "Responsive course discovery"` for calendar filtering, editing a preselected inquiry, keyboard navigation, progress controls, changes to reduced motion and chat clearance. Also check 320×568 course facts with the actual floating button visible. Visual isolation suppresses that control. Use the live dashboard publication for a read-only final check of the active date, full labels and program links. The committed calendar is a deterministic test input.
+
+The isolated enrollment pilot now reads the same rolling Infection Control dates as its fixture server. A static December 5 fixture had elapsed, which prevented the API suite from exercising a future hold. The normal server continues to read its bundled publication. Keep the public calendar and transactional fixtures separate.
+
+Ten default Linux captures and two calendar-specific home captures were reviewed for the December release. See [capture provenance](../tests/baselines/live/visual/PROVENANCE.md) and the [calendar registry notes](../tests/baselines/live/visual/calendar/README.md). No tolerance or masking changes were needed.

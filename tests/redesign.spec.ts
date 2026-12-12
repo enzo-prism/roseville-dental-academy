@@ -357,19 +357,27 @@ test.describe("Responsive course discovery", () => {
     await expect(page.locator("html")).not.toHaveClass(/rda-motion/);
   });
 
-  test("floating chat clears tuition and the inquiry action at phone breakpoints", async ({ page }) => {
+  test("floating chat clears the gallery, program facts and inquiry action", async ({ page }) => {
     await gotoSettled(page, "/?season=christmas");
-    for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932]]) {
+    for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932], [768, 740], [1024, 768], [1280, 800]]) {
       await page.setViewportSize({ width, height });
       const collisions = await page.evaluate(() => {
         const fab = document.querySelector(".rda-whatsapp-fab")!.getBoundingClientRect();
-        return Array.from(document.querySelectorAll(".ac-program-facts dd, .ac-hero .ac-btn-primary"))
+        return Array.from(document.querySelectorAll(".ac-program-facts dd, .ac-hero .ac-btn-primary, .ac-hero-controls button"))
           .filter(node => {
             const box = node.getBoundingClientRect();
             return box.right > fab.left && box.left < fab.right && box.top < fab.bottom && box.bottom > fab.top;
-          }).map(node => node.textContent);
+          }).map(node => node.getAttribute("aria-label") ?? node.textContent);
       });
       expect(collisions, `${width}×${height}`).toEqual([]);
     }
+    await page.setViewportSize({ width: 320, height: 568 });
+    await gotoSettled(page, "/infection-control?season=christmas");
+    const facts = page.locator(".ac-course-facts");
+    const chat = page.locator(".rda-whatsapp-fab");
+    await expect(facts).toBeVisible();
+    await expect(chat).toBeVisible();
+    const box = (await facts.boundingBox())!;
+    expect(box.x + box.width).toBeLessThan((await chat.boundingBox())!.x);
   });
 });

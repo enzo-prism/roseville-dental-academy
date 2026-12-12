@@ -1592,8 +1592,8 @@ test.describe("seasonal theme: lit hero, pause control and favicon", () => {
       const phone = viewport.width < 640;
       const piece = phone ? ".rda-seasonal-valance" : ".rda-seasonal-garland";
       await expect(page.locator(piece)).toBeVisible();
-      // Phones keep the card garland too (below the first screen); wider screens drop the valance.
-      if (!phone) await expect(page.locator(".rda-seasonal-valance")).toBeHidden();
+      // Keep just one strand above the classroom scene at each breakpoint.
+      await expect(page.locator(phone ? ".rda-seasonal-garland" : ".rda-seasonal-valance")).toBeHidden();
       await expect(page.locator(piece)).toHaveAttribute("aria-hidden", "true");
       expect(await page.locator(`${piece} .rda-bulb`).count()).toBeGreaterThanOrEqual(12);
       await expect(page.locator(".rda-seasonal-snow")).toHaveAttribute("aria-hidden", "true");
