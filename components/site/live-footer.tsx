@@ -1,3 +1,4 @@
+import PrismSignature from "./PrismSignature";
 import Image from "next/image";
 import { ArrowRight, Clock3, Mail, MapPin, Phone, Star } from "lucide-react";
 
@@ -163,6 +164,7 @@ export function LiveFooter({ seasonal = false }: { seasonal?: boolean }) {
           </p>
           <p className="rda-footer-copy">Copyright © 2026 Roseville Dental Academy - All Rights Reserved.</p>
         </div>
+        <PrismSignature />
       </div>
     </footer>
   );

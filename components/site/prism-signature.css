@@ -1,0 +1,82 @@
+/* Keep the break between the two phrases, even in a narrow footer column. */
+.prism-signature {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  padding: 0.875rem 0 0;
+  color: inherit;
+  min-width: 0;
+}
+
+.prism-signature > a.prism-byline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.3em;
+  max-width: 100%;
+  min-height: 44px;
+  font: 400 0.75rem/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+}
+
+.prism-byline > span {
+  display: inline-flex;
+  gap: 0.3em;
+  align-items: center;
+  min-height: 1.9em;
+}
+
+.prism-byline i {
+  position: relative;
+  font: italic 1.2em/1 Georgia, serif;
+}
+
+.prism-byline svg {
+  position: absolute;
+  left: -4%;
+  bottom: -0.2em;
+  width: 108%;
+  height: auto;
+  fill: currentColor;
+  transform-origin: left;
+}
+
+.prism-byline .prism-mark {
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  background: black url("./prism-mark.png") center / 67% auto no-repeat;
+  border-radius: 28%;
+}
+
+.prism-byline strong {
+  font: 600 1.08em/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.prism-byline i,
+.prism-byline strong,
+.prism-signature > a.prism-byline:hover {
+  color: inherit;
+}
+
+.prism-signature > a.prism-byline:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prism-byline:is(:hover, :focus-visible) svg {
+    animation: prism-underline 0.38s ease-out;
+  }
+
+  @keyframes prism-underline {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}

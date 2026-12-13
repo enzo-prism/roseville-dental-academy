@@ -1,3 +1,4 @@
+import PrismSignature from "./PrismSignature";
 import Image from "next/image";
 import Link from "next/link";
 import { Phone } from "lucide-react";
@@ -47,6 +48,7 @@ export function AdLandingFooter() {
       <p className="rda-ad-lander-footer-copy">
         Copyright © 2026 rosevilledental - All Rights Reserved.
       </p>
+      <PrismSignature />
     </footer>
   );
 }
