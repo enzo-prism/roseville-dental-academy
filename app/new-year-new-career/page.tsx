@@ -6,7 +6,7 @@ import {
   BreadcrumbStructuredData,
   FaqListStructuredData,
 } from "@/components/site/structured-data";
-import { NEW_YEAR_HUB_PATH, newYearHubFaqs, newYearHubRoute } from "@/lib/new-year-campaign";
+import { NEW_YEAR_HUB_PATH, getNewYearHubFaqs, newYearHubRoute } from "@/lib/new-year-campaign";
 import { buildPageMetadata } from "@/lib/site-metadata";
 
 export const metadata: Metadata = buildPageMetadata({ route: newYearHubRoute });
@@ -20,7 +20,7 @@ export default function NewYearNewCareerRoutePage() {
           { name: "New Year, New Career", path: NEW_YEAR_HUB_PATH },
         ]}
       />
-      <FaqListStructuredData faqs={newYearHubFaqs} id="rda-ld-faq-new-year-new-career" />
+      <FaqListStructuredData faqs={getNewYearHubFaqs()} id="rda-ld-faq-new-year-new-career" />
       <NewYearHubPage />
     </LiveShell>
   );

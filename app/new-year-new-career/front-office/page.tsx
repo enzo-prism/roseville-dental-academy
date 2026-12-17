@@ -9,16 +9,18 @@ import {
 import {
   NEW_YEAR_FRONT_OFFICE_PATH,
   NEW_YEAR_HUB_PATH,
-  newYearFrontOfficeFaqs,
-  newYearFrontOfficeRoute,
+  getNewYearFrontOfficeFaqs,
+  getNewYearFrontOfficeRoute,
 } from "@/lib/new-year-campaign";
 import { buildPageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = buildPageMetadata({ route: newYearFrontOfficeRoute });
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({ route: getNewYearFrontOfficeRoute() });
+}
 
 export default function NewYearFrontOfficeRoutePage() {
   return (
-    <LiveShell route={newYearFrontOfficeRoute}>
+    <LiveShell route={getNewYearFrontOfficeRoute()}>
       <BreadcrumbStructuredData
         items={[
           { name: "Home", path: "/" },
@@ -26,7 +28,7 @@ export default function NewYearFrontOfficeRoutePage() {
           { name: "Dental Front Desk", path: NEW_YEAR_FRONT_OFFICE_PATH },
         ]}
       />
-      <FaqListStructuredData faqs={newYearFrontOfficeFaqs} id="rda-ld-faq-new-year-front-office" />
+      <FaqListStructuredData faqs={getNewYearFrontOfficeFaqs()} id="rda-ld-faq-new-year-front-office" />
       <NewYearFrontOfficePage />
     </LiveShell>
   );

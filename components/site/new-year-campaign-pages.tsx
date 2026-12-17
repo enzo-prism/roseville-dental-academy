@@ -15,12 +15,24 @@ import {
   NEW_YEAR_HUB_PATH,
   getNewYearStart,
   newYearDentalAssisting,
-  newYearFrontOfficeFaqs,
-  newYearHubFaqs,
+  getNewYearFrontOfficeFaqs,
+  getNewYearHubFaqs,
 } from "@/lib/new-year-campaign";
 import { resourceArticlePath } from "@/lib/resource-articles";
-import { siteContact } from "@/lib/site-data";
+import { signupInterestOptions, siteContact } from "@/lib/site-data";
 import { studentPublicEnrollCtas } from "@/lib/student-enrollment";
+
+// The shared Front Office tile label hardcodes "Starts Jan 9". On the campaign
+// pages the tile follows the live Front Office start instead, so the form never
+// contradicts the start badges.
+function campaignInterestOptions(includeAll: boolean) {
+  const start = getNewYearStart("dental-front-desk-program");
+  const availabilityLabel = start.hasDate ? `Starts ${start.label}` : start.label;
+  const options = includeAll ? signupInterestOptions : frontOfficeInterests;
+  return options.map((option) =>
+    option.value === "Front Office Program" ? { ...option, availabilityLabel } : option,
+  );
+}
 
 const GUIDE_PATH = resourceArticlePath(NEW_YEAR_GUIDE_SLUG);
 const facts = frontOfficeProgram.facts;
@@ -256,11 +268,12 @@ export function NewYearHubPage() {
               </Link>
             </p>
           </div>
-          <FaqList faqs={newYearHubFaqs} label="New year questions" />
+          <FaqList faqs={getNewYearHubFaqs()} label="New year questions" />
         </div>
       </section>
 
       <LiveSignupSection
+        interestOptions={campaignInterestOptions(true)}
         heading="Ask about January classes"
         pagePath={NEW_YEAR_HUB_PATH}
         sourceLabel="New Year, New Career"
@@ -303,7 +316,7 @@ export function NewYearFrontOfficePage() {
         }
         breadcrumb="Front Desk"
         eyebrow="New year, new career · Front office"
-        intro={`Start 2027 in the dental front office. The ${facts.duration} ${frontOfficeProgram.name} is built for people with little to no dental experience.`}
+        intro={`Start 2027 in the dental front office. The ${facts.duration.replace(" weeks", "-week")} ${frontOfficeProgram.name} is built for people with little to no dental experience.`}
         title={
           <>
             New year, new career at the <em>dental front desk.</em>
@@ -408,7 +421,7 @@ export function NewYearFrontOfficePage() {
               </Link>
             </p>
           </div>
-          <FaqList faqs={newYearFrontOfficeFaqs} label="Front desk questions" />
+          <FaqList faqs={getNewYearFrontOfficeFaqs()} label="Front desk questions" />
         </div>
       </section>
 
@@ -416,7 +429,7 @@ export function NewYearFrontOfficePage() {
         compact
         defaultInterests={["Front Office Program"]}
         heading="Request front desk program details"
-        interestOptions={frontOfficeInterests}
+        interestOptions={campaignInterestOptions(false)}
         pagePath={NEW_YEAR_FRONT_OFFICE_PATH}
         sourceLabel="New Year Front Office"
       />

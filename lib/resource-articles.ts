@@ -6,6 +6,11 @@ import { certificationCourses, daLectureAnswer, daTuitionAnswer, dentalAssisting
 import { dentalAssistingRegistrationFormHref } from "@/lib/site-data";
 import { frontOfficeProgram } from "@/lib/front-office-program";
 import {
+  NEW_YEAR_GUIDE_SLUG,
+  frontOfficeNextStartSentence,
+  getNewYearStart,
+} from "@/lib/new-year-campaign";
+import {
   CERTIFICATE_EXPIRATION_FAQ_QUESTION,
   getCertificateExpirationAnswer,
 } from "@/lib/certificate-expiration";
@@ -1427,7 +1432,7 @@ export const resourceArticles: ResourceArticle[] = [
     intro:
       "A new year is a natural time to think about a new career. If you are curious about dentistry but do not know where to start, Roseville Dental Academy offers two beginner-friendly paths: the dental front office and chairside dental assisting.",
     keyTakeaways: [
-      `The ${frontOfficeProgram.name} is an ${frontOfficeProgram.facts.duration} program for people with little to no dental experience, and the next class starts ${frontOfficeProgram.facts.firstClassDay}.`,
+      `The ${frontOfficeProgram.name} is an ${frontOfficeProgram.facts.duration.replace(" weeks", "-week")} program for people with little to no dental experience, and the next class starts ${frontOfficeProgram.facts.firstClassDay}.`,
       "The Dental Assisting Program is a separate 9-week, 210-hour program focused on chairside skills and clinical training.",
       "Both paths welcome beginners. Sending a request form does not enroll you, and admissions can help you choose the path that fits your goals.",
     ],
@@ -1495,8 +1500,33 @@ export const resourceArticles: ResourceArticle[] = [
 
 const articlesBySlug = new Map(resourceArticles.map((article) => [article.slug, article]));
 
+// The New Year guide's start-date wording follows the live Front Office start,
+// the same source as the campaign page badges, so it never repeats a full or
+// elapsed January 9 date.
+function withLiveNewYearStart(article: ResourceArticle): ResourceArticle {
+  if (article.slug !== NEW_YEAR_GUIDE_SLUG) return article;
+  const start = getNewYearStart("dental-front-desk-program");
+  const sentence = frontOfficeNextStartSentence();
+  const hardcoded = `the next class starts ${frontOfficeProgram.facts.firstClassDay}`;
+  const live = start.hasDate
+    ? `the next class starts ${start.label}`
+    : sentence.charAt(0).toLowerCase() + sentence.slice(1);
+  return {
+    ...article,
+    keyTakeaways: article.keyTakeaways.map((takeaway) => takeaway.replace(hardcoded, live)),
+    faqs: article.faqs.map((faq) => ({
+      ...faq,
+      answer: faq.answer.replace(
+        `The next class starts ${frontOfficeProgram.facts.firstClassDay} and runs`,
+        `${sentence}. The program runs`,
+      ),
+    })),
+  };
+}
+
 export function getResourceArticle(slug: string): ResourceArticle | undefined {
-  return articlesBySlug.get(slug);
+  const article = articlesBySlug.get(slug);
+  return article ? withLiveNewYearStart(article) : undefined;
 }
 
 export function getResourceArticleSlugs(): string[] {
