@@ -1,5 +1,5 @@
 import { dentalAssistingProgram } from "@/lib/academy-catalog";
-import { getUpcomingCourseSchedule, type CourseScheduleId } from "@/lib/course-schedule";
+import { activeScheduleSnapshot, type CourseScheduleId } from "@/lib/course-schedule";
 import { frontOfficeProgram } from "@/lib/front-office-program";
 import { buildSeoLandingRoute } from "@/lib/local-seo-pages";
 import type { SeoFaq } from "@/lib/local-seo-pages";
@@ -9,7 +9,8 @@ import type { SeoFaq } from "@/lib/local-seo-pages";
 // January 9, 2027. Copy reuses facts from lib/front-office-program.ts and
 // lib/academy-catalog.ts. Start dates come from the published Class dates feed
 // (lib/course-schedule.ts); the Front Office start falls back to the published
-// first class day only when the feed has no Front Office entries at all.
+// first class day only when the schedule has never listed a Front Office date
+// and that published day is still on or after the schedule cutoff.
 
 export const NEW_YEAR_HUB_PATH = "/new-year-new-career";
 export const NEW_YEAR_FRONT_OFFICE_PATH = "/new-year-new-career/front-office";
@@ -24,11 +25,40 @@ export type NewYearStart = {
 
 const ASK_ADMISSIONS = "Ask admissions for the next start date";
 
+export const FRONT_OFFICE_FIRST_CLASS_ISO = "2027-01-09";
+
+function longDateLabel(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+    year: "numeric",
+  });
+}
+
+// Reads the active snapshot (the bundled Class dates file, or a test override),
+// the same source the schedule helpers use.
 export function getNewYearStart(courseId: CourseScheduleId): NewYearStart {
-  const upcoming = getUpcomingCourseSchedule(courseId);
-  const open = upcoming.find((entry) => entry.status !== "full");
-  if (open) return { hasDate: true, label: open.date };
-  if (upcoming.length === 0 && courseId === "dental-front-desk-program") {
+  const snapshot = activeScheduleSnapshot();
+  const rows = snapshot.entries
+    .filter(
+      (entry) =>
+        entry.courseId === courseId &&
+        /^\d{4}-\d{2}-\d{2}$/.test(entry.isoDate) &&
+        (entry.status === "open" || entry.status === "full"),
+    )
+    .sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+  const open = rows.find((entry) => entry.isoDate >= snapshot.reviewedOn && entry.status === "open");
+  if (open) return { hasDate: true, label: longDateLabel(open.isoDate) };
+  // Fallback only when the schedule has no Front Office rows at all (the
+  // committed development fixture). Rows that are all elapsed or full mean the
+  // published class is gone, so ask admissions instead of repeating Jan 9.
+  if (
+    courseId === "dental-front-desk-program" &&
+    rows.length === 0 &&
+    FRONT_OFFICE_FIRST_CLASS_ISO >= snapshot.reviewedOn
+  ) {
     return { hasDate: true, label: frontOfficeProgram.facts.firstClassDay };
   }
   return { hasDate: false, label: ASK_ADMISSIONS };

@@ -126,7 +126,10 @@ export function NewYearHubPage() {
             <li>
               <CalendarDays aria-hidden="true" />
               <div>
-                <h3 className="ac-h3">{facts.duration}, starts {facts.firstClassShort}</h3>
+                <h3 className="ac-h3">
+                  {facts.duration}
+                  {frontOfficeStart.hasDate ? `, starts ${frontOfficeStart.label}` : ""}
+                </h3>
                 <p>
                   {facts.format.charAt(0).toUpperCase() + facts.format.slice(1)}. Tuition is {facts.tuition}.
                 </p>
