@@ -1,6 +1,7 @@
 import { COURSE_SCHEDULE_REVIEWED_ON } from "@/lib/course-schedule";
 import { frontOfficeRoute } from "@/lib/front-office-program";
 import { journeyRoute } from "@/lib/journey-roadmap-data";
+import { newYearFrontOfficeRoute, newYearHubRoute } from "@/lib/new-year-campaign";
 import {
   getPublicSitemapRoutes,
   type LiveRoute,
@@ -94,6 +95,8 @@ export function GET() {
     journeyRoute,
     reviewsRoute,
     frontOfficeRoute,
+    newYearHubRoute,
+    newYearFrontOfficeRoute,
     ...getResourceSitemapRoutes(),
     ...getLocalSeoSitemapRoutes(),
     ...getSeoLandingSitemapRoutes(),
