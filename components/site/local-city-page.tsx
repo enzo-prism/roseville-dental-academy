@@ -40,7 +40,7 @@ export const RDA_COURSES_LINK = "/rda-certification-courses";
 export function localCityBreadcrumbs(city: LocalCity) {
   return [
     { name: "Home", path: "/" },
-    { name: "Dental Assisting School near Sacramento", path: LOCAL_SEO_BASE_PATH },
+    { name: "Dental Assistant School near Sacramento", path: LOCAL_SEO_BASE_PATH },
     { name: city.name, path: localCityPath(city.slug) },
   ];
 }
@@ -85,7 +85,7 @@ export function LocalCityPage({ city }: { city: LocalCity }) {
     <SeoPageMain routeId={`dental-assisting-school-${city.slug}`}>
       <SeoHero
         breadcrumbs={localCityBreadcrumbs(city)}
-        eyebrow={`Dental assisting school near ${city.name}`}
+        eyebrow={`9-week program · ${city.drive.minutes} minutes from ${city.name}`}
         intro={<p>{city.intro}</p>}
         title={city.h1}
       >

@@ -9,7 +9,7 @@ import {
   CERTIFICATE_EXPIRATION_FAQ_QUESTION,
   getCertificateExpirationAnswer,
 } from "@/lib/certificate-expiration";
-import { courseScheduleNote, getAvailableCourseDateList } from "@/lib/course-schedule";
+import { courseScheduleNote, getAvailableCourseDateList, type CourseScheduleId } from "@/lib/course-schedule";
 import {
   INFECTION_CONTROL_EMPLOYER_FAQ_ANSWER,
   INFECTION_CONTROL_EMPLOYER_FAQ_QUESTION,
@@ -40,6 +40,19 @@ export type ResourceArticleSection = {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  /** Ordered list, for real sequences only. */
+  steps?: string[];
+  table?: ResourceTable;
+  /** Contextual next steps shown at the end of the section. */
+  links?: { href: string; label: string }[];
+};
+
+/** The first cell of each row is its row header. */
+export type ResourceTable = {
+  caption: string;
+  columns: string[];
+  rows: string[][];
+  note?: string;
 };
 
 export type ResourceFaq = {
@@ -120,10 +133,54 @@ const FRONT_DESK_COURSE: ResourceRelatedCourse = {
     "8-week beginner dental receptionist and front desk training ($2,495) with evening Zoom lectures, Saturday office training, and a 1-day externship.",
 };
 
+const boardApplicationSource = {
+  label: "Dental Board of California RDA application pathways and required courses",
+  href: "https://www.dbc.ca.gov/applicants/become_licensed_rda.shtml",
+};
+
+const boardCertificateNoticeSource = {
+  label: "Dental Board: July 2025 application certificate notice (PDF)",
+  href: "https://www.dbc.ca.gov/formspubs/20250701_rda.pdf",
+};
+
+const boardRenewalSource = {
+  label: "Dental Board of California: license renewal dates and fees",
+  href: "https://www.dbc.ca.gov/licensees/dental_auxiliaries.shtml",
+};
+
 const admissionsAndBoardSources = [
   { label: "Academy registration form with course prices (PDF)", href: dentalAssistingRegistrationFormHref },
-  { label: "Dental Board of California RDA application pathways and required courses", href: "https://www.dbc.ca.gov/applicants/become_licensed_rda.shtml" },
+  boardApplicationSource,
 ];
+
+// Prices always come from the course catalog so guides cannot drift from it.
+function certificatePrice(id: CourseScheduleId): string {
+  return certificationCourses.find((course) => course.id === id)?.price ?? "Ask admissions";
+}
+
+function certificateSummary(id: CourseScheduleId): string {
+  const course = certificationCourses.find((entry) => entry.id === id);
+  return course ? `${course.duration}, ${course.price}` : "Ask admissions";
+}
+
+const certificatePricesLowToHigh = certificationCourses
+  .map((course) => course.price)
+  .sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
+const lowestCertificatePrice = certificatePricesLowToHigh[0];
+const highestCertificatePrice = certificatePricesLowToHigh[certificatePricesLowToHigh.length - 1];
+
+function courseOutcome(id: CourseScheduleId): string {
+  switch (id) {
+    case "bls-cpr-1":
+      return "Current BLS card for dental offices and applications";
+    case "infection-control":
+      return "Board-approved Infection Control certificate";
+    case "radiation-safety":
+      return "Certificate to take dental X-rays";
+    default:
+      return "Certificate for the RDA application";
+  }
+}
 
 export const resourceArticles: ResourceArticle[] = [
   {
@@ -132,19 +189,23 @@ export const resourceArticles: ResourceArticle[] = [
       "How to Become a Dental Assistant in California (2027 Guide)",
     h1: "How to Become a Dental Assistant in California",
     description:
-      "Step-by-step California dental assistant guide: unlicensed DA duties, required courses, RDA path, and how to start in Roseville & Sacramento.",
+      "No license is needed to start as a dental assistant in California. See the steps, courses, certificates and costs, and how to move up to RDA.",
     category: "Career Guide",
     readMinutes: 8,
     datePublished: "2026-07-12",
-    dateModified: "2026-12-07",
-    sources: admissionsAndBoardSources,
+    dateModified: "2026-12-22",
+    sources: [
+      ...admissionsAndBoardSources,
+      { label: "U.S. Bureau of Labor Statistics: dental assistant job outlook", href: "https://www.bls.gov/ooh/healthcare/dental-assistants.htm" },
+      { label: "O*NET OnLine: dental assistant wages in California (BLS data, May 2025)", href: "https://www.onetonline.org/link/localwages/31-9091.00?st=CA" },
+    ],
     showCertificateExpiration: true,
     heroImage: {
       src: "/assets/live/programs/dental-assisting-chairside.jpg",
       alt: "Instructor guiding a student through chairside dental assisting practice in Roseville, California.",
     },
     intro:
-      "California is one of the few states that regulates dental assisting in detail, so knowing the difference between an unlicensed dental assistant, a Registered Dental Assistant (RDA), and the certificates each role needs saves you time and money. This guide walks through how most people start a dental assisting career in California and where hands-on training fits in.",
+      "You do not need a state license to start as a dental assistant in California. Most beginners take a short hands-on program, complete the safety training their role requires, and apply for entry-level jobs. A Registered Dental Assistant (RDA) license is a later step with its own requirements.",
     keyTakeaways: [
       "An unlicensed dental assistant does not hold an RDA license, but training requirements still apply. Confirm the current Infection Control and Dental Practice Act requirements for the role before duties with potential exposure to infectious materials.",
       "A career-focused training program shortens the learning curve by teaching chairside skills, x-ray safety, and workflow before you ever apply for a job.",
@@ -173,18 +234,37 @@ export const resourceArticles: ResourceArticle[] = [
       },
       {
         id: "step-by-step",
-        heading: "The typical step-by-step path",
+        heading: "How do you become a dental assistant, step by step?",
         paragraphs: [
-          "There is no single mandated route, but most successful new assistants follow a similar sequence.",
+          "There is no single mandated route, but this order works well for people starting without experience.",
         ],
-        bullets: [
-          "Complete a hands-on dental assisting training program to learn chairside skills, terminology, and workflow.",
-          "Confirm and complete the Infection Control training and Dental Practice Act course required for your role. The academy offers a Board-approved 8-hour Infection Control option.",
-          "Add BLS/CPR certification, which nearly every dental office requires.",
-          "Get x-ray certified through a Radiation Safety course so you can take chairside images.",
-          "Apply for entry-level dental assistant roles and build qualifying chairside experience.",
-          "When you are eligible, complete RDA-track courses (such as Coronal Polish and Sealants) and apply for RDA licensure.",
+        steps: [
+          "Complete a hands-on dental assisting program to learn chairside skills, terminology and workflow.",
+          "Confirm the Infection Control and Dental Practice Act training that applies to your role. The academy offers a Board-approved 8-hour Infection Control option.",
+          "Get BLS/CPR certified, which many dental offices ask for.",
+          "Take a Radiation Safety course if you want to take dental X-rays.",
+          "Apply for entry-level dental assistant jobs and start building chairside experience.",
+          "When you are eligible, complete the RDA-track courses and apply for a license.",
         ],
+        links: [{ href: "/resources/how-to-get-rda-license-california", label: "RDA license requirements and fees" }],
+      },
+      {
+        id: "certificates",
+        heading: "What certificates do dental assistants need?",
+        paragraphs: [
+          "It depends on your duties and on whether you are applying for a license. This table shows what each course is for.",
+        ],
+        table: {
+          caption: "Dental assistant courses and when they matter",
+          columns: ["Course", "When it matters", "Length and price here"],
+          rows: [
+            ["Radiation Safety", "Before you take dental X-rays, and for an RDA application", certificateSummary("radiation-safety")],
+            ["Infection Control", "Rules depend on your role, and it is required for an RDA application", certificateSummary("infection-control")],
+            ["BLS/CPR", "Often requested by dental offices, and required for an RDA application", certificateSummary("bls-cpr-1")],
+            ["Coronal Polish", "RDA application", certificateSummary("coronal-polish")],
+            ["Pit & Fissure Sealants", "RDA application", certificateSummary("sealants")],
+          ],
+        },
       },
       {
         id: "training-options",
@@ -207,7 +287,7 @@ export const resourceArticles: ResourceArticle[] = [
       {
         question: "Do you need a license to be a dental assistant in California?",
         answer:
-          "An RDA license is separate from the entry-level unlicensed dental assistant role. Before clinical duties, confirm current Infection Control and Dental Practice Act training requirements for the role. The academy offers a Board-approved eight-hour Infection Control option; a license or permit application can have additional requirements.",
+          "No. You can start as an unlicensed dental assistant without a state license. A Registered Dental Assistant (RDA) license is a separate, later step. Before clinical duties, confirm current Infection Control and Dental Practice Act training requirements for the role. The academy offers a Board-approved eight-hour Infection Control option; a license or permit application can have additional requirements.",
       },
       {
         question: "How do I start as a dental assistant with no experience?",
@@ -217,7 +297,7 @@ export const resourceArticles: ResourceArticle[] = [
       {
         question: "Is dental assisting a good career in California?",
         answer:
-          "Dental assisting is a stable, in-demand entry point into healthcare. Dental assistant employment is projected to grow, and California's large number of dental offices creates steady local demand. It also offers a clear path to higher pay through RDA licensure.",
+          "It can be a good fit if you like hands-on work with people and want to start in healthcare quickly. The Bureau of Labor Statistics projects 7% national job growth from 2025 to 2035. The Sacramento-Roseville-Folsom median is $28.16 an hour, across all experience levels.",
       },
       {
         question: "What is the difference between a dental assistant and an RDA?",
@@ -231,6 +311,7 @@ export const resourceArticles: ResourceArticle[] = [
     ],
     relatedCourses: [DA_PROGRAM_COURSE, INFECTION_CONTROL_COURSE, RADIATION_SAFETY_COURSE],
     relatedSlugs: [
+      "how-to-get-rda-license-california",
       "how-long-does-it-take-to-become-a-dental-assistant",
       "dental-assisting-school-cost-california",
       "rda-vs-dental-assistant-california",
@@ -239,56 +320,85 @@ export const resourceArticles: ResourceArticle[] = [
   },
   {
     slug: "dental-assisting-school-cost-california",
-    title: `Dental Assisting School Cost in California (${dentalAssistingProgram.price})`,
-    h1: "How Much Does Dental Assisting School Cost in California?",
+    title: `Dental Assistant School Cost in California (${dentalAssistingProgram.price})`,
+    h1: "How Much Does Dental Assistant School Cost in California?",
     description:
-      `Compare California dental assisting tuition with Roseville's ${dentalAssistingProgram.price} 9-week program, individual course prices, and what to ask admissions.`,
+      `See a full tuition and fee breakdown: ${dentalAssistingProgram.price} for a 9-week program in Roseville, certificate course prices, and California RDA license fees.`,
     category: "Cost & Tuition",
     readMinutes: 6,
     datePublished: "2026-07-12",
-    dateModified: "2026-12-07",
-    sources: admissionsAndBoardSources,
+    dateModified: "2026-12-22",
+    sources: [...admissionsAndBoardSources, boardRenewalSource],
     heroImage: {
       src: "/assets/live/drive/typodont-practice.jpg",
       alt: "Dental assisting student practicing on a typodont during hands-on training.",
     },
     intro:
-      `California schools set their own prices. At Roseville Dental Academy, ${dentalAssistingProgram.price} covers the nine-week program with chairside training and a 64-hour internship. The registration form lists certificate courses separately. Ask admissions about your selections, materials and fees for a complete total.`,
+      `Dental assistant school has no set price in California, because each school sets its own tuition. At Roseville Dental Academy, tuition is ${dentalAssistingProgram.price} for a nine-week, 210-hour program that includes chairside training and a 64-hour internship. Certificate courses are listed separately, from ${lowestCertificatePrice} to ${highestCertificatePrice} each.`,
     keyTakeaways: [
-      "The nine-week program totals 210 hours. The 64-hour internship is part of that total.",
-      "A standalone course price is what you pay to take that course individually. Confirm your selections with admissions before adding up costs.",
-      "When comparing schools, ask for a written breakdown of tuition, supplies, certificate courses and registration fees.",
+      `Program tuition: ${dentalAssistingProgram.price} for 9 weeks and 210 hours. The 64-hour internship is part of that total.`,
+      `Certificate courses: ${lowestCertificatePrice} to ${highestCertificatePrice} each, and you register for the ones you need.`,
+      "State license fees come later and go to the Dental Board, not the school. The RDA application fee is $120.",
     ],
     sections: [
       {
         id: "cost-ranges",
-        heading: "Roseville tuition and individual course prices",
-        paragraphs: ["Use these prices to compare the program with a single course. Your total depends on what you register for."],
-        bullets: [
-          `9-week Dental Assisting Program: ${dentalAssistingProgram.price}`,
-          ...certificationCourses.map((course) => `${course.name}: ${course.price}`),
+        heading: "Dental assistant program and course prices",
+        paragraphs: ["Your total depends on what you register for. These are the academy's current prices."],
+        table: {
+          caption: "Roseville Dental Academy tuition and course prices",
+          columns: ["Program or course", "Length", "Price"],
+          rows: [dentalAssistingProgram, ...certificationCourses].map((course) => [
+            course.name,
+            course.duration.replace(" · ", ", "),
+            course.price,
+          ]),
+        },
+        links: [
+          { href: "/dental-assisting-program", label: "See the 9-week program and start dates" },
+          { href: "/rda-certification-courses", label: "Compare the individual certificate courses" },
         ],
       },
       {
         id: "whats-included",
-        heading: "What does the nine-week program cover?",
+        heading: "What does the nine-week tuition cover?",
         paragraphs: [daTuitionAnswer, "Students also get help preparing a resume and applying for dental office jobs."],
       },
       {
+        id: "license-fees",
+        heading: "What will I pay the state if I apply for an RDA license later?",
+        paragraphs: [
+          "You do not need these fees to start as an unlicensed dental assistant. They apply if you later seek a Registered Dental Assistant (RDA) license, and they are paid outside the academy.",
+        ],
+        table: {
+          caption: "California RDA fees listed by the Dental Board",
+          columns: ["Fee", "Amount", "When you pay it"],
+          rows: [
+            ["RDA application", "$120, nonrefundable", "When you apply"],
+            ["License renewal", "$100", "Every two years"],
+            ["Late renewal penalty", "$50", "More than 30 days after expiration"],
+          ],
+          note: "The exam vendor and fingerprinting providers may charge their own fees. Check current amounts before you apply.",
+        },
+        links: [{ href: "/resources/how-to-get-rda-license-california", label: "How to get a California RDA license" }],
+      },
+      {
         id: "hidden-costs",
-        heading: "What should I ask before paying?",
-        paragraphs: ["Ask admissions for the total for your selected class and get the answers in writing."],
+        heading: "What should I ask a school before paying?",
+        paragraphs: ["Ask any school for the total for your selected class, and get the answers in writing."],
         bullets: [
           "Which certificates, if any, are included in my registration?",
           "Will I need to pay separately for scrubs, instruments or lab materials?",
           "What payment arrangements are available for this class?",
-          "If I later apply for an RDA license, which application and examination fees will I pay to the Board?",
+          "What is the cancellation and refund policy?",
+          "How many hours are hands-on, and is an internship included?",
         ],
       },
     ],
     faqs: [
-      { question: "How much does dental assisting school cost in California?", answer: `Each school sets its tuition. Roseville Dental Academy charges ${dentalAssistingProgram.price} for its nine-week entry-level program.` },
+      { question: "How much does dental assistant school cost in California?", answer: `Each school sets its tuition. Roseville Dental Academy charges ${dentalAssistingProgram.price} for its nine-week, 210-hour entry-level program, which includes a 64-hour internship.` },
       { question: "Does Roseville tuition include X-ray, Infection Control and CPR certificates?", answer: daTuitionAnswer },
+      { question: "How much is the dental X-ray course?", answer: `The 32-hour Radiation Safety course (X1036) costs ${certificatePrice("radiation-safety")} at Roseville Dental Academy. Clinical patient and prerequisite requirements apply, so review them before booking.` },
       { question: "Can I pay in installments?", answer: "Ask admissions which payment arrangements are available for your course and start date before you register." },
     ],
     relatedCourses: [DA_PROGRAM_COURSE, INFECTION_CONTROL_COURSE, BLS_COURSE],
@@ -301,53 +411,68 @@ export const resourceArticles: ResourceArticle[] = [
   {
     slug: "how-long-does-it-take-to-become-a-dental-assistant",
     title: "How Long Is Dental Assistant School in California? (9 Weeks)",
-    h1: "How Long Does It Take to Become a Dental Assistant?",
+    h1: "How Long Is Dental Assistant School in California?",
     description:
-      "Compare Roseville's 9-week, 210-hour dental assisting program with California RDA work-experience and licensing timelines.",
+      "9 weeks, 210 hours, one class day a week: see the weekly schedule in Roseville, plus how long X-ray certification and a California RDA license take.",
     category: "Career Guide",
     readMinutes: 5,
     datePublished: "2026-07-12",
-    dateModified: "2026-12-07",
+    dateModified: "2026-12-22",
     sources: admissionsAndBoardSources,
     heroImage: {
       src: "/assets/live/drive/chairside-coaching-closeup.jpg",
       alt: "Student practicing chairside dental assisting skills with instructor support.",
     },
     intro:
-      "At Roseville Dental Academy, entry-level dental assisting training takes 9 weeks. The 210 hours include a 64-hour internship. Students attend one scheduled class day and one assigned internship day each week. A California Registered Dental Assistant (RDA) license follows a separate application and examination process. Its timeline depends on your pathway.",
+      "Dental assistant school takes 9 weeks at Roseville Dental Academy: 210 hours, including a 64-hour internship, with one class day and one assigned internship day each week. Program lengths vary by school. A California Registered Dental Assistant (RDA) license is a separate, later step, and its work-experience pathway takes at least 15 months.",
     keyTakeaways: [
-      "You can complete an accelerated dental assisting program and be ready to apply for entry-level jobs in as little as 9 weeks.",
-      "For the California RDA work-experience pathway, the Board requires at least 15 months and 1,280 hours of qualifying work. Other pathways have different requirements.",
-      "Adding certificates like Radiation Safety, Coronal Polish, and Sealants can be done alongside work as you progress toward RDA eligibility.",
+      "Entry-level program: 9 weeks and 210 hours, with one scheduled class day a week.",
+      "Dental X-ray certification: a separate 32-hour Radiation Safety course.",
+      "RDA license by work experience: at least 15 months and 1,280 hours of qualifying work, plus the required courses and exam.",
     ],
     sections: [
       {
-        id: "entry-level-timeline",
-        heading: "Entry-level dental assistant: a few weeks",
+        id: "timeline-at-a-glance",
+        heading: "How long does each step take?",
+        paragraphs: ["Each row is a separate step. You do not need all of them to start working as an unlicensed dental assistant."],
+        table: {
+          caption: "Dental assistant training and licensing timelines",
+          columns: ["Step", "Time", "What it leads to"],
+          rows: [
+            ["Dental Assisting Program", "9 weeks, 210 hours", "Entry-level dental assistant applications"],
+            ...certificationCourses.map((course) => [course.name, course.duration, courseOutcome(course.id)]),
+            ["RDA work-experience pathway", "At least 15 months and 1,280 hours", "Eligibility to apply for the RDA license"],
+            ["RDA application review", "Up to 30 days", "Board decision on a complete application"],
+          ],
+        },
+      },
+      {
+        id: "weekly-schedule",
+        heading: "How many days a week is dental assistant school?",
         paragraphs: [
-          "Roseville students choose one class schedule (Monday, Friday or Saturday) and complete one assigned internship day each week. Admissions can confirm how lectures are delivered for your class.",
-          "After completing an accelerated program and the required Infection Control and Dental Practice Act courses, you can begin applying for unlicensed dental assistant roles right away.",
+          "At Roseville Dental Academy you attend one class day a week. Monday, Friday and Saturday are separate class schedules, and you pick one. You also complete one assigned internship day a week, which adds up to 64 hours.",
+          `The Saturday schedule can suit people who work on weekdays, but confirm how your internship day would fit. ${daLectureAnswer}`,
         ],
+        links: [{ href: "/dental-assisting-program", label: "Check upcoming program dates" }],
       },
       {
         id: "rda-timeline",
-        heading: "How long does California RDA licensure take?",
+        heading: "How long does it take to become an RDA in California?",
         paragraphs: [
-          "The RDA license is a longer commitment. The Board’s work-experience pathway requires at least 15 months and 1,280 hours of qualifying work. Other pathways have different requirements. Check the Board’s pathway list before you plan a licensing date.",
-          "During that time you complete the required course certificates, submit an application to the Dental Board of California, and pass the RDA Combined Written and Law and Ethics Examination.",
+          "The Board's work-experience pathway requires at least 15 months and 1,280 hours of qualifying work. Other pathways have different requirements, so check the Board's list before you plan a licensing date.",
+          "You also need the required course certificates, a completed application with fingerprints, and a passing score on the RDA Combined Written and Law and Ethics Examination.",
         ],
+        links: [{ href: "/resources/how-to-get-rda-license-california", label: "Compare all seven RDA pathways" }],
       },
       {
         id: "what-affects-timeline",
-        heading: "What can speed up or slow down your timeline",
-        paragraphs: [
-          "Your personal timeline depends on a few factors within your control.",
-        ],
+        heading: "What can speed up or slow down your timeline?",
+        paragraphs: ["Your own timeline depends on a few things you can plan for."],
         bullets: [
-          "How quickly you complete initial training and the required certificates.",
+          "The next open class date and which weekly schedule fits you.",
           "How soon you get hired and start logging qualifying work hours.",
-          "Whether you complete RDA-track courses (Coronal Polish, Sealants, Radiation Safety) along the way.",
-          "Application processing and exam scheduling with the Dental Board.",
+          "Whether you take RDA-track courses (Coronal Polish, Sealants, Radiation Safety) while you work.",
+          "Whether your certificates are still recent enough on the day you apply.",
         ],
       },
     ],
@@ -355,105 +480,126 @@ export const resourceArticles: ResourceArticle[] = [
       {
         question: "How long does it take to become a dental assistant in California?",
         answer:
-          "You can be ready for entry-level dental assistant roles in as little as 9 weeks through an accelerated program like Roseville Dental Academy's 210-hour Dental Assisting Program, plus the required Infection Control and Dental Practice Act courses.",
+          "Roseville Dental Academy's entry-level program takes 9 weeks and 210 hours. Confirm the Infection Control and Dental Practice Act training that applies to your role before clinical work.",
+      },
+      {
+        question: "How many hours a week is dental assistant school?",
+        answer:
+          "Plan for one class day and one assigned internship day each week for 9 weeks, plus coursework. The full program is 210 hours, including the 64-hour internship. Admissions can confirm exact class hours for your schedule.",
       },
       {
         question: "How long does it take to become an RDA in California?",
         answer:
-          "Becoming a Registered Dental Assistant takes longer than entry-level assisting. The Board’s work-experience pathway requires at least 15 months and 1,280 hours of qualifying work experience, plus the applicable courses and examination. Verify current requirements with the Dental Board of California.",
+          "The Board's work-experience pathway requires at least 15 months and 1,280 hours of qualifying work, plus the applicable courses and examination. Other pathways differ. Verify current requirements with the Dental Board of California.",
       },
       {
-        question: "Can you become a dental assistant fast?",
+        question: "Can I work while I go to dental assistant school?",
         answer:
-          "Yes. Accelerated programs are designed to get you job-ready quickly. A 9-week program plus the required certificates can prepare you to apply for entry-level dental assistant positions in a couple of months.",
+          "Many schedules can work, because class meets one day a week on a Monday, Friday or Saturday. You also need one assigned internship day each week, so talk to admissions about your availability before you register.",
       },
     ],
     relatedCourses: [DA_PROGRAM_COURSE, RADIATION_SAFETY_COURSE, CORONAL_POLISH_COURSE],
     relatedSlugs: [
       "how-to-become-a-dental-assistant-in-california",
-      "rda-vs-dental-assistant-california",
+      "how-to-get-rda-license-california",
       "dental-assisting-school-cost-california",
     ],
   },
   {
     slug: "rda-vs-dental-assistant-california",
-    title: "RDA vs. Dental Assistant in California: What's the Difference?",
-    h1: "RDA vs. Dental Assistant: What's the Difference in California?",
+    title: "What Is an RDA? RDA vs. Dental Assistant in California",
+    h1: "What Is an RDA? RDA vs. Dental Assistant in California",
     description:
-      "Understand the difference between an unlicensed dental assistant, a Registered Dental Assistant (RDA), and an RDAEF in California — duties, requirements, pay, and how to move up.",
+      "RDA stands for Registered Dental Assistant, a California license. Compare RDA, DA and RDAEF duties, requirements and X-ray rules side by side.",
     category: "Career Guide",
     readMinutes: 6,
     datePublished: "2026-07-12",
-    dateModified: "2026-11-03",
+    dateModified: "2026-12-22",
     showCertificateExpiration: true,
     heroImage: {
       src: "/assets/live/courses/bls-hands-on.jpg",
       alt: "Dental assisting students practicing clinical skills during certification training.",
     },
     intro:
-      "California uses specific titles for dental assisting roles, and they are not interchangeable. Knowing the difference between a dental assistant (DA), a Registered Dental Assistant (RDA), and a Registered Dental Assistant in Extended Functions (RDAEF) helps you plan your career and understand which courses you actually need.",
+      "RDA stands for Registered Dental Assistant. In California it is a license issued by the Dental Board that lets you perform more duties than an unlicensed dental assistant (DA). You can start as a DA without a license. An RDA applicant qualifies through a Board pathway, documents required courses and passes a state exam.",
     keyTakeaways: [
-      "A dental assistant (unlicensed) is the entry point and does not require a state license to begin working.",
-      "A Registered Dental Assistant (RDA) is licensed by the Dental Board of California, can perform additional allowable duties, and generally earns more.",
-      "An RDAEF is an advanced credential that permits extended clinical functions and requires additional education and examination.",
+      "A dental assistant (DA) is unlicensed and performs basic supportive procedures under a dentist's supervision.",
+      "A Registered Dental Assistant (RDA) holds a state license, may do everything a DA may do, and has additional duties.",
+      "An RDA in Extended Functions (RDAEF) holds a further license for more advanced procedures.",
     ],
     sections: [
       {
+        id: "side-by-side",
+        heading: "DA vs. RDA vs. RDAEF at a glance",
+        paragraphs: ["All three roles work under a licensed dentist. The Board's duties table sets the supervision level for each procedure."],
+        table: {
+          caption: "California dental assisting roles compared",
+          columns: ["", "Dental assistant (DA)", "RDA", "RDAEF"],
+          rows: [
+            ["State license", "No", "Yes", "Yes, a further license"],
+            ["How you qualify", "No license pathway. Training rules depend on your duties", "Board pathway, required courses and exam", "Built on the RDA license, with more education and an exam"],
+            ["Typical scope", "Basic supportive procedures", "DA duties plus additional duties, such as temporary crowns and sealants", "RDA duties plus advanced procedures, such as final impressions"],
+            ["Dental X-rays", "Only after a Board-approved radiation safety course", "Same course requirement", "Same course requirement"],
+          ],
+        },
+      },
+      {
         id: "dental-assistant",
-        heading: "Dental Assistant (DA) — the entry point",
+        heading: "What can an unlicensed dental assistant do?",
         paragraphs: [
-          "An unlicensed dental assistant performs allowable basic supportive duties without an RDA license. Confirm the current training and supervision requirements before clinical work, including applicable Infection Control and Dental Practice Act training. The academy offers a Board-approved eight-hour Infection Control option.",
-          "This is where nearly everyone begins, and the qualifying experience you gain here counts toward RDA eligibility.",
+          "An unlicensed dental assistant performs basic supportive dental procedures under the supervision of a licensed dentist. Taking dental X-rays requires a Board-approved radiation safety course first.",
+          "Confirm the current Infection Control and Dental Practice Act training rules for your role before clinical work. The academy offers a Board-approved eight-hour Infection Control option.",
         ],
+        links: [{ href: "/dental-assisting-program", label: "Start with the 9-week Dental Assisting Program" }],
       },
       {
         id: "rda",
-        heading: "Registered Dental Assistant (RDA) — the licensed step up",
+        heading: "What does an RDA do?",
         paragraphs: [
-          "The RDA is a state license from the Dental Board of California. It expands the duties you are legally allowed to perform and typically increases your pay and job options.",
-          "To qualify, you generally need qualifying work experience or a board-approved RDA program, specific course certificates, and you must pass the RDA Combined Written and Law and Ethics Examination.",
+          "An RDA may perform every duty an unlicensed dental assistant may perform, plus additional duties listed by the Board. Examples include placing temporary crowns, applying bleaching agents and applying pit and fissure sealants.",
+          "To qualify, you need an eligible pathway, such as a Board-approved RDA program or at least 15 months and 1,280 hours of qualifying work. You also need the required course certificates and a passing score on the RDA Combined Written and Law and Ethics Examination.",
         ],
-        bullets: [
-          "Required certificate courses commonly include Coronal Polish and Pit & Fissure Sealants.",
-          "Radiation Safety (x-ray) certification is expected for chairside imaging.",
-          "Qualifying work experience is documented and submitted with your application.",
-        ],
+        links: [{ href: "/resources/how-to-get-rda-license-california", label: "See RDA requirements, courses and fees" }],
       },
       {
         id: "rdaef",
-        heading: "RDA in Extended Functions (RDAEF) — advanced practice",
+        heading: "What is an RDAEF?",
         paragraphs: [
-          "The RDAEF credential authorizes additional, more advanced clinical functions under California rules. It builds on RDA licensure and requires further approved education and examination. Most assistants pursue it later in their careers once they are established as an RDA.",
+          "A Registered Dental Assistant in Extended Functions (RDAEF) is licensed for more advanced procedures under California rules. It builds on the RDA license and requires further approved education and examination.",
         ],
       },
       {
         id: "how-to-move-up",
-        heading: "How to move from DA to RDA",
+        heading: "How do I move from DA to RDA?",
         paragraphs: [
-          "The practical path is to start as a dental assistant, get hired, and build qualifying experience while completing the required RDA-track courses. Our DA to RDA career roadmap lays out each step, from training through the exam.",
+          "Many people start as a dental assistant, build qualifying work experience and take the required courses along the way. The career roadmap shows each step in order, from training through the exam.",
+        ],
+        links: [
+          { href: "/journey", label: "Follow the DA to RDA roadmap" },
+          { href: "/rda-certification-courses", label: "Compare RDA certification courses" },
         ],
       },
     ],
     faqs: [
       {
-        question: "What is the difference between a DA and an RDA in California?",
+        question: "What does RDA stand for in dental?",
         answer:
-          "A dental assistant (DA) is an unlicensed, entry-level role you can start without a state license. A Registered Dental Assistant (RDA) is licensed by the Dental Board of California, can perform additional allowable duties, and usually earns more. Becoming an RDA requires qualifying experience, specific course certificates, and passing a state exam.",
+          "RDA stands for Registered Dental Assistant. In California, it is a license issued by the Dental Board of California.",
       },
       {
-        question: "Is an RDA higher than a dental assistant?",
+        question: "What is the difference between a DA and an RDA in California?",
         answer:
-          "Yes. An RDA is a licensed credential above the unlicensed dental assistant role, with a broader scope of allowable duties and typically higher pay.",
+          "A dental assistant (DA) is an unlicensed role limited to basic supportive procedures. A Registered Dental Assistant (RDA) is licensed by the Dental Board of California and can perform additional duties. RDA applicants need a qualifying pathway, specific course certificates and a passing exam score.",
       },
       {
         question: "What courses do you need to become an RDA in California?",
         answer:
-          "RDA applicants commonly need certificates such as Coronal Polish and Pit & Fissure Sealants, along with Radiation Safety, Infection Control, and the Dental Practice Act. Requirements can change, so verify the current list with the Dental Board of California.",
+          "The Board lists Radiation Safety, Coronal Polishing, Pit and Fissure Sealants, Infection Control, the California Dental Practice Act and current Basic Life Support. Requirements can change, so verify the current list with the Dental Board of California.",
       },
       {
-        question: "What is an RDAEF?",
+        question: "Is an RDA the same as a dental hygienist?",
         answer:
-          "An RDAEF is a Registered Dental Assistant in Extended Functions — an advanced California credential that authorizes additional clinical functions and requires further education and examination beyond the RDA license.",
+          "No. A Registered Dental Hygienist (RDH) holds a different license with its own education requirements. Dental assisting training does not qualify you as a hygienist.",
       },
       {
         question: CERTIFICATE_EXPIRATION_FAQ_QUESTION,
@@ -471,86 +617,254 @@ export const resourceArticles: ResourceArticle[] = [
       },
     ],
     relatedSlugs: [
+      "how-to-get-rda-license-california",
       "course-certificates-vs-rda-license-renewal-california",
       "how-to-become-a-dental-assistant-in-california",
-      "how-long-does-it-take-to-become-a-dental-assistant",
       "dental-assistant-salary-sacramento",
     ],
+    sources: [
+      { label: "Dental Board of California: table of permitted duties (PDF)", href: "https://dbc.ca.gov/formspubs/pub_permitted_duties.pdf" },
+      { label: "Dental Board of California: dental auxiliary duties FAQ", href: "https://dbc.ca.gov/consumers/dental_auxiliaries_faqs.shtml" },
+      boardApplicationSource,
+    ],
+  },
+  {
+    slug: "how-to-get-rda-license-california",
+    title: "How to Get an RDA License in California (2027 Requirements)",
+    h1: "How to Get an RDA License in California",
+    description:
+      "California RDA license requirements in one place: the seven Board pathways, required courses and hours, the $120 application fee, and the exam.",
+    category: "Licensing Guide",
+    readMinutes: 7,
+    datePublished: "2026-12-22",
+    dateModified: "2026-12-22",
+    showCertificateExpiration: true,
+    heroImage: {
+      src: "/assets/live/courses/rda-june-2026/coronal-polish-student.jpg",
+      alt: "Student polishing teeth on a typodont during coronal polish practice.",
+    },
+    intro:
+      "To get a Registered Dental Assistant (RDA) license in California, you qualify through one of the Dental Board's pathways, complete the required courses, submit an application with a $120 fee and fingerprints, and pass the RDA Combined Written and Law and Ethics Examination. The work-experience pathway requires at least 15 months and 1,280 hours.",
+    keyTakeaways: [
+      "The Board lists seven ways to qualify. A school program is not the only one.",
+      "Six course areas are on the Board's list, and several certificates have age limits on the day you apply.",
+      "The application fee is $120 and nonrefundable. Allow up to 30 days for processing.",
+    ],
+    sections: [
+      {
+        id: "steps",
+        heading: "What are the steps to become an RDA?",
+        paragraphs: ["Read the whole list first, because the timing of your courses matters."],
+        steps: [
+          "Pick the Board pathway that matches your education and work history.",
+          "Finish the required courses and keep every certificate.",
+          "Get fingerprinted through Live Scan for the DOJ and FBI checks.",
+          "Apply online through BreEZe or by mail, with the $120 fee and the forms for your pathway.",
+          "After the Board approves you, schedule and pass the RDA Combined Written and Law and Ethics Examination with PSI.",
+        ],
+      },
+      {
+        id: "pathways",
+        heading: "Who qualifies for an RDA license?",
+        paragraphs: ["You need to meet one of these pathways, not all of them. Check the Board's page for the full wording and forms."],
+        table: {
+          caption: "Dental Board pathways to an RDA license",
+          columns: ["Pathway", "Main requirement"],
+          rows: [
+            ["Board-approved RDA program", "Graduate from a program the Board has approved"],
+            ["Work experience", "At least 15 months and 1,280 hours of qualifying work"],
+            ["Other education plus work", "Eligible education and work that together total 15 months and 1,280 hours"],
+            ["DANB certification", "Current Certified Dental Assistant (CDA) credential"],
+            ["Alternative Dental Assisting Program", "At least 500 hours of classroom and lab work, plus 300 clinical hours"],
+            ["Preceptorship", "At least 500 clinical hours, plus 300 hours of coursework"],
+            ["Registered dental hygienist", "Hygiene license issued on or after January 1, 2006"],
+          ],
+          note: `Finishing ${SITE_NAME}'s 9-week program does not by itself qualify you for an RDA license. It prepares you for entry-level work, where you can begin building experience.`,
+        },
+      },
+      {
+        id: "required-courses",
+        heading: "Which courses do RDA applicants need?",
+        paragraphs: [
+          `${SITE_NAME} teaches five of the six. The Dental Practice Act course is taken with another approved provider, and it is a prerequisite for several of our classes.`,
+        ],
+        table: {
+          caption: "Required courses for a California RDA application",
+          columns: ["Course", "Hours", "Certificate age limit", "Price here"],
+          rows: [
+            ["Radiation Safety", "32", "10 years", certificatePrice("radiation-safety")],
+            ["Coronal Polishing", "12", "5 years", certificatePrice("coronal-polish")],
+            ["Pit and Fissure Sealants", "16", "5 years", certificatePrice("sealants")],
+            ["Infection Control", "8", "2 years", certificatePrice("infection-control")],
+            ["California Dental Practice Act", "2", "2 years", "Not offered"],
+            ["Basic Life Support (BLS)", "3 at the academy", "Must be current", certificatePrice("bls-cpr-1")],
+          ],
+          note: "Age limits count back from your application date.",
+        },
+        links: [
+          { href: "/rda-certification-courses", label: "See course order, prerequisites and dates" },
+          { href: "/resources/california-dental-practice-act-course", label: "About the Dental Practice Act course" },
+        ],
+      },
+      {
+        id: "fees-and-timing",
+        heading: "How much does an RDA license cost, and how long does it take?",
+        paragraphs: [
+          "The Board's application fee is $120 and nonrefundable. Fingerprinting, the exam and any courses you still need are separate costs.",
+          "The Board says to allow up to 30 days for processing. Applications can be treated as abandoned if you do not fix a deficiency within one year or take the exam within two years, so respond quickly to any notice.",
+        ],
+      },
+      {
+        id: "after-licensure",
+        heading: "What happens after you are licensed?",
+        paragraphs: [
+          "An RDA license renews every two years. Your first renewal is exempt from continuing education. After that, plan on 25 units per renewal period.",
+        ],
+        links: [{ href: "/resources/course-certificates-vs-rda-license-renewal-california", label: "RDA renewal: CE units, fees and steps" }],
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I become an RDA in California without going to school?",
+        answer:
+          "Yes, through the work-experience pathway. It requires at least 15 months and 1,280 hours of qualifying work as a dental assistant. You still need the required course certificates and a passing exam score.",
+      },
+      {
+        question: "How much is the RDA application fee in California?",
+        answer:
+          "The Dental Board lists a $120 nonrefundable application fee. Exam, fingerprinting and course costs are separate.",
+      },
+      {
+        question: "What test do you take to become an RDA?",
+        answer:
+          "The RDA Combined Written and Law and Ethics Examination, which is given by the testing company PSI after the Board approves your application.",
+      },
+      {
+        question: "Does the 9-week Dental Assisting Program make me an RDA?",
+        answer:
+          "No. It prepares you for an entry-level dental assistant role. The RDA license is a separate Dental Board process with its own pathway, courses and exam.",
+      },
+      {
+        question: CERTIFICATE_EXPIRATION_FAQ_QUESTION,
+        answer: getCertificateExpirationAnswer(),
+      },
+    ],
+    relatedCourses: [RADIATION_SAFETY_COURSE, CORONAL_POLISH_COURSE, SEALANTS_COURSE, INFECTION_CONTROL_COURSE],
+    relatedSlugs: [
+      "rda-vs-dental-assistant-california",
+      "course-certificates-vs-rda-license-renewal-california",
+      "how-long-does-it-take-to-become-a-dental-assistant",
+    ],
+    sources: [boardApplicationSource, boardCertificateNoticeSource, boardRenewalSource],
   },
   {
     slug: "dental-assistant-salary-sacramento",
     title: "Dental Assistant Salary in Sacramento & Roseville (2027)",
-    h1: "Dental Assistant Salary in the Sacramento Area",
+    h1: "Dental Assistant Salary in Sacramento and Roseville",
     description:
-      "What dental assistants earn around Sacramento & Roseville, how X-ray and RDA credentials raise pay, and local dental office demand.",
+      "Dental assistants in the Sacramento-Roseville area earn a median of $28.16 an hour. Compare the federal pay ranges with California and the U.S.",
     category: "Local Guide",
     readMinutes: 5,
     datePublished: "2026-07-12",
-    dateModified: "2026-12-07",
+    dateModified: "2026-12-22",
     heroImage: {
       src: "/assets/live/photos/img-5918-2.jpg",
       alt: "Roseville Dental Academy graduates holding certificates outside the academy.",
     },
     intro:
-      "Pay is one of the first things people ask about when considering a dental assisting career near Sacramento. Actual wages depend on your role, certifications, experience, and the specific office, but there are clear patterns — and clear ways to increase what you earn.",
+      "Dental assistants in the Sacramento-Roseville-Folsom area earn a median of $28.16 an hour, or about $58,580 a year, according to May 2025 federal wage data. That is above the California median of $24.09. The figures cover all experience levels and include licensed RDAs, so expect a first job to pay less than the median.",
     keyTakeaways: [
-      "Entry-level dental assistant starting pay commonly falls around $18–$22 per hour, varying by employer and experience.",
-      "Becoming a Registered Dental Assistant (RDA) and adding certifications such as x-ray, coronal polish, and sealants generally raises earning potential.",
-      "The greater Sacramento region — including Roseville, Rocklin, Folsom, Citrus Heights, and Elk Grove — has steady demand from a large number of dental offices.",
+      "Sacramento-Roseville-Folsom median: $28.16 an hour (May 2025).",
+      "The middle half of local dental assistants earn between $23.04 and $30.45 an hour.",
+      "These are survey figures for people already working, not a starting-pay promise. Confirm pay with each employer.",
     ],
     sections: [
       {
-        id: "starting-pay",
-        heading: "What entry-level dental assistants earn",
+        id: "pay-table",
+        heading: "How much do dental assistants make near Sacramento?",
         paragraphs: [
-          "Starting pay for new dental assistants commonly falls in the range of $18 to $22 per hour, depending on the employer, your certifications, and your experience. Offices that need x-ray-certified assistants or assistants with additional credentials often pay toward the higher end.",
-          "These figures are general guidance, not a guarantee — always confirm pay with individual employers.",
+          "The U.S. Bureau of Labor Statistics surveys employers and reports hourly pay by percentile. At the 25th percentile, a quarter of dental assistants earn less and three quarters earn more.",
+        ],
+        table: {
+          caption: "Dental assistant hourly pay, May 2025",
+          columns: ["Area", "Median", "10th percentile", "25th percentile", "75th percentile", "90th percentile"],
+          rows: [
+            ["Sacramento-Roseville-Folsom", "$28.16", "$22.04", "$23.04", "$30.45", "$33.96"],
+            ["Yuba City", "$24.05", "$18.86", "$21.83", "$28.68", "$29.67"],
+            ["California", "$24.09", "$18.65", "$22.25", "$29.17", "$35.43"],
+            ["United States", "$23.11", "$17.85", "$21.32", "$27.93", "$29.93"],
+          ],
+          note: "Source: BLS Occupational Employment and Wage Statistics, via O*NET OnLine. Covers all dental assistants, licensed and unlicensed.",
+        },
+      },
+      {
+        id: "starting-pay",
+        heading: "What will a new dental assistant earn?",
+        paragraphs: [
+          "The federal survey does not report starting pay separately. New assistants usually sit toward the lower end of a local range, and offers depend on the office, your schedule and your certificates.",
+          "Before you accept a job, ask about the hourly rate, guaranteed hours, benefits and when pay is reviewed.",
         ],
       },
       {
         id: "raise-your-pay",
-        heading: "How to increase your earning potential",
-        paragraphs: [
-          "The most reliable way to earn more is to expand what you are qualified to do. Each credential you add makes you more valuable to an office.",
-        ],
+        heading: "How can you increase your earning potential?",
+        paragraphs: ["Being qualified for more duties gives you more to offer an office. The survey does not show how much each certificate adds."],
         bullets: [
-          "Get x-ray certified through a Radiation Safety course so you can take chairside images.",
-          "Complete Coronal Polish and Pit & Fissure Sealants certification on the RDA pathway.",
-          "Earn your Registered Dental Assistant (RDA) license for a broader scope of duties.",
-          "Build experience and reliability, which offices reward with raises and better roles.",
+          "Complete a Radiation Safety course so you can take dental X-rays.",
+          "Take Coronal Polish and Pit & Fissure Sealants courses on the RDA pathway.",
+          "Earn a Registered Dental Assistant (RDA) license for a broader scope of duties.",
+          "Build chairside experience and keep your certificates current.",
+        ],
+        links: [
+          { href: "/resources/how-to-get-rda-license-california", label: "How to get an RDA license" },
+          { href: "/rda-certification-courses", label: "See RDA certification courses" },
         ],
       },
       {
         id: "local-demand",
-        heading: "Dental assistant demand around Sacramento",
+        heading: "Are dental assistants in demand?",
         paragraphs: [
-          "The Roseville and greater Sacramento area is home to a large concentration of dental practices across communities like Rocklin, Lincoln, Folsom, Citrus Heights, Elk Grove, and Sacramento proper. That density creates consistent local demand for trained, certified dental assistants.",
-          `${SITE_NAME} is located in Roseville and trains students from across the region, with resume and job assistance to help graduates connect with nearby offices.`,
+          "Nationally, yes. The Bureau of Labor Statistics projects 7% growth in dental assistant jobs from 2025 to 2035, with about 53,000 openings a year. Local openings change from month to month.",
+          `${SITE_NAME} trains students in Roseville and helps them with resumes and job applications.`,
+        ],
+        links: [
+          { href: "/dental-assisting-school/sacramento", label: "Training near Sacramento" },
+          { href: "/dental-assisting-school/folsom", label: "Training near Folsom" },
+          { href: "/dental-assisting-school/yuba-city", label: "Training near Yuba City" },
         ],
       },
     ],
     faqs: [
       {
-        question: "How much do dental assistants make in the Sacramento area?",
+        question: "How much do dental assistants make in Sacramento?",
         answer:
-          "Entry-level dental assistant pay commonly starts around $18–$22 per hour and rises with certifications, RDA licensure, and experience. Exact pay varies by employer, so confirm with individual offices.",
+          "The median is $28.16 an hour in the Sacramento-Roseville-Folsom area, or about $58,580 a year, according to May 2025 Bureau of Labor Statistics data. The middle half earn between $23.04 and $30.45 an hour.",
+      },
+      {
+        question: "How much do dental assistants make in California?",
+        answer:
+          "The California median is $24.09 an hour, or about $50,110 a year, according to May 2025 Bureau of Labor Statistics data. Pay varies by region, employer and experience.",
       },
       {
         question: "Do RDAs make more than dental assistants?",
         answer:
-          "Generally, yes. A Registered Dental Assistant (RDA) license expands your allowable duties and typically increases earning potential compared with an unlicensed dental assistant.",
+          "The federal survey combines licensed and unlicensed dental assistants, so it cannot show the difference. An RDA license lets you perform more duties, which can help when you apply for jobs or discuss pay.",
       },
       {
-        question: "Is there demand for dental assistants near Roseville and Sacramento?",
+        question: "Is there demand for dental assistants?",
         answer:
-          "Yes. The greater Sacramento region has a high concentration of dental offices across Roseville, Rocklin, Folsom, Citrus Heights, Elk Grove, and surrounding communities, creating steady demand for trained dental assistants.",
+          "Yes, nationally. The Bureau of Labor Statistics projects 7% job growth from 2025 to 2035 and about 53,000 openings a year.",
       },
     ],
     relatedCourses: [DA_PROGRAM_COURSE, RADIATION_SAFETY_COURSE, CORONAL_POLISH_COURSE],
     relatedSlugs: [
       "how-to-become-a-dental-assistant-in-california",
-      "rda-vs-dental-assistant-california",
+      "how-to-get-rda-license-california",
       "dental-assisting-school-cost-california",
+    ],
+    sources: [
+      { label: "O*NET OnLine: dental assistant wages in California (BLS data, May 2025)", href: "https://www.onetonline.org/link/localwages/31-9091.00?st=CA" },
+      { label: "U.S. Bureau of Labor Statistics: dental assistant job outlook", href: "https://www.bls.gov/ooh/healthcare/dental-assistants.htm" },
     ],
   },
   {
@@ -656,39 +970,82 @@ export const resourceArticles: ResourceArticle[] = [
   },
   {
     slug: "course-certificates-vs-rda-license-renewal-california",
-    title: "Course Certificates vs. RDA License Renewal in California",
-    h1: "Course Certificates vs. RDA License Renewal in California",
+    title: "RDA License Renewal in California: CE Units, Fees & Steps",
+    h1: "RDA License Renewal in California: CE Units, Fees and Steps",
     description:
-      "Understand course completion certificates, California RDA application timing, and continuing education for license renewal before choosing a class.",
+      "Renew a California RDA license every two years with 25 CE units and a $100 fee. See mandatory courses, due dates, late fees and what does not count.",
     category: "Licensing Guide",
-    readMinutes: 4,
+    readMinutes: 6,
     datePublished: "2026-10-29",
-    dateModified: "2026-10-29",
+    dateModified: "2026-12-22",
     heroImage: {
       src: "/assets/live/programs/dental-assisting-chairside.jpg",
       alt: "Dental assisting instruction at Roseville Dental Academy.",
     },
     intro:
-      "Before booking a class, identify your goal: completing training, applying for a license, or renewing a license you already hold. Similar course names can serve different purposes.",
+      "A California RDA license renews online every two years. You need 25 continuing education (CE) units from the renewal period, including Infection Control, the California Dental Practice Act and Basic Life Support, and the fee is $100. Your first renewal is exempt from the CE requirement.",
     keyTakeaways: [
-      "A course completion certificate records training. It does not issue or renew an RDA license.",
-      "Application certificate age limits and license renewal requirements are separate rules.",
-      "Confirm the course purpose, provider approval, and CE units before paying.",
+      "25 CE units every two years, and no CE for your first renewal.",
+      "The $100 renewal is paid online through BreEZe. A $50 late fee applies after 30 days.",
+      "A course completion certificate records training. It does not issue or renew a license, so confirm CE approval before you pay for a class.",
     ],
     sections: [
       {
-        id: "three-different-steps",
-        heading: "Three different steps",
+        id: "renewal-at-a-glance",
+        heading: "What do you need to renew an RDA license?",
+        paragraphs: ["The Board generally sends a reminder about 90 days before your license expires."],
+        table: {
+          caption: "California RDA renewal requirements",
+          columns: ["Requirement", "What the Board lists"],
+          rows: [
+            ["How often", "Every two years"],
+            ["Due date", "Last day of your birth month, in even years if you were born in an even year and odd years if you were born in an odd year"],
+            ["Where", "Online through BreEZe"],
+            ["Renewal fee", "$100"],
+            ["Late fee", "$50 if you renew more than 30 days after expiration"],
+            ["Continuing education", "25 units, except for your first renewal"],
+          ],
+        },
+      },
+      {
+        id: "renewing-an-existing-license",
+        heading: "Which CE courses are mandatory?",
         paragraphs: [
-          "A completion certificate is evidence of finishing a course. RDA licensure is a separate Dental Board process requiring an eligible pathway, documentation, an application, and an examination. Finishing a school program alone does not grant a license.",
-          "Renewal applies when you already hold a license or permit. Keep your training records and renewal records organized separately so you can find the right evidence when needed.",
+          "Three subjects are required in every renewal period that needs CE. The rest of your 25 units can come from other qualifying courses.",
+        ],
+        table: {
+          caption: "Mandatory continuing education for RDA renewal",
+          columns: ["Course", "Units", "Good to know"],
+          rows: [
+            ["Infection Control", "2", "From a Board-approved provider"],
+            ["California Dental Practice Act", "2", "From a Board-approved provider"],
+            ["Basic Life Support", "Up to 4", "In-person skills practice and testing required"],
+          ],
+        },
+        bullets: [
+          "No more than half of your units can come from courses that are not live.",
+          "You can earn at most 8 units in one day.",
+          "Keep certificates for three renewal periods, because the Board audits licensees at random.",
+          "If you were first licensed on or after January 1, 2010, a Pit and Fissure Sealants course is due before your second renewal.",
+        ],
+        links: [
+          { href: "/bls-cpr-1", label: "BLS/CPR class with in-person skills" },
+          { href: "/sealants", label: "Pit & Fissure Sealants course" },
+        ],
+      },
+      {
+        id: "expired-license",
+        heading: "What if your RDA license has expired?",
+        paragraphs: [
+          "You cannot work as an RDA on an expired license, because the Board treats that as unlicensed practice. Renew before you return to RDA duties.",
+          "A license that is not renewed within five years is canceled. Contact the Board about your options if yours is close to that point.",
         ],
       },
       {
         id: "application-certificate-timing",
-        heading: "Applying for a license: check your course dates",
+        heading: "Applying for a new license? Different rules apply",
         paragraphs: [
-          "The Board’s July 2025 notice sets certificate age limits for RDA license, Orthodontic Assistant permit, and Dental Sedation Assistant permit applications. Count back from your application date:",
+          "Certificate age limits are for new applications, not renewals. The Board's July 2025 notice covers RDA license, Orthodontic Assistant permit and Dental Sedation Assistant permit applications. Count back from your application date:",
         ],
         bullets: [
           "Dental Practice Act and Infection Control: completed within 2 years.",
@@ -696,71 +1053,69 @@ export const resourceArticles: ResourceArticle[] = [
           "Radiation Safety: within 10 years.",
           "The notice says these application age limits do not apply to unlicensed dental assistants.",
         ],
-      },
-      {
-        id: "renewing-an-existing-license",
-        heading: "Renewing a license: check your CE requirements",
-        paragraphs: [
-          "For RDA, RDAEF, Orthodontic Assistant, and Dental Sedation Assistant renewal, the Board lists 25 continuing education units during the most recent two-year renewal period. The first renewal is exempt from CE requirements.",
-          "Mandatory coursework includes two units of Infection Control, two units of California Dental Practice Act, and qualifying Basic Life Support. BLS must include in-person skills practice and testing; an online-only course is not accepted. Check the Board’s full rules and approved provider lists before enrolling.",
-        ],
+        links: [{ href: "/resources/how-to-get-rda-license-california", label: "How to get an RDA license for the first time" }],
       },
       {
         id: "choose-the-right-class",
         heading: "Before you choose a class",
         paragraphs: [
-          "The academy’s 8-hour Infection Control course (IC189) and a two-unit Infection Control renewal course serve different purposes. Do not assume the 8-hour class automatically meets your renewal CE requirement. Ask admissions to confirm the specific course’s purpose, approval, and CE eligibility.",
+          "The academy's 8-hour Infection Control course (IC189) and a two-unit Infection Control renewal course serve different purposes. Do not assume the 8-hour class automatically meets your renewal CE requirement. Ask admissions to confirm the specific course's purpose, approval and CE eligibility.",
         ],
         bullets: [
-          "Write down whether you need job training, an application certificate, or renewal CE.",
+          "Write down whether you need job training, an application certificate or renewal CE.",
           "Find your intended application date or current license expiration date.",
-          "Gather your existing certificates and their completion dates.",
           "Match the exact course and provider approval to your goal before registering.",
         ],
       },
     ],
     faqs: [
       {
+        question: "How many CE units does an RDA need in California?",
+        answer:
+          "25 units in each two-year renewal period, including Infection Control, the California Dental Practice Act and Basic Life Support. The first renewal is exempt.",
+      },
+      {
+        question: "How much does it cost to renew an RDA license in California?",
+        answer: "The Dental Board lists a $100 renewal fee, plus a $50 delinquency fee if you renew more than 30 days after expiration. Check the current fee in BreEZe before you pay.",
+      },
+      {
+        question: "When does my RDA license expire?",
+        answer:
+          "On the last day of your birth month, every two years. It falls in even years if you were born in an even year and in odd years if you were born in an odd year.",
+      },
+      {
         question: "Does a course certificate make me a licensed RDA?",
         answer:
-          "No. A certificate documents training; the Dental Board handles license applications and licensure. Review the Board’s application checklist for your pathway.",
+          "No. A certificate documents training. The Dental Board handles license applications and licensure. Review the Board's application checklist for your pathway.",
       },
       {
-        question: "Do the application age limits mean every certificate expires for work?",
+        question: "Can I assume the academy's 8-hour Infection Control class counts as renewal CE?",
         answer:
-          "No. The cited notice concerns license and permit applications and expressly excludes unlicensed dental assistants from those age limits. Check the rules for your actual duties and goal.",
-      },
-      {
-        question: "Can I assume the academy’s 8-hour Infection Control class counts as renewal CE?",
-        answer:
-          "No. Confirm the specific offering’s CE eligibility and provider approval before booking it for renewal.",
+          "No. Confirm the specific offering's CE eligibility and provider approval before booking it for renewal.",
       },
     ],
     relatedCourses: [
+      BLS_COURSE,
+      SEALANTS_COURSE,
       {
         href: "/infection-control",
         label: "8-Hour Infection Control (IC189)",
         blurb: "Read the course details and confirm whether this offering fits your training or application goal.",
       },
-      BLS_COURSE,
     ],
     relatedSlugs: [
+      "how-to-get-rda-license-california",
       "rda-vs-dental-assistant-california",
-      "how-to-become-a-dental-assistant-in-california",
+      "bls-cpr-requirements-california-dental-assistants",
     ],
     sources: [
-      {
-        label: "Dental Board: RDA application requirements",
-        href: "https://dbc.ca.gov/applicants/become_licensed_rda.shtml",
-      },
-      {
-        label: "Dental Board: July 2025 application certificate notice (PDF)",
-        href: "https://www.dbc.ca.gov/formspubs/20250701_rda.pdf",
-      },
+      boardRenewalSource,
       {
         label: "Dental Board: continuing education for license and permit renewal",
         href: "https://dbc.ca.gov/licensees/assistant_continuing_education.shtml",
       },
+      boardApplicationSource,
+      boardCertificateNoticeSource,
     ],
   },
   {

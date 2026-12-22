@@ -70,10 +70,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 30.7,
       route: "Capital City Freeway (Business 80) to I-80 east, then Riverside Avenue, Cirby Way, and Foothills Boulevard",
     },
-    title: "Dental Assisting near Sacramento | Roseville Dental Academy",
+    title: "Dental Assistant School near Sacramento | 9-Week Program",
     description:
       "9-week, 210-hour dental assisting program about 30 minutes from downtown Sacramento. 1 class day a week, 64-hour internship, $2,500 tuition.",
-    h1: "Dental Assisting Program for Sacramento Students",
+    h1: "Dental Assistant School near Sacramento",
     intro:
       "Roseville Dental Academy is about 21 miles from downtown Sacramento — roughly a 30-minute drive without traffic up the Capital City Freeway and I-80. The 9-week program meets one class day a week, so Sacramento students commute for class once a week plus one assigned internship day, instead of every day.",
     commuteNotes: [
@@ -141,10 +141,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 11.8,
       route: "Pacific Street and Taylor Road to East Roseville Parkway, then Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Rocklin | Roseville Dental Academy",
+    title: "Dental Assistant School near Rocklin | 9-Week Program",
     description:
       "Dental assisting program about 12 minutes from Rocklin by surface streets. 9 weeks, 210 hours, 1 class day a week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Rocklin Students",
+    h1: "Dental Assistant School near Rocklin",
     intro:
       "From central Rocklin, Roseville Dental Academy is about 6 miles away — around 12 minutes without traffic, using surface streets rather than the freeway. The 9-week program meets one class day a week plus one assigned internship day.",
     commuteNotes: [
@@ -187,10 +187,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 15.4,
       route: "Lincoln Boulevard to Highway 65 south, then Washington Boulevard and Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Lincoln, CA | Roseville Dental Academy",
+    title: "Dental Assistant School near Lincoln, CA | 9-Week Program",
     description:
       "Dental assisting program about 15 minutes from Lincoln via Highway 65. 9 weeks, 210 hours, 1 class day a week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Lincoln Students",
+    h1: "Dental Assistant School near Lincoln",
     intro:
       "Roseville Dental Academy is about 9 miles from central Lincoln — roughly 15 minutes without traffic, most of it on Highway 65. The 9-week program meets one class day a week plus one assigned internship day.",
     commuteNotes: [
@@ -233,10 +233,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 24.1,
       route: "Auburn-Folsom Road to Douglas Boulevard, then East Roseville Parkway and Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Folsom | Roseville Dental Academy",
+    title: "Dental Assistant School near Folsom | 9-Week Program",
     description:
       "Dental assisting program about 25 minutes from Folsom via Auburn-Folsom Rd and Douglas Blvd. 9 weeks, 1 class day a week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Folsom Students",
+    h1: "Dental Assistant School near Folsom",
     intro:
       "From central Folsom, Roseville Dental Academy is about 14 miles away — around 25 minutes without traffic by way of Auburn-Folsom Road and Douglas Boulevard. The 9-week program meets one class day a week plus one assigned internship day.",
     commuteNotes: [
@@ -279,10 +279,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 12.6,
       route: "Antelope Road and Auburn Boulevard to Riverside Avenue and Cirby Way, then north on Foothills Boulevard",
     },
-    title: "Dental Assisting near Citrus Heights | Roseville Dental Academy",
+    title: "Dental Assistant School near Citrus Heights | 9-Week Program",
     description:
       "Dental assisting program about 13 minutes from Citrus Heights via Foothills Blvd. 9 weeks, 210 hours, 1 class day a week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Citrus Heights Students",
+    h1: "Dental Assistant School near Citrus Heights",
     intro:
       "Roseville Dental Academy is about 6 miles from central Citrus Heights — roughly 13 minutes without traffic, entirely on surface streets. The 9-week program meets one class day a week plus one assigned internship day.",
     commuteNotes: [
@@ -325,10 +325,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 24.1,
       route: "I-80 west to Highway 65, then Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Auburn, CA | Roseville Dental Academy",
+    title: "Dental Assistant School near Auburn, CA | 9-Week Program",
     description:
       "Dental assisting program about 25 minutes from Auburn via I-80 and Highway 65. 9 weeks, 210 hours, 1 class day a week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Auburn Students",
+    h1: "Dental Assistant School near Auburn",
     intro:
       "From central Auburn, Roseville Dental Academy is about 18 miles down I-80 — roughly 25 minutes without traffic. The 9-week program meets one class day a week plus one assigned internship day, so the drive is weekly rather than daily.",
     commuteNotes: [
@@ -373,10 +373,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 18.9,
       route: "Barton Road and Douglas Boulevard to East Roseville Parkway, then Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Granite Bay | Roseville Dental Academy",
+    title: "Dental Assistant School near Granite Bay | 9-Week Program",
     description:
       "Dental assisting school about 19 minutes from Granite Bay via Douglas Blvd and East Roseville Pkwy. 9 weeks, 1 class day/week, $2,500 tuition.",
-    h1: "Dental Assisting Program for Granite Bay Students",
+    h1: "Dental Assistant School near Granite Bay",
     intro:
       "Roseville Dental Academy is about 10 miles from central Granite Bay — roughly 19 minutes without traffic using local Placer County surface streets. With class meeting one day a week plus one assigned internship day, training fits cleanly around work or family.",
     commuteNotes: [
@@ -419,10 +419,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 11.1,
       route: "Antelope North Road and PFE Road to Foothills Boulevard, then Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Antelope, CA | Roseville Dental Academy",
+    title: "Dental Assistant School near Antelope, CA | 9-Week Program",
     description:
       "Dental assisting school just 11 minutes from Antelope via PFE Rd and Foothills Blvd. 9 weeks, 210 hours, 64-hour internship, $2,500 tuition.",
-    h1: "Dental Assisting Program for Antelope Students",
+    h1: "Dental Assistant School near Antelope",
     intro:
       "From central Antelope, Roseville Dental Academy is only about 6 miles away — roughly 11 minutes without traffic, straight up into west Roseville on surface streets. It is one of the shortest commutes in the Sacramento area.",
     commuteNotes: [
@@ -464,10 +464,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 19.7,
       route: "Hazel Avenue and Sierra College Boulevard to East Roseville Parkway, then Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Orangevale | Roseville Dental Academy",
+    title: "Dental Assistant School near Orangevale | 9-Week Program",
     description:
       "Dental assisting school about 20 minutes from Orangevale via Hazel Ave and East Roseville Pkwy. 9 weeks, 1 class day/week, $2,500 tuition.",
-    h1: "Dental Assisting Program for Orangevale Students",
+    h1: "Dental Assistant School near Orangevale",
     intro:
       "Roseville Dental Academy is about 11 miles north of central Orangevale — roughly a 20-minute drive without traffic straight up Hazel Avenue and Sierra College Boulevard. Class meets just one day a week plus one assigned internship day.",
     commuteNotes: [
@@ -510,10 +510,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 24.8,
       route: "Fair Oaks Boulevard and Sunrise Boulevard to Cirby Way, then Foothills Boulevard and Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Fair Oaks | Roseville Dental Academy",
+    title: "Dental Assistant School near Fair Oaks | 9-Week Program",
     description:
       "Dental assisting school about 25 minutes from Fair Oaks via Sunrise Blvd and Foothills Blvd. 9 weeks, 210 hours, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Fair Oaks Students",
+    h1: "Dental Assistant School near Fair Oaks",
     intro:
       "From central Fair Oaks, Roseville Dental Academy is about 13 miles north — roughly 25 minutes without traffic up Sunrise Boulevard and Foothills Boulevard. Students attend one weekly class day and one assigned internship day for 9 weeks.",
     commuteNotes: [
@@ -556,10 +556,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 24.1,
       route: "Fair Oaks Boulevard, Manzanita Avenue, and I-80 east to Riverside Avenue, Cirby Way, and Foothills Boulevard",
     },
-    title: "Dental Assisting near Carmichael | Roseville Dental Academy",
+    title: "Dental Assistant School near Carmichael | 9-Week Program",
     description:
       "Dental assisting program about 24 minutes from Carmichael via I-80 east and Foothills Blvd. 9 weeks, 1 class day/week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Carmichael Students",
+    h1: "Dental Assistant School near Carmichael",
     intro:
       "Roseville Dental Academy is about 13 miles northeast of central Carmichael — roughly 24 minutes without traffic via I-80 east and Foothills Boulevard. Because class meets once a week, Carmichael students avoid a daily commute.",
     commuteNotes: [
@@ -602,10 +602,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 30.2,
       route: "Folsom Boulevard and Sunrise Boulevard north to Cirby Way, Foothills Boulevard, and Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting near Rancho Cordova | Roseville Dental Academy",
+    title: "Dental Assistant School near Rancho Cordova | 9-Week Program",
     description:
       "Dental assisting school about 30 minutes from Rancho Cordova via Sunrise Blvd. 9 weeks, 210 hours, 1 class day/week, 64-hour internship, $2,500.",
-    h1: "Dental Assisting Program for Rancho Cordova Students",
+    h1: "Dental Assistant School near Rancho Cordova",
     intro:
       "From central Rancho Cordova, Roseville Dental Academy is about 16 miles north — roughly 30 minutes without traffic straight up Sunrise Boulevard into Roseville. Class meets one day a week plus one assigned internship day over 9 weeks.",
     commuteNotes: [
@@ -647,10 +647,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 31.0,
       route: "I-80 east (North Sacramento Beltline) to Riverside Avenue, Cirby Way, and Foothills Boulevard",
     },
-    title: "Dental Assisting near Natomas | Roseville Dental Academy",
+    title: "Dental Assistant School near Natomas | 9-Week Program",
     description:
       "Dental assisting school about 31 minutes from Natomas via I-80 east. 9-week, 210-hour hands-on program, 1 class day/week, $2,500 tuition.",
-    h1: "Dental Assisting Program for Natomas Students",
+    h1: "Dental Assistant School near Natomas",
     intro:
       "Roseville Dental Academy is about 22 miles from Natomas — roughly 31 minutes without traffic heading straight east on I-80 into Roseville. Because class meets one day a week plus one assigned internship day, the weekly trip is straightforward.",
     commuteNotes: [
@@ -693,10 +693,10 @@ export const localCities: LocalCity[] = [
       osrmMinutes: 48.3,
       route: "Highway 20 east to Highway 65 south, then Washington Boulevard and Pleasant Grove Boulevard",
     },
-    title: "Dental Assisting & RDA Courses near Yuba City | Roseville",
+    title: "Dental Assistant School & RDA Courses near Yuba City",
     description:
       "Dental assisting & Board-approved X-ray, Infection Control, Coronal Polish, and Sealants courses about 48 minutes south of Yuba City via Hwy 65.",
-    h1: "Dental Assisting Program for Yuba City Students",
+    h1: "Dental Assistant School near Yuba City",
     intro:
       "From central Yuba City, Roseville Dental Academy is about 35 miles south down Highway 65 — roughly 48 minutes without traffic. Students and working assistants from Yuba City and Marysville make the trip once a week for the 9-week program or for Board-approved standalone courses.",
     commuteNotes: [
@@ -729,8 +729,8 @@ export const localCities: LocalCity[] = [
   },
 ];
 
-export const LOCAL_HUB_TITLE = "Dental Assisting School near Sacramento | Roseville Dental Academy";
-export const LOCAL_HUB_H1 = "Dental Assisting School near Sacramento";
+export const LOCAL_HUB_TITLE = "Dental Assistant School near Sacramento & Roseville | 9 Weeks";
+export const LOCAL_HUB_H1 = "Dental Assistant School near Sacramento and Roseville";
 export const LOCAL_HUB_DESCRIPTION =
   "9-week dental assisting program in Roseville serving Sacramento, Rocklin, Lincoln, Folsom, Citrus Heights, Auburn, Granite Bay, Fair Oaks, and nearby cities.";
 

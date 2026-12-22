@@ -30,7 +30,7 @@
       "localPath": "/dental-assisting-program",
       "expectedStatus": 200,
       "expectedTitle": "Dental Assistant School in Roseville, CA | 9-Week Program",
-      "smokeText": "DENTAL ASSISTING TRAINING IN ROSEVILLE"
+      "smokeText": "DENTAL ASSISTANT SCHOOL IN ROSEVILLE, CA"
     },
     {
       "label": "journey",
@@ -85,7 +85,7 @@
       "livePath": "/infection-control",
       "localPath": "/infection-control",
       "expectedStatus": 200,
-      "expectedTitle": "8-Hour Dental Infection Control (IC189) | Roseville, CA",
+      "expectedTitle": "8-Hour Infection Control Course for Dental Assistants | $395",
       "smokeText": "8-HOUR INFECTION CONTROL COURSE"
     },
     {

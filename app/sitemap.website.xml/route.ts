@@ -5,7 +5,7 @@ import {
   getPublicSitemapRoutes,
   type LiveRoute,
 } from "@/lib/live-route-data";
-import { getLocalSeoSitemapRoutes } from "@/lib/local-seo-pages";
+import { getLocalSeoSitemapRoutes, localCities, localCityPath } from "@/lib/local-seo-pages";
 import {
   getResourceSitemapRoutes,
   resourceArticlePath,
@@ -23,6 +23,14 @@ import {
 export const dynamic = "force-static";
 
 const SITE_SEO_REFRESH_DATE = "2026-12-07";
+
+// Pages whose main content changed after the site-wide refresh above.
+const CONTENT_UPDATED_BY_PATH = new Map<string, string>([
+  ["/dental-assisting-program", "2026-12-22"],
+  ["/infection-control", "2026-12-22"],
+  ["/dental-assisting-school", "2026-12-22"],
+  ...localCities.map((city) => [localCityPath(city.slug), "2026-12-22"] as const),
+]);
 
 const SCHEDULE_BACKED_PATHS = new Set([
   "/",
@@ -73,10 +81,11 @@ function lastmodFor(path: string): string {
   const articleDate = ARTICLE_LASTMOD_BY_PATH.get(path);
   if (articleDate) return articleDate;
   if (path === "/resources") return LATEST_ARTICLE_DATE;
+  const contentDate = maxIsoDate(CONTENT_UPDATED_BY_PATH.get(path) ?? SITE_SEO_REFRESH_DATE, SITE_SEO_REFRESH_DATE);
   if (SCHEDULE_BACKED_PATHS.has(path) || path.startsWith("/dental-assisting-school/")) {
-    return maxIsoDate(COURSE_SCHEDULE_REVIEWED_ON, SITE_SEO_REFRESH_DATE);
+    return maxIsoDate(COURSE_SCHEDULE_REVIEWED_ON, contentDate);
   }
-  return SITE_SEO_REFRESH_DATE;
+  return contentDate;
 }
 
 export function GET() {
