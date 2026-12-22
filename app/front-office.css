@@ -14,8 +14,9 @@
 .ac-front-question { border-bottom: 1px solid var(--border); padding: .75rem 0; }
 .ac-front-question summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 1rem; justify-content: space-between; list-style: none; min-height: 2.75rem; }
 .ac-front-question summary::-webkit-details-marker { display: none; }
-.ac-front-question summary::after { border-bottom: 2px solid var(--primary); border-right: 2px solid var(--primary); content: ""; flex-shrink: 0; height: .5rem; margin: -.25rem .35rem 0 0; transform: rotate(45deg); transition: transform var(--dur-fast) ease; width: .5rem; }
+.ac-front-question summary::after { border-bottom: 2px solid var(--primary); border-right: 2px solid var(--primary); content: ""; flex-shrink: 0; height: .5rem; margin: -.25rem .35rem 0 0; transform: rotate(45deg); width: .5rem; }
 .ac-front-question[open] summary::after { margin-top: .25rem; transform: rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) { .ac-front-question summary::after { transition: transform var(--dur-fast) ease; } }
 .ac-front-question + p { margin-top: 1.5rem; }
 .ac-front-question p { margin: .25rem 0 .75rem; }
 @media (max-width: 900px) { .ac-front-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-front-fit, .ac-front-faq { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
