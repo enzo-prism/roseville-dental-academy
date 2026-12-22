@@ -60,7 +60,7 @@ export function SpanishGuidePage({ guide }: { guide: SpanishGuide }) {
             Esta guía informativa está escrita en español. Confirme con admisiones los detalles del
             idioma de las clases.{" "}
             <Link
-              className="text-primary underline-offset-4 hover:underline"
+              className="text-primary underline underline-offset-4 hover:no-underline"
               href={guide.englishPath}
               hrefLang="en-US"
               lang="en"
@@ -105,7 +105,7 @@ export function SpanishGuidePage({ guide }: { guide: SpanishGuide }) {
                 <li key={source.href}>
                   {source.href.startsWith("http") ? (
                     <a
-                      className="text-primary underline-offset-4 hover:underline"
+                      className="text-primary underline underline-offset-4 hover:no-underline"
                       href={source.href}
                       rel="noopener noreferrer"
                       target="_blank"
@@ -113,7 +113,7 @@ export function SpanishGuidePage({ guide }: { guide: SpanishGuide }) {
                       {source.label}
                     </a>
                   ) : (
-                    <a className="text-primary underline-offset-4 hover:underline" href={source.href}>
+                    <a className="text-primary underline underline-offset-4 hover:no-underline" href={source.href}>
                       {source.label}
                     </a>
                   )}

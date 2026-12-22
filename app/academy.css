@@ -46,6 +46,7 @@
   --success-soft: #dcf1e8;
   --destructive: #c2412d;
   --destructive-soft: #fbe5e0;
+  --destructive-foreground: #ffffff;
 
   /* The "ink" band: deep navy sections that stay dark in both themes. */
   --ink: #0d2235;
@@ -134,6 +135,7 @@
   --success-soft: #10342a;
   --destructive: #f07a66;
   --destructive-soft: #3a1712;
+  --destructive-foreground: #04131f;
 
   --ink: #0d1a26;
   --ink-raised: #13263a;
@@ -220,6 +222,9 @@ body {
   --border: var(--ink-border);
   --card: var(--ink-raised);
   --card-foreground: var(--ink-foreground);
+  --primary: var(--brand-sky);
+  --primary-hover: var(--ink-foreground);
+  --primary-foreground: var(--ink);
   background:
     radial-gradient(1200px 500px at 85% -10%, color-mix(in oklab, var(--brand-blue) 38%, transparent), transparent 60%),
     radial-gradient(900px 500px at -10% 110%, color-mix(in oklab, var(--brand-sky) 16%, transparent), transparent 60%),
@@ -1059,6 +1064,15 @@ html.rda-motion [data-reveal][data-revealed="true"] {
   z-index: var(--rda-shell-z-dropdown);
 }
 
+/* Short laptop windows: the header is sticky, so a tall menu must scroll. */
+@media (max-height: 43rem) {
+  .ac-nav-viewport {
+    max-height: calc(100dvh - 8.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 .ac-nav-viewport-anchor[data-align="end"] .ac-nav-viewport {
   transform-origin: top right;
 }
@@ -1364,6 +1378,22 @@ html.rda-motion [data-reveal][data-revealed="true"] {
   padding: 0;
   width: min(92vw, 25rem) !important;
   z-index: var(--rda-shell-z-mobile-menu) !important;
+}
+
+/* The menu is taller than a phone, so its close button stays in reach. */
+.ac-mobile-menu > button {
+  align-self: flex-end;
+  background: var(--background);
+  border-radius: 99px;
+  flex-shrink: 0;
+  height: 2.75rem;
+  margin: 0.4rem 0.6rem -3.15rem 0;
+  order: -1;
+  position: sticky;
+  right: auto;
+  top: 0.4rem;
+  width: 2.75rem;
+  z-index: 1;
 }
 
 .ac-mobile-head {
@@ -2089,6 +2119,17 @@ textarea.ac-input {
   left: 0.95rem;
 }
 
+/* A long hint wraps inside an empty notes box instead of being cut off. */
+.ac-field-multiline .ac-float-label {
+  right: 1rem;
+}
+
+.ac-field-multiline .ac-input:not(:focus):placeholder-shown + .ac-float-label {
+  align-items: flex-start;
+  line-height: 1.4;
+  white-space: normal;
+}
+
 .ac-field-icon {
   color: var(--muted-foreground);
   flex-shrink: 0;
@@ -2592,6 +2633,18 @@ textarea.ac-input {
   color: var(--primary);
   font-weight: 700;
   text-underline-offset: 3px;
+}
+
+.ac-inline-link:has(> svg) {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.ac-inline-link > svg {
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
 }
 
 .ac-inline-link:hover {
@@ -3127,6 +3180,8 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-confetti span:nt
 .ac-hero-title em {
   display: inline-block;
   position: relative;
+  /* The underline spans this box, so the phrase must stay on one line. */
+  white-space: nowrap;
 }
 
 .ac-hero-title em::after {
@@ -3587,6 +3642,8 @@ html:not(.rda-motion) .ac-marquee-track[aria-hidden] {
 .ac-bento {
   display: grid;
   gap: 0.9rem;
+  /* dense: the small photos fill the space beside the tall clip. */
+  grid-auto-flow: dense;
   grid-auto-rows: 11rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -4448,7 +4505,7 @@ html:not(.rda-motion) .ac-marquee-track[aria-hidden] {
 .ac-full-flag {
   background: var(--destructive);
   border-radius: 99px;
-  color: #fff;
+  color: var(--destructive-foreground);
   display: inline-block;
   font-size: 0.64rem;
   font-weight: 800;
@@ -4685,6 +4742,11 @@ html:not(.rda-motion) .ac-marquee-track[aria-hidden] {
 
 .ac-gallery-mosaic .ac-gallery-tile:nth-child(1) {
   grid-row: span 2;
+}
+
+/* Twelve photos leave one empty cell in both the two- and four-column grid. */
+.ac-gallery-mosaic .ac-gallery-tile:nth-child(12):last-child {
+  grid-column: span 2;
 }
 
 @media (min-width: 760px) {
@@ -4949,8 +5011,8 @@ body.rda-lightbox-open .rda-whatsapp-fab {
 .ac-contact-list a {
   color: var(--primary);
   font-weight: 650;
+  overflow-wrap: break-word;
   text-decoration: none;
-  word-break: break-word;
 }
 
 .ac-contact-list a:hover {
@@ -5750,7 +5812,7 @@ html.rda-motion .ac-portrait-chip {
 }
 
 .ac-filter-chip[aria-pressed="true"] span {
-  background: color-mix(in oklab, var(--primary-foreground) 12%, transparent);
+  background: color-mix(in oklab, var(--primary-deep) 45%, transparent);
   color: var(--primary-foreground);
 }
 
@@ -5792,6 +5854,7 @@ html.rda-motion .ac-portrait-chip {
   font: inherit;
   min-width: 0;
   outline: none;
+  text-overflow: ellipsis;
 }
 
 .ac-search input::-webkit-search-cancel-button {
@@ -5920,6 +5983,13 @@ html.rda-motion .ac-portrait-chip {
   display: grid;
   gap: 1.5rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+/* Six cards read as two full rows, not four and two. */
+@media (min-width: 900px) {
+  .ac-media-grid:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .ac-media-grid-narrow {
@@ -6717,6 +6787,12 @@ html.rda-motion .ac-course-float {
   opacity: 0.85;
 }
 
+/* A later question in the same card sits closer to its own answer than the last one. */
+.ac-course-section > div > .ac-body + .ac-h3,
+.ac-course-section > div > .ac-body + nav {
+  margin-top: 0.9rem;
+}
+
 [data-rda-clinical-requirements],
 [data-rda-ic-requirement],
 [data-rda-certificate-expiration] {
@@ -6823,11 +6899,8 @@ html.rda-motion .ac-course-float {
   font-weight: 600;
 }
 
-.ac-course-date[data-status="full"] {
-  opacity: 0.7;
-}
-
 .ac-course-date[data-status="full"] time {
+  color: var(--muted-foreground);
   text-decoration: line-through;
   text-decoration-color: color-mix(in oklab, var(--destructive) 70%, transparent);
 }
@@ -6835,7 +6908,7 @@ html.rda-motion .ac-course-float {
 .ac-open-flag {
   background: var(--success-soft);
   border-radius: 99px;
-  color: var(--success);
+  color: color-mix(in oklab, var(--success) 70%, var(--foreground));
   font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -6933,6 +7006,13 @@ html.rda-motion .ac-course-float {
   }
 }
 
+.ac-schedule-empty {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .ac-course-review-grid {
   display: grid;
   gap: 1rem;
@@ -6940,11 +7020,14 @@ html.rda-motion .ac-course-float {
 }
 
 .ac-course-review {
+  align-content: start;
   background: var(--ink-raised);
   border: 1px solid var(--ink-border);
   border-radius: 1.5rem;
   display: grid;
   gap: 0.7rem;
+  /* Equal-height cards: the quote row takes the slack, so authors line up. */
+  grid-template-rows: auto auto 1fr auto;
   padding: 1.4rem;
   position: relative;
 }
@@ -7284,6 +7367,15 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-band-ink::after 
   opacity: 0.4;
   pointer-events: none;
   position: absolute;
+}
+
+/* Below the desktop gutter the flakes would land on the eyebrow; keep them in
+   the band's top padding, under the lights. */
+@media (max-width: 1099px) {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-band-ink::after {
+    height: 1.4rem;
+    inset: 1.5rem 0 auto;
+  }
 }
 
 html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-band-ink > .ac-container {
