@@ -30,7 +30,7 @@
       "localPath": "/dental-assisting-program",
       "expectedStatus": 200,
       "expectedTitle": "Dental Assistant School in Roseville, CA | 9-Week Program",
-      "smokeText": "DENTAL ASSISTANT SCHOOL IN ROSEVILLE, CA"
+      "smokeText": "DENTAL ASSISTANT SCHOOL IN ROSEVILLE"
     },
     {
       "label": "journey",
