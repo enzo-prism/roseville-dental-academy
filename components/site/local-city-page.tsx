@@ -197,7 +197,7 @@ export function LocalCityPage({ city }: { city: LocalCity }) {
               <>
                 A{" "}
                 <a
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4 hover:no-underline"
                   href={googleReviewsUrl}
                   rel="noopener noreferrer"
                   target="_blank"
@@ -219,7 +219,7 @@ export function LocalCityPage({ city }: { city: LocalCity }) {
               Working assistants can take stand-alone certification courses without enrolling in the
               full program. Provider numbers are listed on the Dental Board of California
               approved-course lists.{" "}
-              <Link className="text-primary underline-offset-4 hover:underline" href={RDA_COURSES_LINK}>
+              <Link className="text-primary underline underline-offset-4 hover:no-underline" href={RDA_COURSES_LINK}>
                 See the full RDA course path
               </Link>
               .
@@ -242,7 +242,7 @@ export function LocalCityPage({ city }: { city: LocalCity }) {
             {otherCities.map((entry, index) => (
               <span key={entry.slug}>
                 <Link
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4 hover:no-underline"
                   href={localCityPath(entry.slug)}
                 >
                   {entry.name}

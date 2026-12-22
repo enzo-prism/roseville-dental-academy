@@ -287,7 +287,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-course-date-flag {
   background: var(--rda-color-status-full);
   border-radius: 999px;
-  color: #fff;
+  color: var(--destructive-foreground);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -393,7 +393,6 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-ad-lander-footer-copy {
   font-size: 13px;
   margin: 8px 0 0;
-  opacity: 0.85;
 }
 
 .rda-ad-hero-paid {
@@ -420,6 +419,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-hero-media-paid {
+  background: none;
   grid-area: media;
   margin: 0 auto 8px;
   max-width: 1180px;

@@ -25,7 +25,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { AnchorHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 import { forwardRef, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { courseIcons } from "@/components/academy/course-icons";
@@ -305,6 +305,7 @@ export function LiveHeader({ currentRoute, seasonal = false }: { currentRoute: s
   // The last menu opened decides where the shared dropdown viewport sits. It is
   // kept through the close animation so the panel does not jump while fading.
   const [menuAlign, setMenuAlign] = useState<"center" | "end">("center");
+  const menuOpenedAt = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const promoActive = useSyncExternalStore(
@@ -358,6 +359,17 @@ export function LiveHeader({ currentRoute, seasonal = false }: { currentRoute: s
 
     return () => observer.disconnect();
   }, []);
+
+  // Hovering opens a menu; the click that usually follows must not close it.
+  function keepJustOpenedMenu(event: MouseEvent<HTMLButtonElement>) {
+    if (
+      event.currentTarget.dataset.state === "open" &&
+      event.detail > 0 &&
+      performance.now() - menuOpenedAt.current < 600
+    ) {
+      event.preventDefault();
+    }
+  }
 
   function closeMobileMenu() {
     setMobileOpen(false);
@@ -414,6 +426,7 @@ export function LiveHeader({ currentRoute, seasonal = false }: { currentRoute: s
             delayDuration={80}
             onValueChange={(value) => {
               if (value) {
+                menuOpenedAt.current = performance.now();
                 setMenuAlign(value === "more" ? "end" : "center");
               }
             }}
@@ -429,6 +442,7 @@ export function LiveHeader({ currentRoute, seasonal = false }: { currentRoute: s
                 <NavigationMenuPrimitive.Trigger
                   className="rda-nav-link rda-nav-button"
                   data-active={coursesActive ? "true" : undefined}
+                  onClick={keepJustOpenedMenu}
                 >
                   <NavIcon Icon={GraduationCap} iconKey="graduation-cap" />
                   <span>Courses</span>
@@ -447,7 +461,10 @@ export function LiveHeader({ currentRoute, seasonal = false }: { currentRoute: s
                 </NavigationMenuPrimitive.Item>
               ))}
               <NavigationMenuPrimitive.Item value="more">
-                <NavigationMenuPrimitive.Trigger className="rda-nav-link rda-nav-button">
+                <NavigationMenuPrimitive.Trigger
+                  className="rda-nav-link rda-nav-button"
+                  onClick={keepJustOpenedMenu}
+                >
                   <span>More</span>
                   <ChevronDown aria-hidden="true" className="rda-nav-chevron" size={15} />
                 </NavigationMenuPrimitive.Trigger>

@@ -197,12 +197,12 @@ Three things carry the brand, in this order: **real photos of students in action
 ## Light And Dark
 
 - `next-themes` (`components/academy/theme-provider.tsx`) toggles `.dark` on `<html>`; the default follows the system (`prefers-color-scheme`), and the header sun/moon toggle (`[data-rda-theme-toggle]`) overrides it per browser (`localStorage["rda-theme"]`).
-- Every surface reads tokens, so a component is dark-mode-ready by default. The **ink band** (`.ac-band-ink`, footer, reviews band, hero bands on journey/resources/social pages via `.ac-ink-hero`) stays deep navy in both themes; inside it, tokens are re-scoped to light-on-dark.
+- Every surface reads tokens, so a component is dark-mode-ready by default. The **ink band** (`.ac-band-ink`, footer, reviews band, hero bands on journey/resources/social pages via `.ac-ink-hero`) stays deep navy in both themes; inside it, tokens (including `--primary`, which becomes `brand-sky`) are re-scoped to light-on-dark.
 - The Google Map iframe is inverted in dark mode. The compact contact block (homepage, stable widgets) shows a "Show map" placeholder and loads the embed on tap (~0.5MB of Maps code); the full `/contact` page embeds it straight away. GoDaddy snapshot screens (`/m/*`) render as a light "island" card in both themes.
 
 ## Tokens
 
-Use the semantic tokens in CSS (`var(--primary)`, `var(--card)`, `var(--muted-foreground)`, `var(--border)`, `var(--ink)`…) and the matching Tailwind utilities (`bg-card`, `text-muted-foreground`, …) in JSX. `primary` is the Roseville logo blue; in dark mode it lifts to `dark-primary` for contrast. `star` is reserved for rating stars; `success` for validation checks and "Open" schedule flags; `destructive` for errors and "Full" flags; `primary` for the "Last of <year>" flag (`.ac-last-flag`) on the final open Dental Assisting start of a year, shown only while the schedule confirms no later start that year.
+Use the semantic tokens in CSS (`var(--primary)`, `var(--card)`, `var(--muted-foreground)`, `var(--border)`, `var(--ink)`…) and the matching Tailwind utilities (`bg-card`, `text-muted-foreground`, …) in JSX. `primary` is the Roseville logo blue; in dark mode it lifts to `dark-primary` for contrast. `star` is reserved for rating stars; `success` for validation checks and "Open" schedule flags; `destructive` for errors and "Full" flags (label text uses `--destructive-foreground`, white in light mode and near-black in dark); `primary` for the "Last of <year>" flag (`.ac-last-flag`) on the final open Dental Assisting start of a year, shown only while the schedule confirms no later start that year.
 
 `whatsapp` (`#25D366`) with white is reserved for WhatsApp controls (FAB, footer, contact, course sidebar) and keeps the official glyph from `components/site/whatsapp-icon.tsx`.
 
