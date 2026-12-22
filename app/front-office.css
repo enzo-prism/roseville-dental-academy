@@ -5,13 +5,19 @@
 .ac-front-topic { padding: 1.5rem; border-radius: var(--radius-card); background: var(--card); border: 1px solid var(--border); }
 .ac-front-topic h3 { margin: 1rem 0; }
 .ac-front-fit, .ac-front-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+.ac-front-fit-copy { align-content: start; display: grid; gap: 1rem; justify-items: start; }
 .ac-front-benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
 .ac-front-benefits li { display: flex; gap: 1rem; }
 .ac-front-benefits > li > svg { width: 1.5rem; height: 1.5rem; flex-shrink: 0; color: var(--primary); }
 .ac-front-benefits h3 { margin: 0 0 .5rem; }
 .ac-front-benefits p { margin: 0; }
-.ac-front-question { border-bottom: 1px solid var(--border); padding: 1.5rem 0; }
-.ac-front-question summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; }
-.ac-front-question p { margin: 1rem 0 0; }
+.ac-front-question { border-bottom: 1px solid var(--border); padding: .75rem 0; }
+.ac-front-question summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 1rem; justify-content: space-between; list-style: none; min-height: 2.75rem; }
+.ac-front-question summary::-webkit-details-marker { display: none; }
+.ac-front-question summary::after { border-bottom: 2px solid var(--primary); border-right: 2px solid var(--primary); content: ""; flex-shrink: 0; height: .5rem; margin: -.25rem .35rem 0 0; transform: rotate(45deg); width: .5rem; }
+.ac-front-question[open] summary::after { margin-top: .25rem; transform: rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) { .ac-front-question summary::after { transition: transform var(--dur-fast) ease; } }
+.ac-front-question + p { margin-top: 1.5rem; }
+.ac-front-question p { margin: .25rem 0 .75rem; }
 @media (max-width: 900px) { .ac-front-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-front-fit, .ac-front-faq { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
 @media (max-width: 560px) { .ac-front-topics { grid-template-columns: minmax(0, 1fr); } }

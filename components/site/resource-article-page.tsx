@@ -285,7 +285,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
           requirements in California can change — always verify current rules, required courses, and
           timelines with the{" "}
           <a
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4 hover:no-underline"
             href="https://www.dbc.ca.gov/"
             rel="noopener noreferrer nofollow"
             target="_blank"

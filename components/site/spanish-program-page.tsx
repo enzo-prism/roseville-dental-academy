@@ -99,7 +99,7 @@ export function SpanishProgramPage() {
             Esta página resume el programa en español. Confirme con admisiones los detalles del idioma
             de las clases.{" "}
             <Link
-              className="text-primary underline-offset-4 hover:underline"
+              className="text-primary underline underline-offset-4 hover:no-underline"
               href={SPANISH_DA_ENGLISH_PATH}
               hrefLang="en"
               lang="en"
@@ -178,7 +178,7 @@ export function SpanishProgramPage() {
                   <span lang="en">
                     {CANCELLATION_POLICY_SUMMARY}{" "}
                     <Link
-                      className="text-primary underline-offset-4 hover:underline"
+                      className="text-primary underline underline-offset-4 hover:no-underline"
                       href={CANCELLATION_POLICY_PATH}
                     >
                       {CANCELLATION_POLICY_TITLE}

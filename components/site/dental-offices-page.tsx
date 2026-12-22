@@ -136,7 +136,7 @@ export function DentalOfficesPage() {
               coronal polish and sealant courses on the way to RDA duties. Each card shows the
               current price and next open date.{" "}
               <Link
-                className="text-primary underline-offset-4 hover:underline"
+                className="text-primary underline underline-offset-4 hover:no-underline"
                 href="/rda-certification-courses"
               >
                 See the recommended course order

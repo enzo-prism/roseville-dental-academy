@@ -32,6 +32,29 @@ function formatDate(value?: string) {
   return dateFormatter.format(date);
 }
 
+// Imported titles are the first ~70 characters of a caption, often cut inside a
+// word. End those on a whole word with an ellipsis.
+function formatTitle(title: string, caption: string) {
+  const base = title.replace(/\s*(?:\.{3}|…)\s*$/u, "").replace(/\s\.$/u, "").trimEnd();
+  const rest = caption.startsWith(base) ? caption.slice(base.length) : "";
+
+  if (!rest.trim() || /[.!?]$/u.test(base) || /^\s*#/u.test(rest)) {
+    return base;
+  }
+
+  const whole = /^[\p{L}\p{N}’']/u.test(rest) ? base.replace(/\s+\S*$/u, "") : base;
+  return `${whole.replace(/[\s,;:–-]+$/u, "")}…`;
+}
+
+// Some imports kept a relative age ("5d") that is wrong the day after import.
+function formatLabel(post: SocialChannelPost) {
+  const date = post.publishedAt ? new Date(post.publishedAt) : undefined;
+
+  return /^\d+\s*[a-z]+$/iu.test(post.label) && date && !Number.isNaN(date.valueOf())
+    ? new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "America/Los_Angeles" }).format(date)
+    : post.label;
+}
+
 function formatCount(value?: number) {
   if (typeof value !== "number") {
     return undefined;
@@ -105,11 +128,11 @@ function SocialPostCard({
             <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm border border-border bg-background shadow-sm">
               <CachedSocialBrandLogo className="size-4" platform={page.icon} />
             </span>
-            <p className="truncate text-xs font-semibold uppercase text-primary">{post.label}</p>
+            <p className="truncate text-xs font-semibold uppercase text-primary">{formatLabel(post)}</p>
           </div>
           <p className="shrink-0 text-xs text-muted-foreground">{formatDate(post.publishedAt)}</p>
         </div>
-        <CardTitle className="text-xl leading-snug">{post.title}</CardTitle>
+        <CardTitle className="text-xl leading-snug">{formatTitle(post.title, post.caption)}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <SocialLocalMedia post={post} />

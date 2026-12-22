@@ -71,7 +71,7 @@ test("Instagram refresh keeps historical posts and new media source links", asyn
     "data-rda-social-post-url",
     /DdusCGsR_Ar/,
   );
-  const firstPhoto = page.locator('[data-rda-social-post-card="instagram"] img').first();
+  const firstPhoto = page.locator('[data-rda-social-post-card="instagram"] img:not([data-rda-social-brand-logo])').first();
   await expect(firstPhoto).toHaveCSS("object-fit", "contain");
   await expect(page.locator('a[href*="DdS81OOBwxd"]')).toHaveCount(0);
 });

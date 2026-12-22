@@ -24,6 +24,9 @@ import {
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { siteContact, whatsAppUrl } from "@/lib/site-data";
 
+// Narrow cards may only wrap the address before the @.
+const [emailUser, emailDomain] = siteContact.email.split("@");
+
 const directionsUrl =
   "https://www.google.com/maps/dir/?api=1&destination=1271%20Pleasant%20Grove%20Boulevard%2C%20Roseville%2C%20CA%2095747";
 
@@ -91,7 +94,7 @@ export function LiveContactSection({ compact = false }: { compact?: boolean }) {
                 </span>
                 <span>
                   <strong>Email</strong>
-                  <a href={`mailto:${siteContact.email}`}>{siteContact.email}</a>
+                  <a href={`mailto:${siteContact.email}`}>{emailUser}<wbr />@{emailDomain}</a>
                 </span>
               </li>
             </ul>
