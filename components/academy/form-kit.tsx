@@ -75,6 +75,30 @@ export function formatPhoneInput(raw: string) {
   return `(${national.slice(0, 3)}) ${national.slice(3, 6)}-${national.slice(6)}`;
 }
 
+/** Keeps the caret beside the digit being edited when a number is reformatted. */
+export function caretAfterFormat(raw: string, caret: number | null, formatted: string) {
+  if (caret === null || caret >= raw.length) {
+    return formatted.length;
+  }
+
+  // A leading +1 / 1 is dropped by the formatter, so count from the end.
+  const digitsAfter = raw.slice(caret).replace(/\D/g, "").length;
+  let position = formatted.length;
+
+  for (let seen = 0; position > 0 && seen < digitsAfter; position -= 1) {
+    if (/\d/.test(formatted[position - 1])) {
+      seen += 1;
+    }
+  }
+
+  // Step over separators so Backspace reaches a digit, not punctuation.
+  while (position > 0 && /\D/.test(formatted[position - 1])) {
+    position -= 1;
+  }
+
+  return position || Math.min(1, formatted.length);
+}
+
 type FloatFieldBaseProps = {
   dataIcon?: string;
   hint?: ReactNode;
@@ -107,7 +131,9 @@ export function FloatField(props: FloatInputProps | FloatTextareaProps) {
       return;
     }
 
-    if (element.checkValidity()) {
+    // Read `validity`, never checkValidity(): that fires `invalid`, which calls
+    // back into evaluate() and recursed until the stack overflowed.
+    if (element.validity.valid) {
       setState(element.value ? "valid" : "idle");
       setMessage("");
     } else {
@@ -157,7 +183,16 @@ export function FloatField(props: FloatInputProps | FloatTextareaProps) {
             if (event.currentTarget.type === "tel") {
               const formatted = formatPhoneInput(event.currentTarget.value);
               if (formatted !== event.currentTarget.value) {
+                const caret = caretAfterFormat(
+                  event.currentTarget.value,
+                  event.currentTarget.selectionStart,
+                  formatted,
+                );
                 event.currentTarget.value = formatted;
+                // Safari focuses a field when its selection is set (autofill).
+                if (document.activeElement === event.currentTarget) {
+                  event.currentTarget.setSelectionRange(caret, caret);
+                }
               }
             }
             if (state !== "idle") evaluate(event.currentTarget);

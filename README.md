@@ -121,7 +121,7 @@ pnpm exec playwright install chromium
 - `pnpm build`: production Next.js build.
 - `pnpm test:smoke`: route/status/title sanity checks on localhost.
 - `pnpm test:course-dates`: the authoritative class-schedule gate — reviewed cutoff, available/next dates per course, homepage schedule cards, per-route date copy, and `llms.txt`.
-- `pnpm test:interactions`: nav, contact, forms, attribution persistence, analytics events, and widget behavior. (There is no newsletter feature and no cookie banner; the suite asserts the banner is absent.)
+- `pnpm test:interactions`: nav, contact, forms (including phone cursor and typing checks), attribution persistence, analytics events, and widget behavior. (There is no newsletter feature and no cookie banner; the suite asserts the banner is absent.)
 - `pnpm test:parity-content`: visible content parity against committed baselines.
 - `pnpm test:ux`: overflow, header, placeholder image, console, and runtime stability checks.
 - `pnpm test:parity-visual`: visual regression checks against committed screenshots.

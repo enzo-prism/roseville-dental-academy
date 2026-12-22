@@ -136,7 +136,7 @@ function StarRating({ rating }: { rating: number }) {
   const roundedRating = Math.max(0, Math.min(5, Math.round(rating)));
 
   return (
-    <div className="rda-ad-rating" aria-label={`${roundedRating} out of 5 stars`}>
+    <div className="rda-ad-rating" role="img" aria-label={`${roundedRating} out of 5 stars`}>
       {Array.from({ length: roundedRating }).map((_, index) => (
         <Star aria-hidden="true" fill="currentColor" key={index} />
       ))}

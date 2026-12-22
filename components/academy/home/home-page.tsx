@@ -804,13 +804,19 @@ function ScheduleSection() {
         <SectionHeading
           eyebrow="Class dates"
           id="ac-schedule-title"
-          intro={courseScheduleNote}
+          intro={months.length ? courseScheduleNote : undefined}
           title="Upcoming Class Schedule"
         />
         {months.length ? (
           <ScheduleGrid months={months} />
         ) : (
-          <p className="ac-body">Ask admissions for upcoming dates.</p>
+          <div className="ac-schedule-empty">
+            <p className="ac-body">Ask admissions for upcoming dates.</p>
+            <a className="ac-btn ac-btn-secondary" href="#quick-sign-up">
+              Ask about dates
+              <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
         )}
       </div>
     </section>
