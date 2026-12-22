@@ -460,7 +460,7 @@ export const resourceArticles: ResourceArticle[] = [
         heading: "How long does it take to become an RDA in California?",
         paragraphs: [
           "The Board's work-experience pathway requires at least 15 months and 1,280 hours of qualifying work. Other pathways have different requirements, so check the Board's list before you plan a licensing date.",
-          "You also need the required course certificates, a completed application with fingerprints, and a passing score on the RDA Combined Written and Law and Ethics Examination.",
+          "You also need the required course certificates, an approved application, a fingerprint check and a passing score on the RDA Combined Written and Law and Ethics Examination.",
         ],
         links: [{ href: "/resources/how-to-get-rda-license-california", label: "Compare all seven RDA pathways" }],
       },
@@ -644,7 +644,7 @@ export const resourceArticles: ResourceArticle[] = [
       alt: "Student polishing teeth on a typodont during coronal polish practice.",
     },
     intro:
-      "To get a Registered Dental Assistant (RDA) license in California, you qualify through one of the Dental Board's pathways, complete the required courses, submit an application with a $120 fee and fingerprints, and pass the RDA Combined Written and Law and Ethics Examination. The work-experience pathway requires at least 15 months and 1,280 hours.",
+      "To get a Registered Dental Assistant (RDA) license in California, you qualify through one of the Dental Board's pathways, complete the required courses, submit an application with a $120 fee, clear a fingerprint check, and pass the RDA Combined Written and Law and Ethics Examination. The work-experience pathway requires at least 15 months and 1,280 hours.",
     keyTakeaways: [
       "The Board lists seven ways to qualify. A school program is not the only one.",
       "Six course areas are on the Board's list, and several certificates have age limits on the day you apply.",
@@ -658,8 +658,8 @@ export const resourceArticles: ResourceArticle[] = [
         steps: [
           "Pick the Board pathway that matches your education and work history.",
           "Finish the required courses and keep every certificate.",
-          "Get fingerprinted through Live Scan for the DOJ and FBI checks.",
           "Apply online through BreEZe or by mail, with the $120 fee and the forms for your pathway.",
+          "Wait for the Live Scan Request Form, which the Board provides once it has processed your application. Then get fingerprinted for the DOJ and FBI checks.",
           "After the Board approves you, schedule and pass the RDA Combined Written and Law and Ethics Examination with PSI.",
         ],
       },
