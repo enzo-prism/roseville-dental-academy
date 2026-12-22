@@ -279,3 +279,13 @@ The isolated enrollment pilot now reads the same rolling Infection Control dates
 Ten default Linux captures and two calendar-specific home captures were reviewed for the December release. See [capture provenance](../tests/baselines/live/visual/PROVENANCE.md) and the [calendar registry notes](../tests/baselines/live/visual/calendar/README.md). No tolerance or masking changes were needed.
 
 The holiday mascot check records the hat's actual `animationstart` event after a press. The 700 ms animation can finish while Playwright inspects the face on a busy browser. The test still checks the expected animation name, four paths, replay and cleanup. For phone forms, check that the floating chat control yields to the inquiry card and comes back when the card leaves the viewport. The inline chat link stays available.
+
+### December 22, 2026 · Design and UX review
+
+`tests/form-and-menu-ux.spec.ts` runs with `pnpm test:interactions`. It covers the phone field cursor after a mid-number edit, typing without script errors, the sticky close button in the phone menu, a Courses click right after hover, scrolling that menu on short windows, and the home photo grid on phones.
+
+Run a build with no upcoming class dates before a schedule gap: set `reviewedOn` in a scratch copy of `data/course-schedule.json` past the last date, never in the committed file. The home schedule should show "Ask admissions for upcoming dates." with an "Ask about dates" button to the request form.
+
+The visual gate fails on three intended changes until their references are replaced: home desktop, home mobile and photos desktop. The home photo grid has no gap on phones, the six class photos fill three columns, and accents on ink bands use `brand-sky`. Take the replacements from the `visual-baselines` artifact of Linux run 51106139125 (captured at `d47e03d`), review them, and commit only those three PNGs. Do not raise the tolerance or commit renders from another machine.
+
+Checked in Chromium and WebKitGTK. Firefox was not run.
