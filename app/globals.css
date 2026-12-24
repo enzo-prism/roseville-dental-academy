@@ -1000,7 +1000,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   /* The pill is white in both themes. */
-  color: #14212d;
+  color: var(--ink);
   display: inline-flex;
   font-size: 12px;
   font-weight: 700;
