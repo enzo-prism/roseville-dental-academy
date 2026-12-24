@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 
 import { adLandingPages, isPaidTrafficLanderSlug } from "@/lib/ad-landing-pages";
 import type { PublishedCourseScheduleStatus } from "@/lib/published-course-schedule";
+import { resourceArticles } from "@/lib/resource-articles";
 import { siteContact } from "@/lib/site-data";
 import { activeSitePromo, fallbackAnnouncement } from "@/lib/site-promo";
 import { publishedPromoActive } from "./support/published-promo";
@@ -2257,8 +2258,8 @@ test("local SEO landing pages serve indexable metadata, schema, and sitemap entr
   const landingPages: Array<{ path: string; title: string; h1: string }> = [
     {
       path: "/dental-assisting-school",
-      title: "Dental Assisting School near Sacramento | Roseville Dental Academy",
-      h1: "Dental Assisting School near Sacramento",
+      title: "Dental Assistant School near Sacramento & Roseville | 9 Weeks",
+      h1: "Dental Assistant School near Sacramento and Roseville",
     },
     ...[
       ["sacramento", "Sacramento", "Sacramento"],
@@ -2276,13 +2277,13 @@ test("local SEO landing pages serve indexable metadata, schema, and sitemap entr
       ["natomas", "Natomas", "Natomas"],
     ].map(([slug, titleCity, h1City]) => ({
       path: `/dental-assisting-school/${slug}`,
-      title: `Dental Assisting near ${titleCity} | Roseville Dental Academy`,
-      h1: `Dental Assisting Program for ${h1City} Students`,
+      title: `Dental Assistant School near ${titleCity} | 9-Week Program`,
+      h1: `Dental Assistant School near ${h1City}`,
     })),
     {
       path: "/dental-assisting-school/yuba-city",
-      title: "Dental Assisting & RDA Courses near Yuba City | Roseville",
-      h1: "Dental Assisting Program for Yuba City Students",
+      title: "Dental Assistant School & RDA Courses near Yuba City",
+      h1: "Dental Assistant School near Yuba City",
     },
     {
       path: "/for-dental-offices",
@@ -2444,4 +2445,44 @@ test.afterAll(async () => {
     localOrigin,
     results: smokeSummary,
   });
+});
+
+test("guide tables and section links are complete in the server HTML", async ({ page, request }) => {
+  const slugs = [
+    "how-to-become-a-dental-assistant-in-california",
+    "dental-assisting-school-cost-california",
+    "how-long-does-it-take-to-become-a-dental-assistant",
+    "rda-vs-dental-assistant-california",
+    "how-to-get-rda-license-california",
+    "dental-assistant-salary-sacramento",
+    "course-certificates-vs-rda-license-renewal-california",
+  ];
+  const internalLinks = new Set<string>();
+
+  for (const article of resourceArticles) {
+    for (const section of article.sections) {
+      for (const link of section.links ?? []) internalLinks.add(link.href);
+      for (const row of section.table?.rows ?? []) {
+        expect(row, `${article.slug} ${section.id}`).toHaveLength(section.table?.columns.length ?? 0);
+      }
+    }
+  }
+  for (const href of internalLinks) {
+    expect((await request.get(`${localOrigin}${href}`)).status(), href).toBe(200);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const slug of slugs) {
+    await page.goto(`${localOrigin}/resources/${slug}`, { waitUntil: "domcontentloaded" });
+    const tables = page.locator("main table");
+    expect(await tables.count(), slug).toBeGreaterThan(0);
+    for (const table of await tables.all()) {
+      await expect(table.locator("caption")).not.toBeEmpty();
+      expect(await table.locator("tbody th[scope='row']").count()).toBe(await table.locator("tbody tr").count());
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      `${slug} must not scroll sideways on a phone`,
+    ).toBeLessThanOrEqual(0);
+  }
 });

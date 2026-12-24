@@ -236,11 +236,11 @@ export const spanishGuides: SpanishGuide[] = [
     intro:
       "Los ingresos de un asistente dental en el área metropolitana de Sacramento y Roseville dependen del nivel de experiencia, las certificaciones clínicas aprobadas por el estado y si el profesional cuenta con la licencia de Asistente Dental Registrado (RDA).",
     datePublished: "2026-12-07",
-    dateModified: "2026-12-07",
+    dateModified: "2026-12-22",
     keyTakeaways: [
       "Los puestos iniciales suelen pagar menos al comienzo mientras gana experiencia clínica, y aumentan conforme suma certificación de Rayos X (X1036), Coronal Polish (CP148) y Selladores (PF186).",
       "Obtener la licencia RDA amplía las funciones permitidas por la Junta Dental de California y suele abrir acceso a salarios más altos en consultorios generales y de especialidad.",
-      "Consulte cifras salariales actualizadas en la Oficina de Estadísticas Laborales de EE. UU. (BLS) y en vacantes locales del área de Sacramento.",
+      "La mediana en Sacramento-Roseville-Folsom es de $28.16 por hora, y la mitad central gana entre $23.04 y $30.45 (BLS, mayo de 2025). Incluye todos los niveles de experiencia y a los RDA, así que no es un salario inicial garantizado.",
     ],
     sections: [
       {
@@ -299,6 +299,10 @@ export const spanishGuides: SpanishGuide[] = [
       },
     ],
     sources: [
+      {
+        label: "O*NET OnLine: salarios de asistentes dentales en California (BLS, mayo de 2025)",
+        href: "https://www.onetonline.org/link/localwages/31-9091.00?st=CA",
+      },
       {
         label: "U.S. Bureau of Labor Statistics: Dental Assistants Occupational Outlook",
         href: "https://www.bls.gov/ooh/healthcare/dental-assistants.htm",

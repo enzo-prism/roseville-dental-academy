@@ -25,6 +25,7 @@ import {
   RESOURCES_BASE_PATH,
   resourceArticlePath,
   type ResourceArticle,
+  type ResourceTable,
 } from "@/lib/resource-articles";
 
 function sectionParagraphs(paragraphs: string[]) {
@@ -33,6 +34,60 @@ function sectionParagraphs(paragraphs: string[]) {
       {paragraph}
     </p>
   ));
+}
+
+const updatedDateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+function ArticleTable({ id, table }: { id: string; table: ResourceTable }) {
+  const wide = table.columns.length > 3;
+
+  return (
+    <div className="space-y-3">
+      <div
+        aria-labelledby={`${id}-caption`}
+        className="overflow-x-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        role="region"
+        tabIndex={0}
+      >
+        <table className={`w-full border-collapse text-left text-sm leading-6 ${wide ? "min-w-2xl" : ""}`}>
+          <caption className="px-4 pt-4 pb-3 text-left font-semibold text-foreground" id={`${id}-caption`}>
+            {table.caption}
+          </caption>
+          <thead className="border-y border-border bg-muted/40 text-foreground">
+            <tr>
+              {table.columns.map((column, index) =>
+                column ? (
+                  <th className="px-4 py-3 align-bottom font-semibold" key={index} scope="col">
+                    {column}
+                  </th>
+                ) : (
+                  <td className="px-4 py-3" key={index} />
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border tabular-nums">
+            {table.rows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, index) =>
+                  index === 0 ? (
+                    <th className="px-4 py-3 align-top font-semibold text-foreground" key={index} scope="row">
+                      {cell}
+                    </th>
+                  ) : (
+                    <td className="px-4 py-3 align-top text-muted-foreground" key={index}>
+                      {cell}
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.note ? <p className="text-sm leading-6 text-muted-foreground">{table.note}</p> : null}
+    </div>
+  );
 }
 
 export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
@@ -78,7 +133,10 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
           </p>
           <p className="mt-6 inline-flex items-center gap-2 text-sm text-primary-foreground/80">
             <Clock aria-hidden="true" className="size-4" />
-            {article.readMinutes} min read
+            <span>
+              {article.readMinutes} min read · Updated{" "}
+              <time dateTime={article.dateModified}>{updatedDateFormat.format(new Date(article.dateModified))}</time>
+            </span>
           </p>
         </div>
       </section>
@@ -113,12 +171,33 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
               {section.heading}
             </h2>
             {sectionParagraphs(section.paragraphs)}
+            {section.steps ? (
+              <ol className="list-decimal space-y-2 pl-5 text-base leading-7 text-muted-foreground marker:font-semibold marker:text-primary">
+                {section.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            ) : null}
+            {section.table ? <ArticleTable id={section.id} table={section.table} /> : null}
             {section.bullets ? (
               <ul className="list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground marker:text-primary">
                 {section.bullets.map((bullet, index) => (
                   <li key={index}>{bullet}</li>
                 ))}
               </ul>
+            ) : null}
+            {section.links ? (
+              <p className="flex flex-wrap gap-x-5 gap-y-3">
+                {section.links.map((link) => (
+                  <Link
+                    className="text-sm font-semibold text-primary underline underline-offset-4"
+                    href={link.href}
+                    key={link.href}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </p>
             ) : null}
           </section>
         ))}
@@ -129,7 +208,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
               Official sources
             </h2>
             <p className="text-sm leading-6 text-muted-foreground">
-              Sources checked on <time dateTime={article.dateModified}>{article.dateModified}</time>. Review the Board’s current requirements before enrolling or applying.
+              Sources checked on <time dateTime={article.dateModified}>{updatedDateFormat.format(new Date(article.dateModified))}</time>. Check the current official pages before enrolling or applying.
             </p>
             <ul className="list-disc space-y-3 pl-5 text-base leading-7 marker:text-primary">
               {article.sources.map((source) => (

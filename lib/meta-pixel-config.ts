@@ -29,6 +29,8 @@ export function getMetaPixelBootstrapCode(
     fbq('trackSingle', ${JSON.stringify(secondaryPixelId)}, 'PageView');`
     : `fbq('track', 'PageView');`;
 
+  // disablePushState must be set before fbevents.js loads. Without it Meta also
+  // counts history changes itself, doubling the PageView MetaPixel sends.
   return `
     if (!${getMetaMeasurementAllowedCode()}) {
       if (window.fbq) window.fbq('consent', 'revoke');
@@ -37,7 +39,7 @@ export function getMetaPixelBootstrapCode(
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
+    n.queue=[];n.disablePushState=!0;t=b.createElement(e);t.async=!0;
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     ${JSON.stringify(META_PIXEL_SCRIPT_SRC)});

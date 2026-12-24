@@ -40,7 +40,7 @@ const UNSET_BOOTSTRAP = `
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
+    n.queue=[];n.disablePushState=!0;t=b.createElement(e);t.async=!0;
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     ${JSON.stringify(META_PIXEL_SCRIPT_SRC)});
@@ -51,7 +51,7 @@ const UNSET_BOOTSTRAP = `
   `.trim();
 
 test.describe("optional secondary Meta Pixel config", () => {
-  test("unset secondary keeps the historical single-pixel bootstrap byte-for-byte", () => {
+  test("unset secondary keeps the reviewed single-pixel bootstrap byte-for-byte", () => {
     withPixelEnv({ secondary: undefined }, () => {
       expect(getMetaPixelId()).toBe(DEFAULT_META_PIXEL_ID);
       expect(getMetaSecondaryPixelId()).toBe("");
