@@ -388,7 +388,7 @@ export function LiveCoursePage({ course }: { course: LiveCourseContent }) {
   const phoneHref = `tel:${siteContact.phone.replace(/\D/g, "")}`;
   const title =
     course.id === "dental-assisting-program"
-      ? "Dental Assisting Training in Roseville"
+      ? "Dental Assistant School in Roseville"
       : course.id === "radiation-safety"
         ? "Dental X-Ray & Radiation Safety Course"
         : hero

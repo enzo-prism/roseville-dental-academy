@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { daLectureAnswer, daTuitionAnswer, getAcademyCourse } from "@/lib/academy-catalog";
+import { localCities, localCityPath } from "@/lib/local-seo-pages";
 import { siteContact } from "@/lib/site-data";
 import { radiationSafetyPrerequisites, type LiveCourseId } from "@/lib/live-course-content";
 
@@ -35,6 +36,8 @@ export function CourseDecisionGuide({ courseId }: { courseId: LiveCourseId }) {
             <Link className="ac-inline-link" href="/es/programa-de-asistente-dental" hrefLang="es">Información del programa en español</Link>
             <Link className="ac-inline-link" href="/resources/dental-assisting-school-cost-california">Tuition and cost questions</Link>
             <Link className="ac-inline-link" href="/resources/how-long-does-it-take-to-become-a-dental-assistant">Training and licensing timelines</Link>
+            <Link className="ac-inline-link" href="/resources/dental-assistant-salary-sacramento">Dental assistant pay near Sacramento</Link>
+            <Link className="ac-inline-link" href="/resources/how-to-get-rda-license-california">How to get an RDA license</Link>
           </> : <>
             <a className="ac-inline-link" href="#upcoming-classes">Check upcoming class dates</a>
             <a className="ac-inline-link" href="https://www.dbc.ca.gov/applicants/course_rs.pdf">Verify provider X1036 on the Board list</a>
@@ -44,6 +47,16 @@ export function CourseDecisionGuide({ courseId }: { courseId: LiveCourseId }) {
           <a className="ac-inline-link" href="https://www.dbc.ca.gov/applicants/become_licensed_rda.shtml">Current California RDA requirements</a>
           <a className="ac-inline-link" href={`tel:${siteContact.phone.replace(/\D/g, "")}`}>Ask admissions: {siteContact.phone}</a>
         </nav>
+        {program ? (
+          <nav aria-label="Commute details by city" className="flex flex-wrap gap-4">
+            <span className="ac-body">Drive times to class:</span>
+            {localCities.map((city) => (
+              <Link className="ac-inline-link" href={localCityPath(city.slug)} key={city.slug}>
+                {city.name}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </div>
     </article>
   );

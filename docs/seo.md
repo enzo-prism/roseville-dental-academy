@@ -112,7 +112,7 @@ Explicit `app/` routes win, so these paths are not shadowed.
 | Path | Purpose |
 | --- | --- |
 | `/dental-assisting-school` | Hub for Sacramento-area commute pages |
-| `/dental-assisting-school/{city}` | Sacramento, Rocklin, Lincoln, Folsom, Citrus Heights, Auburn |
+| `/dental-assisting-school/{city}` | 14 city pages, listed in `lib/local-seo-pages.ts` |
 | `/for-dental-offices` | 8-hour Infection Control course option for office teams |
 | `/rda-certification-courses` | Five Board-approved / BLS courses in recommended order |
 | `/es/programa-de-asistente-dental` | Spanish summary of the 9-week program |
@@ -167,3 +167,15 @@ Content review found conflicting legacy lecture-format statements (online versus
 - **Content & local expansion:** Added 8 grounded resource guides to `lib/resource-articles.ts` (bringing `/resources` to 15 guides across Dental Front Desk, Dental X-Ray X1036, Coronal Polish/Sealants, Dental Practice Act, BLS/CPR, and 9-week vs. community college comparison), 3 Spanish guides under `/es/[slug]` (`lib/spanish-guides.ts`) with reciprocal `hreflang`, and 8 OSRM-measured city pages in `lib/local-seo-pages.ts` (Granite Bay, Antelope, Orangevale, Fair Oaks, Carmichael, Rancho Cordova, Natomas, Yuba City — 14 cities total).
 - **HTML/SVG payload trim:** Deduplicated repeated path strings inside `InstagramBrandLogo` (`components/site/social-brand-logo.tsx`) and `GarlandBulbs` (`components/site/seasonal/christmas-lights.tsx`) using SVG `<defs>` + `<use>`, reducing decoded HTML on `/` from ~636 KB to ~615 KB even after adding SSR header links and homepage hub links.
 - **Remaining external items (outside repo):** Publishing Q1 2027 cohort dates in the RDA Dashboard Class dates editor, Google Business Profile Products/Services & Posts, third-party Yelp/Facebook review diversification, and verifying canonical URLs on Dental Board of California `.ca.gov` provider PDFs and local partner directories.
+
+## December 22, 2026 SEO & AEO release
+
+- **Baseline (Search Console, November 23–December 20):** 688 clicks, 39.4K impressions, 1.7% CTR, average position 13.4. Google's AI features report shows 125 clicks from 8.05K impressions. Guides had the widest gap: how-long 4,417 impressions/15 clicks, become-DA 9,779/41, cost 3,248/16, RDA vs. DA 2,899/5, salary 1,626/7, certificates vs. renewal 782/0. These are pre-release numbers, not results.
+- **Answer-first guides:** Those six guides now open with a direct answer, use question headings and carry official figures. `ResourceArticleSection` gained optional `steps` (ordered list), `table` (captioned, with row and column headers, scrolls inside its own card) and `links` (contextual next steps). Course prices and hours in tables come from `lib/academy-catalog.ts`.
+- **New guide:** `/resources/how-to-get-rda-license-california` covers the Board's seven pathways, required courses, fee and exam. It says the 9-week program does not by itself qualify a student for the license. `/journey` stays the step-by-step roadmap.
+- **Renewal intent:** `/resources/course-certificates-vs-rda-license-renewal-california` keeps its URL and is retitled around RDA license renewal, because that is what people search.
+- **Pay figures:** The English and Spanish salary guides use BLS May 2025 wage data. The figures cover all experience levels, licensed and unlicensed, so never present them as starting pay. The homepage and FAQ still carry the academy's own "$18–$22" starting-pay line.
+- **"Dental assistant school" wording:** Searchers say "dental assistant", so the program H1, the school hub and the city titles and H1s use it. The Infection Control title now names the course, audience and price.
+- **City pages:** Search Console listed city pages as discovered but never crawled. The program page now links to all 14, and the pay guide links to three.
+- **Sitemap:** `CONTENT_UPDATED_BY_PATH` moves `lastmod` only for pages whose content changed. Add to it instead of raising the site-wide date.
+- **Yearly review:** Re-check Dental Board fees and pathways, and BLS wages, against each guide's "Official sources" before updating `dateModified`.

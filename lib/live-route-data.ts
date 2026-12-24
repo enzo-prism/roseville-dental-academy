@@ -71,7 +71,7 @@ const ROUTE_TITLE_OVERRIDES: Record<string, string> = {
   "/bls%2Fcpr-1":
     "BLS/CPR for Dental & Healthcare Providers | Roseville ($85)",
   "/infection-control":
-    "8-Hour Dental Infection Control (IC189) | Roseville, CA",
+    "8-Hour Infection Control Course for Dental Assistants | $395",
   "/radiation-safety":
     "Dental X-Ray & Radiation Safety Course (X1036) | Roseville",
   "/coronal-polish":
