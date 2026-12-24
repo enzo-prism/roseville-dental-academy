@@ -17,7 +17,7 @@
     },
     {
       "path": "/api/student-enrollment/confirmation-drain",
-      "schedule": "*/5 * * * *"
+      "schedule": "20 * * * *"
     }
   ],
   "redirects": [

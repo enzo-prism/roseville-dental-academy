@@ -4,7 +4,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 
 import { AnalyticsBootstrap } from "@/components/site/analytics-bootstrap";
-import { GoogleAnalytics } from "@/components/site/google-analytics";
 import { GlobalStructuredData } from "@/components/site/structured-data";
 import { HotjarAnalytics } from "@/components/site/hotjar-analytics";
 import { InteractionAnalytics } from "@/components/site/interaction-analytics";
@@ -76,7 +75,6 @@ export default function RootLayout({
         {/* Analytics stay outside the theme provider so theme changes never re-render trackers. */}
         <PublicRouteOnly>
           <WhatsAppFab />
-          <GoogleAnalytics />
           <HotjarAnalytics />
           <MetaPixel />
           <OpenAIAdsPixel />
