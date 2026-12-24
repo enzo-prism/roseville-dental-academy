@@ -1658,7 +1658,11 @@ test("key public pages render full-page image slots after lazy promotion", async
 
     for (let index = 0; index < 60; index += 1) {
       const reachedBottom = await page.evaluate(() => {
-        window.scrollBy(0, Math.max(500, Math.floor(window.innerHeight * 0.85)));
+        // Smooth scrolling restarts on every call and never reaches the page end.
+        window.scrollBy({
+          behavior: "instant",
+          top: Math.max(500, Math.floor(window.innerHeight * 0.85)),
+        });
         return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
       });
 

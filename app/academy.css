@@ -8030,3 +8030,16 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-social-channel-b
   outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* Resource hub: a lone last guide takes the whole row. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ac-guide-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ac-guide-grid > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}

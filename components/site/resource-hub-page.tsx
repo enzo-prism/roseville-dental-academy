@@ -37,7 +37,7 @@ export function ResourceHubPage() {
       </section>
 
       <div className="ac-container py-12 sm:py-16">
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="ac-guide-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {resourceArticles.map((article) => (
             <li className="h-full" key={article.slug}>
               <Card className="relative flex h-full flex-col border-border bg-card transition-colors hover:border-primary/40">
