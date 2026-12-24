@@ -8,10 +8,11 @@ Roseville Dental Academy uses Vercel Web Analytics for page views and custom eve
 - `components/site/analytics-bootstrap.tsx` injects the GA4, Google Ads (`AW-1012019828`), and Meta Pixel snippets in the document head so a 2–3s in-app visit still records `page_view`. One `gtag.js` tag (loaded with the GA4 ID) then `config`s both the GA4 measurement ID and the Google Ads ID. Do not add a second `gtag.js` script.
 - `app/lp/[slug]/page.tsx` serves noindex ad landing pages for paid social campaigns. The three live Meta landers (`/lp/dental-assisting-enroll`, `/lp/coronal-sealants-renewal`, `/lp/infection-control-office-compliance`) use stripped chrome and a first-viewport form.
 - `components/site/interaction-analytics.tsx` is the custom event source of truth.
-- `components/site/google-analytics.tsx` owns SPA page-view updates after the head bootstrap.
+- `components/site/google-analytics.tsx` exports `trackGaEvent`, the helper for named GA4 events. It does not send page views.
+- GA4 page views: the head bootstrap sends one explicit landing `page_view` (`send_page_view: false` on the config). Later in-site page views come from the GA4 stream's Enhanced Measurement setting **Page changes based on browser history events**, which must stay on. Never put `page_path` or `page_location` in `gtag('config', ...)`: gtag keeps those for the whole visit. Until December 22, 2026 that filed in-site page views under the visitor's landing page, so Pages reports before the release overstate landing pages (mostly `/`). A second `config` call for the same ID does not send a page view.
 - `components/site/meta-pixel.tsx` owns Meta Pixel SPA page-view tracking and safe standard event helpers.
 - `components/site/openai-ads-pixel.tsx` owns ChatGPT Ads Pixel initialization, consent enforcement, PII-free page views, and accepted-lead measurement. Phone and WhatsApp clicks do not fire `lead_created`.
-- `lib/analytics-page-url.ts` keeps `page_location` and `page_path` as origin + pathname + `window.location.search` so `utm_*` and `fbclid` survive the gtag config.
+- `lib/analytics-page-url.ts` keeps `page_location` and `page_path` as origin + pathname + `window.location.search` so `utm_*` and `fbclid` survive on named events. The bootstrap keeps the same query string on the landing `page_view`.
 
 ## Paid Social Landing Pages
 
@@ -179,7 +180,7 @@ The private `/enroll` layout loads GA4 under the same GPC, DNT, and denied-cooki
 
 ## Meta Pixel
 
-The Meta Pixel base code uses the shared `lib/meta-pixel-config.ts` default pixel ID `356932321507746` (public override retained). GPC, DNT, or any explicit denied RDA consent cookie blocks/revokes JavaScript Meta measurement. Unknown consent preserves the existing browser behavior without writing a consent grant. It sends the initial `PageView` during page load, then `components/site/meta-pixel.tsx` sends additional `PageView` events on client-side route changes.
+The Meta Pixel base code uses the shared `lib/meta-pixel-config.ts` default pixel ID `356932321507746` (public override retained). GPC, DNT, or any explicit denied RDA consent cookie blocks/revokes JavaScript Meta measurement. Unknown consent preserves the existing browser behavior without writing a consent grant. It sends the initial `PageView` during page load, then `components/site/meta-pixel.tsx` sends additional `PageView` events on client-side route changes. The bootstrap sets `fbq.disablePushState` before `fbevents.js` loads, because Meta otherwise also counts history changes itself and each in-site page view is recorded twice (as it was until December 22, 2026).
 
 An optional second browser pixel is read from `NEXT_PUBLIC_META_SECONDARY_PIXEL_ID`. It is unset by default, so the bootstrap stays the historical `fbq('init', primary)` plus `fbq('track', 'PageView')` snippet. The intended Infection Control ads dataset is `2267802987317047`; it is not a code default. A blank value or a value equal to the primary ID is treated as unset. When set and distinct, both pixels are initialized under the same consent/GPC/DNT gate, `PageView` and accepted `Lead` are sent once to each pixel with `fbq('trackSingle', id, ...)`, and Lead uses the same `eventID` on both calls. The noscript image for the secondary ID is emitted only then.
 

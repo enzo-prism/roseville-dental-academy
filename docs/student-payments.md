@@ -315,15 +315,24 @@ logs before any deliberate resend; do not reset its status blindly. Keep the pil
 origin aligned with the deployed enrollment origin.
 
 The production Vercel cron also calls `GET /api/student-enrollment/confirmation-drain`
-every five minutes, authenticated with the existing `CRON_SECRET` bearer token. It
+once an hour, authenticated with the existing `CRON_SECRET` bearer token. It
 only processes live paid `pending`/`sending` confirmations while live email is enabled;
 it keeps working when new payments are disabled. Each run uses the same immutable
 payloads, provider idempotency keys, send leases, 12-hour review cutoff, and bounded
 100-row / 20-second drain as the staff retry. It never retries `review` rows or sends
 test-mode mail. Responses contain counts only; a processing error returns 503 and
 eligible rows remain available for the next scheduled run. Check cron failures and
-the staff roster for mail requiring review. This five-minute schedule requires the
-existing Vercel Pro plan; daily scheduling would exceed the ambiguity review window.
+the staff roster for mail requiring review. The webhook sends each confirmation as soon
+as payment is recorded, so this job only retries mail that failed or timed out, and a
+failed confirmation can wait up to an hour for its next automatic attempt. Staff can
+retry sooner from the roster.
+
+Keep the job hourly. Every run queries the database, and Neon suspends an idle compute
+only after five minutes, so a five-minute schedule keeps it running all day. At Neon's
+smallest size (0.25 CU) that is about 180 CU-hours a month against the Free plan's 100;
+past the limit Neon answers HTTP 402, which stops checkout and production builds. Do not
+make it daily either: that would exceed the 12-hour ambiguity review window. An hourly
+schedule still requires the existing Vercel Pro plan.
 
 Preparing a verified sender and storing its restricted API key does not require turning
 on `RDA_STUDENT_EMAIL_LIVE_ENABLED`. Keep that flag off while the communication hold

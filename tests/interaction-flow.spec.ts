@@ -2956,7 +2956,7 @@ test.describe("live-style interaction flows", () => {
       }
     });
 
-    test("GA4 config keeps the query string on paid landers", async ({ page }) => {
+    test("GA4 landing page_view keeps the query string and config stays page-free", async ({ page }) => {
       await gotoSettled(
         page,
         "/lp/dental-assisting-enroll?utm_content=test123&fbclid=meta_preview_click",
@@ -2969,18 +2969,22 @@ test.describe("live-style interaction flows", () => {
         );
         const pixel = document.querySelector("#rda-meta-pixel");
         const dataLayer = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
-        const config = dataLayer.find((entry) => {
-          if (!entry || typeof entry !== "object") return false;
-          const command = entry as ArrayLike<unknown>;
-          return command[0] === "config" && typeof command[2] === "object" && command[2] !== null;
-        }) as ["config", string, { page_location?: string; page_path?: string }] | undefined;
+        const commands = dataLayer.map((entry) => Array.from((entry ?? []) as ArrayLike<unknown>));
+        const configs = commands.filter((command) => command[0] === "config");
+        const pageViews = commands.filter((command) => command[0] === "event" && command[1] === "page_view");
+        const landing = pageViews[0]?.[2] as { page_location?: string; send_to?: string } | undefined;
 
         return {
           bootstrapInHead: bootstrap?.parentElement?.tagName === "HEAD",
           gtagSrcInHead: gtagSrc?.parentElement?.tagName === "HEAD",
           hasSearchInBootstrap: Boolean(bootstrap?.textContent?.includes("window.location.search")),
-          pageLocation: config?.[2]?.page_location ?? "",
-          pagePath: config?.[2]?.page_path ?? "",
+          // gtag repeats config fields on every later hit of the visit.
+          configPageFields: configs.flatMap((command) =>
+            Object.keys((command[2] as Record<string, unknown> | undefined) ?? {}).filter((key) => key.startsWith("page_")),
+          ),
+          pageLocation: landing?.page_location ?? "",
+          pageViewCount: pageViews.length,
+          pageViewTarget: landing?.send_to ?? "",
           pixelInHead: pixel?.parentElement?.tagName === "HEAD",
           pixelHasPageView: Boolean(pixel?.textContent?.includes("fbq('track', 'PageView')")),
         };
@@ -2990,7 +2994,9 @@ test.describe("live-style interaction flows", () => {
       expect(analytics.bootstrapInHead || analytics.gtagSrcInHead).toBe(true);
       expect(analytics.pixelInHead || analytics.pixelHasPageView).toBe(true);
       expect(analytics.pageLocation).toContain("utm_content=test123");
-      expect(analytics.pagePath).toContain("utm_content=test123");
+      expect(analytics.configPageFields).toEqual([]);
+      expect(analytics.pageViewCount).toBe(1);
+      expect(analytics.pageViewTarget).toMatch(/^G-/);
       expect(analytics.pageLocation).toContain("fbclid=meta_preview_click");
     });
   });
