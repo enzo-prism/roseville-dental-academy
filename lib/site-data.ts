@@ -1015,7 +1015,7 @@ export const studentFaqHighlights = [
       "The Dental Assisting Training Course is intended for students age 16 and older. Students under 18 should expect parent or guardian consent paperwork.",
   },
   {
-    question: "When are the next 2026 class dates?",
+    question: "When are the next class dates?",
     answer:
       Object.entries(courseScheduleCourseDetails).map(([id, course]) => `${course.label}: ${getAvailableCourseDateList(id as CourseScheduleId)}.`).join(" ") + ` ${courseScheduleNote}`,
   },
@@ -1064,7 +1064,7 @@ export const photoGroups: GalleryGroup[] = [
     ],
   },
   {
-    title: "Xrays",
+    title: "X-rays",
     copy:
       "Images that reflect radiography practice and patient positioning inside training.",
     items: [

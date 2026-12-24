@@ -383,3 +383,122 @@ test.describe("Responsive course discovery", () => {
     expect(box.x + box.width).toBeLessThan((await chat.boundingBox())!.x);
   });
 });
+
+test.describe("layout consistency across page families", () => {
+  test("social pages show every post uncropped and fill the page width", async ({ page }) => {
+    for (const path of ["/facebook", "/tiktok", "/instagram"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await gotoSettled(page, path);
+      const heroPhoto = await page.locator(".ac-page-hero-aside .ac-photo").boundingBox();
+      expect(heroPhoto?.height ?? 0, `${path} hero photo`).toBeGreaterThan(200);
+      const grid = page.locator(".ac-social-masonry").first();
+      const container = (await grid.boundingBox())!;
+      const cards = await grid.locator(":scope > [data-rda-social-post-card]").evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().right),
+      );
+      expect(Math.abs(Math.max(...cards) - (container.x + container.width)), `${path} width`).toBeLessThan(2);
+
+      const cropped = await grid.locator('[data-rda-social-local-media="image"]').evaluateAll(async (frames) => {
+        const issues: string[] = [];
+        for (const frame of frames) {
+          const image = frame.querySelector("img")!;
+          image.loading = "eager";
+          await image.decode().catch(() => undefined);
+          const box = frame.getBoundingClientRect();
+          const ratio = image.naturalWidth / image.naturalHeight;
+          if (box.height && Math.abs(box.width / box.height - ratio) > 0.03) issues.push(image.alt);
+        }
+        return issues;
+      });
+      expect(cropped, `${path} cropped images`).toEqual([]);
+    }
+  });
+
+  test("social video covers are not black frames", async ({ page }) => {
+    for (const path of ["/facebook", "/tiktok"]) {
+      await gotoSettled(page, path);
+      const dark = await page.locator(".rda-social-video").evaluateAll(async (videos) => {
+        const issues: string[] = [];
+        for (const video of videos as HTMLVideoElement[]) {
+          const image = new Image();
+          image.src = video.poster;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 16;
+          const context = canvas.getContext("2d")!;
+          context.drawImage(image, 0, 0, 16, 16);
+          const data = context.getImageData(0, 0, 16, 16).data;
+          let total = 0;
+          for (let index = 0; index < data.length; index += 4) total += data[index] + data[index + 1] + data[index + 2];
+          if (total / (16 * 16 * 3) < 12) issues.push(video.poster);
+        }
+        return issues;
+      });
+      expect(dark, path).toEqual([]);
+    }
+  });
+
+  test("the TikTok mark stays visible on dark surfaces", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoSettled(page, "/facebook");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    const marks = page.locator('main svg[data-rda-social-brand-logo="tiktok"]');
+    await expect(marks.first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  });
+
+  test("tablet grids never strand one card on its own row", async ({ page }) => {
+    for (const width of [820, 1024]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await gotoSettled(page, "/");
+      const rows = await page.locator(".ac-team-grid > *").evaluateAll((nodes) => {
+        const counts: Record<number, number> = {};
+        for (const node of nodes) {
+          const top = Math.round(node.getBoundingClientRect().top / 40);
+          counts[top] = (counts[top] ?? 0) + 1;
+        }
+        return Object.values(counts);
+      });
+      expect(new Set(rows).size, `${width}px instructor rows ${rows}`).toBe(1);
+    }
+  });
+
+  test("the paid lander shows its photo in the hero and every page uses pill buttons", async ({ page }) => {
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoSettled(page, "/lp/dental-assisting-enroll");
+      const media = page.locator(".rda-ad-hero-media-paid");
+      await expect(media).toBeVisible();
+      expect((await media.boundingBox())!.height, `${width}px`).toBeGreaterThan(120);
+    }
+    await gotoSettled(page, "/resources");
+    const radius = await page.locator('main [data-slot="button"]').first().evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return parseFloat(getComputedStyle(node).borderTopLeftRadius) >= box.height / 2;
+    });
+    expect(radius).toBe(true);
+  });
+});
+
+test("account pages share the site's card, field and button styling in both themes", async ({ page }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await gotoSettled(page, "/m/create-account");
+    const card = page.locator(".rda-snapshot-content");
+    expect((await card.boundingBox())!.width).toBeLessThanOrEqual(480);
+    const button = page.locator('[data-ux="ButtonPrimary"]');
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(button).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator('input[name="beacon"]')).toBeHidden();
+    const [heading, surface] = await Promise.all([
+      card.getByRole("heading", { level: 1 }).evaluate((node) => getComputedStyle(node).color),
+      card.evaluate((node) => getComputedStyle(node).backgroundColor),
+    ]);
+    expect(heading).not.toBe(surface);
+    const covered = await card.locator('[data-ux="Section"], [data-ux="Page"]').evaluateAll((nodes) =>
+      nodes.filter((node) => getComputedStyle(node).backgroundColor !== "rgba(0, 0, 0, 0)").length,
+    );
+    expect(covered, `${scheme} wrappers painting over the card`).toBe(0);
+  }
+});

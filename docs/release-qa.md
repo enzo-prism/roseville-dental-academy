@@ -289,3 +289,11 @@ Run a build with no upcoming class dates before a schedule gap: set `reviewedOn`
 The visual gate fails on three intended changes until their references are replaced: home desktop, home mobile and photos desktop. The home photo grid has no gap on phones, the six class photos fill three columns, and accents on ink bands use `brand-sky`. Take the replacements from the `visual-baselines` artifact of Linux run 51106139125 (captured at `d47e03d`), review them, and commit only those three PNGs. Do not raise the tolerance or commit renders from another machine.
 
 Checked in Chromium and WebKitGTK. Firefox was not run.
+
+### December 24, 2026 · Second design pass
+
+`tests/redesign.spec.ts` ("layout consistency across page families") covers uncropped social posts, black video covers, the TikTok mark in dark mode, stranded instructor cards on tablets, the paid lander photo, and pill buttons on utility pages.
+
+This pass changes the buttons, cards, footer and page layouts, so more visual references need replacing than the three listed above. Use the `visual-baselines` artifact from the Linux run on this pull request instead of run 51106139125, review each image, and commit only the intended ones.
+
+Every route was checked for sideways scrolling and text contrast at 320, 390, 844 (landscape phone), 1024, 1280 and 2560 pixels wide, with dark mode at 390 and 1280. White text on the WhatsApp green button is the only contrast exception, by design contract.

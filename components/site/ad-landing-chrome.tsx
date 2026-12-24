@@ -46,7 +46,7 @@ export function AdLandingFooter() {
         </a>
       </p>
       <p className="rda-ad-lander-footer-copy">
-        Copyright © 2026 rosevilledental - All Rights Reserved.
+        Copyright © 2026 Roseville Dental Academy - All Rights Reserved.
       </p>
       <PrismSignature />
     </footer>

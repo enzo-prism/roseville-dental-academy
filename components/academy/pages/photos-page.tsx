@@ -52,7 +52,7 @@ export function PhotosPage({ sourceLabel }: { sourceLabel: string }) {
       <section aria-labelledby="ac-gallery-page-title" className="ac-section ac-section-tight" data-rda-gallery-mode="full" data-rda-stable-widget="gallery">
         <div className="ac-container">
           <div className="ac-heading rda-section-heading" data-reveal="">
-            <p className="ac-eyebrow">
+            <p className="ac-eyebrow ac-eyebrow-plain">
               <Camera aria-hidden="true" />
               Gallery
             </p>
@@ -82,7 +82,7 @@ export function PhotosPage({ sourceLabel }: { sourceLabel: string }) {
         <div className="ac-container">
           <div className="ac-heading-row">
             <div className="ac-heading rda-section-heading" data-reveal="">
-              <p className="ac-eyebrow">
+              <p className="ac-eyebrow ac-eyebrow-plain">
                 <Clapperboard aria-hidden="true" />
                 Straight from our socials
               </p>

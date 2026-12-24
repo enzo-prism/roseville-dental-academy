@@ -354,7 +354,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   display: flex;
   gap: 16px;
   justify-content: space-between;
-  padding: 10px 24px;
+  padding: 10px max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
 }
 
 .rda-ad-lander-logo {
@@ -398,14 +398,17 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-ad-hero-paid {
   grid-template-areas:
     "heading form"
-    "copy form";
+    "copy form"
+    "media form";
   grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  row-gap: 24px;
 }
 
 .rda-ad-hero-paid .rda-ad-hero-heading {
-  align-content: end;
+  align-content: start;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   grid-area: heading;
 }
 
@@ -418,23 +421,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   position: static;
 }
 
-.rda-ad-hero-media-paid {
-  background: none;
-  grid-area: media;
-  margin: 0 auto 8px;
-  max-width: 1180px;
-  min-height: 0;
-  padding: 0 24px 26px;
-  width: 100%;
-}
 
-.rda-ad-hero-media-paid img {
-  display: block;
-  height: auto;
-  max-height: 280px;
-  object-fit: cover;
-  width: 100%;
-}
 
 .rda-ad-details-paid {
   grid-template-columns: 1fr;
@@ -446,8 +433,8 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   gap: 38px;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 0.82fr);
   margin: 0 auto;
-  max-width: 1180px;
-  padding: 58px 24px 34px;
+  max-width: var(--container);
+  padding: 48px var(--gutter) 34px;
 }
 
 .rda-ad-hero-copy {
@@ -457,20 +444,34 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-eyebrow {
-  color: var(--rda-color-primary);
-  font-family: var(--rda-font-heading);
-  font-size: 13px;
+  align-items: center;
+  color: var(--primary);
+  display: flex;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0;
+  gap: 0.5rem;
+  letter-spacing: 0.14em;
   margin: 0;
   text-transform: uppercase;
+}
+
+.rda-ad-eyebrow::before {
+  background: currentColor;
+  border-radius: 99px;
+  content: "";
+  flex: none;
+  height: 2px;
+  width: 1.5rem;
 }
 
 .rda-ad-hero h1 {
   color: var(--rda-color-heading);
   font-family: var(--rda-font-heading);
-  font-size: 50px;
-  letter-spacing: 0;
+  font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   line-height: 1.04;
   margin: 0;
   max-width: 760px;
@@ -478,7 +479,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
 .rda-ad-hero-intro {
   color: var(--rda-color-muted);
-  font-size: 19px;
+  font-size: 1.1rem;
   line-height: 1.65;
   margin: 0;
   max-width: 720px;
@@ -505,9 +506,10 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   align-items: center;
   background: var(--rda-color-accent-surface);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   color: var(--rda-color-heading);
   display: inline-flex;
+  font-size: 0.9rem;
   font-weight: 700;
   gap: 8px;
   line-height: 1.35;
@@ -522,24 +524,32 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-hero-media {
-  background: var(--rda-color-accent-surface);
-  border-radius: 8px;
+  border-radius: var(--radius-media);
   margin: 0;
   min-height: 420px;
   overflow: hidden;
+  position: relative;
 }
 
 .rda-ad-hero-media img {
   display: block;
   height: 100%;
+  inset: 0;
   object-fit: cover;
+  position: absolute;
   width: 100%;
+}
+
+.rda-ad-hero-media-paid {
+  grid-area: media;
+  max-height: 520px;
+  min-height: 260px;
 }
 
 .rda-ad-section {
   margin: 0 auto;
-  max-width: 1180px;
-  padding: 26px 24px;
+  max-width: var(--container);
+  padding: 32px var(--gutter);
 }
 
 .rda-ad-facts {
@@ -549,12 +559,11 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-fact {
-  background: var(--rda-color-surface);
+  background: var(--card);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   display: grid;
   gap: 8px;
-  min-height: 96px;
   padding: 18px;
 }
 
@@ -567,9 +576,10 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-ad-fact strong {
   color: var(--rda-color-heading);
   font-family: var(--rda-font-heading);
-  font-size: 24px;
-  letter-spacing: 0;
-  line-height: 1.1;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .rda-ad-fact strong.rda-ad-fact-value-long {
@@ -591,13 +601,15 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-ad-form-heading h2 {
   color: var(--rda-color-heading);
   font-family: var(--rda-font-heading);
-  letter-spacing: 0;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.18;
+  text-wrap: balance;
   margin: 0;
 }
 
 .rda-ad-section-heading h2 {
-  font-size: 30px;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
 
 .rda-ad-proof-grid {
@@ -608,8 +620,9 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
 .rda-ad-proof-card {
   align-items: start;
+  background: var(--card);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   display: grid;
   gap: 12px;
   grid-template-columns: auto minmax(0, 1fr);
@@ -646,9 +659,9 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-gallery-card {
-  background: var(--rda-color-surface);
+  background: var(--card);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   display: grid;
   grid-template-rows: auto auto;
   margin: 0;
@@ -686,16 +699,25 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-ad-review-grid {
   display: grid;
   gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 }
 
 .rda-ad-review-card {
-  background: var(--rda-color-surface);
+  align-content: start;
+  background: var(--card);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   display: grid;
   gap: 12px;
   min-width: 0;
   padding: 18px;
+}
+
+/* Three quotes in two columns: the last one takes the full row. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .rda-ad-review-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .rda-ad-review-card-top {
@@ -708,7 +730,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
 .rda-ad-rating {
   align-items: center;
-  color: var(--rda-color-primary);
+  color: var(--star);
   display: inline-flex;
   gap: 3px;
 }
@@ -772,6 +794,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-detail-block {
+  align-content: start;
   border-top: 1px solid var(--rda-color-border-soft);
   display: grid;
   gap: 14px;
@@ -792,8 +815,19 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-detail-block li {
-  border-left: 3px solid var(--rda-color-primary);
-  padding-left: 12px;
+  padding-left: 1.4rem;
+  position: relative;
+}
+
+.rda-ad-detail-block li::before {
+  background: var(--primary);
+  border-radius: 99px;
+  content: "";
+  height: 7px;
+  left: 2px;
+  position: absolute;
+  top: 0.65em;
+  width: 7px;
 }
 
 .rda-ad-date-groups {
@@ -821,12 +855,12 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   align-items: center;
   background: var(--rda-color-accent-surface);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   color: var(--rda-color-heading);
   display: inline-flex;
   font-weight: 700;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 14px;
 }
 
 .rda-ad-date-group .rda-ad-date-list > span[data-status="full"] {
@@ -852,13 +886,15 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-form-panel {
-  background: var(--rda-color-surface);
+  align-content: start;
+  align-self: start;
+  background: var(--card);
   border: 1px solid var(--rda-color-border);
-  border-radius: 8px;
-  box-shadow: 0 18px 45px rgba(13, 45, 65, 0.08);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
   display: grid;
   gap: 18px;
-  padding: 22px;
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
   position: sticky;
   top: 96px;
 }
@@ -871,7 +907,8 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-form-heading h2 {
-  font-size: 25px;
+  font-size: 1.5rem;
+  margin-top: 6px;
 }
 
 .rda-ad-form-heading p:last-child {
@@ -881,10 +918,11 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 }
 
 .rda-ad-form-icon {
+  flex: none;
   align-items: center;
   background: var(--rda-color-accent-surface);
   border: 1px solid var(--rda-color-border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   color: var(--rda-color-primary);
   display: inline-flex;
   height: 42px;
@@ -961,7 +999,8 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  color: var(--foreground);
+  /* The pill is white in both themes. */
+  color: var(--ink);
   display: inline-flex;
   font-size: 12px;
   font-weight: 700;
@@ -1046,6 +1085,18 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   min-height: 60vh;
 }
 
+@media (min-width: 900px) {
+  .rda-ad-details-paid .rda-ad-detail-column {
+    gap: 32px 38px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Four cards sit two by two, so none is left alone on a row. */
+  .rda-ad-proof-grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1024px) {
   .rda-ad-hero,
   .rda-ad-course-proof-layout,
@@ -1057,7 +1108,9 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
     grid-template-areas:
       "heading"
       "form"
-      "copy";
+      "copy"
+      "media";
+    grid-template-rows: none;
   }
 
   .rda-ad-hero-paid .rda-ad-hero-heading,
@@ -1076,6 +1129,21 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
   .rda-ad-hero-paid .rda-ad-hero-copy {
     grid-area: copy;
+  }
+
+  .rda-ad-hero-paid .rda-ad-hero-media-paid {
+    align-self: start;
+    min-height: 0;
+    width: 100%;
+  }
+
+  /* The photo stays in flow and sets the height: Safari collapses a grid item
+     that has only an aspect-ratio and an absolutely placed child. */
+  .rda-ad-hero-paid .rda-ad-hero-media-paid img {
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: 420px;
+    position: static;
   }
 
   .rda-ad-hero-paid .rda-ad-hero-actions {
@@ -1102,7 +1170,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
 @media (max-width: 760px) {
   .rda-ad-lander-header {
-    padding: 8px 18px;
+    padding: 8px var(--gutter);
   }
 
   .rda-ad-lander-logo {
@@ -1111,7 +1179,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
   .rda-ad-hero {
     gap: 24px;
-    padding: 34px 18px 20px;
+    padding: 34px var(--gutter) 20px;
   }
 
   .rda-ad-hero-paid {
@@ -1120,19 +1188,11 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   }
 
   .rda-ad-hero-paid h1 {
-    font-size: 30px;
+    font-size: clamp(1.75rem, 8vw, 2.1rem);
   }
 
   .rda-ad-hero-paid .rda-ad-hero-intro {
     font-size: 16px;
-  }
-
-  .rda-ad-hero-media-paid {
-    padding: 0 18px 20px;
-  }
-
-  .rda-ad-hero h1 {
-    font-size: 36px;
   }
 
   .rda-ad-hero-intro {
@@ -1149,10 +1209,17 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   }
 
   .rda-ad-section {
-    padding: 20px 18px;
+    padding: 22px var(--gutter);
   }
 
-  .rda-ad-facts,
+  .rda-ad-fact {
+    padding: 14px;
+  }
+
+  .rda-ad-fact strong {
+    font-size: 1.15rem;
+  }
+
   .rda-ad-gallery,
   .rda-ad-proof-grid {
     grid-template-columns: 1fr;
@@ -1172,16 +1239,16 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
     grid-template-columns: 1fr;
   }
 
-  .rda-ad-section-heading h2 {
-    font-size: 26px;
-  }
-
   .rda-ad-details {
     padding-bottom: 38px;
   }
 
   .rda-ad-form-panel {
     padding: 18px;
+  }
+
+  .rda-ad-form-icon {
+    display: none;
   }
 
   .rda-ad-form-heading {
@@ -1216,48 +1283,6 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   }
 }
 
-.rda-journey-hero-route {
-  align-items: center;
-  background: var(--card);
-  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
-  border-radius: var(--radius);
-  bottom: 48px;
-  box-shadow: 0 18px 44px color-mix(in srgb, var(--primary) 24%, transparent);
-  color: var(--primary);
-  gap: 12px;
-  padding: 12px 14px;
-  position: absolute;
-  right: max(32px, calc((100vw - 72rem) / 2));
-}
-
-.rda-journey-hero-route span {
-  background: color-mix(in srgb, var(--primary) 42%, var(--border));
-  display: block;
-  height: 2px;
-  position: relative;
-  width: 88px;
-}
-
-.rda-journey-hero-route span::before,
-.rda-journey-hero-route span::after {
-  background: var(--primary);
-  border-radius: 999px;
-  content: "";
-  height: 8px;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 8px;
-}
-
-.rda-journey-hero-route span::before {
-  left: 0;
-}
-
-.rda-journey-hero-route span::after {
-  right: 0;
-}
-
 .rda-journey-reveal {
   animation: rda-journey-reveal 640ms var(--rda-ease-premium) both;
 }
@@ -1285,36 +1310,12 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   position: absolute;
 }
 
-.rda-journey-road-track {
-  opacity: 0.18;
-}
-
-.rda-journey-road-progress {
-  animation: rda-journey-road-draw 1100ms var(--rda-ease-premium) 180ms both;
-  filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--primary) 18%, transparent));
-  stroke-dasharray: var(--rda-journey-progress, 0) 100;
-  stroke-dashoffset: 0;
-  transition: stroke-dasharray 520ms var(--rda-ease-premium);
-}
-
 .rda-journey-step-card {
   animation: rda-journey-card-rise 520ms var(--rda-ease-premium) both;
   position: relative;
   transform: translateY(0);
   will-change: transform;
   z-index: 1;
-}
-
-.rda-journey-step-shine {
-  border-left: 3px solid transparent;
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  transition: border-color 220ms var(--rda-ease-smooth);
-}
-
-.rda-journey-step-card[aria-current="step"] .rda-journey-step-shine {
-  border-left-color: var(--primary);
 }
 
 .rda-journey-step-icon svg,
@@ -1351,10 +1352,6 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
 .rda-journey-bullet-list li:nth-child(3) {
   animation-delay: 140ms;
-}
-
-.rda-journey-mobile-progress {
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--foreground) 8%, transparent);
 }
 
 .rda-journey-mobile-step {
@@ -1421,12 +1418,6 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
   }
 }
 
-@keyframes rda-journey-road-draw {
-  from {
-    stroke-dasharray: 0 100;
-  }
-}
-
 @keyframes rda-journey-card-rise {
   from {
     transform: translateY(10px);
@@ -1480,8 +1471,7 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
     scroll-behavior: auto;
   }
 
-  .rda-journey-road-progress,
-.rda-journey-step-card,
+  .rda-journey-step-card,
 .rda-journey-reveal,
 .rda-journey-step-card[aria-current="step"] .rda-journey-step-icon,
 .rda-journey-bullet-list li,
@@ -1491,7 +1481,6 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 
   .rda-journey-step-card,
 .rda-journey-progress-fill,
-.rda-journey-road-progress,
 .rda-journey-step-icon svg,
 .rda-journey-step-number {
     transition: none;
@@ -1530,10 +1519,6 @@ body.rda-promo-dialog-open .rda-whatsapp-fab {
 .rda-live-logo:hover img,
 .rda-live-logo:focus-visible img {
     transform: none;
-  }
-
-  .rda-journey-road-progress {
-    stroke-dasharray: var(--rda-journey-progress, 0) 100;
   }
 }
 
@@ -1846,6 +1831,12 @@ html[data-rda-season="christmas"] [data-rda-seasonal-scope] .rda-home-hero-copy:
 @media (min-width: 1100px) {
   html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-course-hero-copy::before {
     top: -2.75rem;
+  }
+}
+
+@media (min-width: 640px) {
+  html[data-rda-season="christmas"] [data-rda-seasonal-scope] .ac-page-hero .rda-home-hero-copy::before {
+    top: -2.5rem;
   }
 }
 
@@ -3406,6 +3397,7 @@ html[data-rda-season-motion="paused"] .rda-greeting-line {
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.4;
+  text-wrap: balance;
 }
 
 /* Keep the greeting clear of the call to action's copy and buttons. */

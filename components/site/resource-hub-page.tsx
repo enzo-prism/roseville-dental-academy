@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenText, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,11 +25,8 @@ export function ResourceHubPage() {
       id="rda-main-content"
     >
       <section className="ac-ink-hero relative isolate overflow-hidden bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary-foreground/80">
-            <BookOpenText aria-hidden="true" className="size-4" />
-            Dental Assisting Guides
-          </p>
+        <div className="ac-container py-14 sm:py-20">
+          <p className="ac-eyebrow">Dental Assisting Guides</p>
           <h1 className="mt-4 max-w-3xl font-heading text-4xl font-semibold leading-tight sm:text-5xl">
             Dental Assisting Career Guides &amp; Resources
           </h1>
@@ -39,8 +36,8 @@ export function ResourceHubPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <ul className="grid gap-5 sm:grid-cols-2">
+      <div className="ac-container py-12 sm:py-16">
+        <ul className="ac-guide-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {resourceArticles.map((article) => (
             <li className="h-full" key={article.slug}>
               <Card className="relative flex h-full flex-col border-border bg-card transition-colors hover:border-primary/40">
@@ -73,7 +70,7 @@ export function ResourceHubPage() {
           ))}
         </ul>
 
-        <section className="mt-12 rounded-2xl border border-border bg-muted/40 px-6 py-8 sm:px-8">
+        <section className="mt-12 ac-callout">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <h2 className="font-heading text-2xl font-semibold text-foreground">

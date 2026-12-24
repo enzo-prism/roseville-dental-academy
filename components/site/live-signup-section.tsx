@@ -354,7 +354,7 @@ export function LiveSignupSection({
                         <span className="ac-tile-copy">
                           <span className="rda-interest-option-title ac-tile-title">{option.label}</span>
                           <span className="rda-interest-option-date ac-tile-meta">
-                            <CalendarDays aria-hidden="true" />
+                            {option.scheduleId ? <CalendarDays aria-hidden="true" /> : null}
                             {getInterestAvailabilityLabel(option)}
                           </span>
                         </span>

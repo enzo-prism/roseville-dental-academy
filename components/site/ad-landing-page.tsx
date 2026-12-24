@@ -132,6 +132,19 @@ function IconLabel({
   );
 }
 
+/** Keeps "hands-on" on one line; balanced headings otherwise break at its hyphen. */
+function HeroTitle({ title }: { title: string }) {
+  return title.split(/(hands-on)/i).map((part, index) =>
+    /^hands-on$/i.test(part) ? (
+      <span className="whitespace-nowrap" key={index}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 function StarRating({ rating }: { rating: number }) {
   const roundedRating = Math.max(0, Math.min(5, Math.round(rating)));
 
@@ -369,7 +382,7 @@ export function AdLandingPage({ page, officeOffer }: AdLandingPageProps) {
         {isPaidLander ? (
           <div className="rda-ad-hero-heading">
             <p className="rda-ad-eyebrow">{page.eyebrow}</p>
-            <h1 id={`${formId}-hero-title`}>{page.hero.title}</h1>
+            <h1 id={`${formId}-hero-title`}><HeroTitle title={page.hero.title} /></h1>
             {officeOffer && (
               <div className="mt-3 grid justify-items-start gap-3">
                 {officeOffer.status === "open" ? (
@@ -389,7 +402,7 @@ export function AdLandingPage({ page, officeOffer }: AdLandingPageProps) {
           {isPaidLander ? null : (
             <>
               <p className="rda-ad-eyebrow">{page.eyebrow}</p>
-              <h1 id={`${formId}-hero-title`}>{page.hero.title}</h1>
+              <h1 id={`${formId}-hero-title`}><HeroTitle title={page.hero.title} /></h1>
             </>
           )}
           <p className="rda-ad-hero-intro">{page.hero.intro}</p>
@@ -432,7 +445,19 @@ export function AdLandingPage({ page, officeOffer }: AdLandingPageProps) {
           </div>
         </div>
         {isPaidLander ? (
-          leadForm
+          <>
+            {leadForm}
+            <figure className="rda-ad-hero-media rda-ad-hero-media-paid">
+              <Image
+                alt={page.hero.imageAlt}
+                height={720}
+                priority
+                sizes="(max-width: 1024px) 100vw, 600px"
+                src={page.hero.imageSrc}
+                width={1080}
+              />
+            </figure>
+          </>
         ) : (
           <figure className="rda-ad-hero-media">
             {/* eslint-disable-next-line @next/next/no-img-element -- Existing live assets are literal paths. */}
@@ -440,19 +465,6 @@ export function AdLandingPage({ page, officeOffer }: AdLandingPageProps) {
           </figure>
         )}
       </section>
-
-      {isPaidLander ? (
-        <figure className="rda-ad-hero-media rda-ad-hero-media-paid">
-          <Image
-            alt={page.hero.imageAlt}
-            height={720}
-            priority
-            sizes="(max-width: 760px) 100vw, 720px"
-            src={page.hero.imageSrc}
-            width={1080}
-          />
-        </figure>
-      ) : null}
 
       <section className="rda-ad-section rda-ad-facts" aria-label="Course facts">
         {page.facts.map((fact) => (
@@ -473,10 +485,10 @@ export function AdLandingPage({ page, officeOffer }: AdLandingPageProps) {
           <div className="rda-ad-section-heading rda-ad-section-heading-wide">
             <p className="rda-ad-eyebrow">{socialProof?.eyebrow ?? "Student proof"}</p>
             <h2 id={`${formId}-course-proof-title`}>
-              {socialProof?.title ?? "Real reviews and photos from this training path"}
+              {showGallery ? (socialProof?.title ?? "Student reviews and photos") : "What students say"}
             </h2>
           </div>
-          <div className={showGallery ? "rda-ad-course-proof-layout" : undefined}>
+          <div className={showGallery && page.reviews?.length ? "rda-ad-course-proof-layout" : undefined}>
             {showGallery && page.gallery ? (
               <div
                 className="rda-ad-gallery"
@@ -533,8 +545,8 @@ export function AdLandingPage({ page, officeOffer }: AdLandingPageProps) {
 
       <section className="rda-ad-section rda-ad-proof" aria-labelledby={`${formId}-proof-title`}>
         <div className="rda-ad-section-heading">
-          <p className="rda-ad-eyebrow">What is included</p>
-          <h2 id={`${formId}-proof-title`}>Clear next steps for this specific course interest</h2>
+          <p className="rda-ad-eyebrow">What to expect</p>
+          <h2 id={`${formId}-proof-title`}>Know before you enroll</h2>
         </div>
         <div className="rda-ad-proof-grid">
           {page.proofPoints.map((point) => (
