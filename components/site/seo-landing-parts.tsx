@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,22 +58,20 @@ export function SeoHero({
 }) {
   return (
     <section className="ac-ink-hero relative isolate overflow-hidden bg-primary text-primary-foreground">
-      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <nav aria-label={breadcrumbLabel} className="mb-6 text-sm text-primary-foreground/80">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="ac-container py-14 sm:py-20">
+        <nav aria-label={breadcrumbLabel} className="ac-breadcrumb mb-6">
+          <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             {breadcrumbs.map((crumb, index) => {
               const isLast = index === breadcrumbs.length - 1;
 
               return (
-                <li className="flex items-center gap-2" key={crumb.path}>
+                <li className="flex items-center gap-1.5" key={crumb.path}>
                   {isLast ? (
                     <span aria-current="page">{crumb.name}</span>
                   ) : (
                     <>
-                      <Link className="hover:underline" href={crumb.path}>
-                        {crumb.name}
-                      </Link>
-                      <span aria-hidden="true">/</span>
+                      <Link href={crumb.path}>{crumb.name}</Link>
+                      <ChevronRight aria-hidden="true" />
                     </>
                   )}
                 </li>
@@ -81,12 +79,7 @@ export function SeoHero({
             })}
           </ol>
         </nav>
-        <Badge
-          className="h-auto max-w-full whitespace-normal bg-primary-foreground px-3 py-1 text-left leading-5 text-primary"
-          variant="secondary"
-        >
-          {eyebrow}
-        </Badge>
+        <p className="ac-eyebrow">{eyebrow}</p>
         <h1 className="mt-4 max-w-3xl font-heading text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl">
           {title}
         </h1>
@@ -101,7 +94,7 @@ export function SeoHero({
 
 export function SeoBody({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 sm:py-14 lg:px-8", className)}>
+    <div className={cn("ac-container space-y-12 py-12 sm:space-y-16 sm:py-16", className)}>
       {children}
     </div>
   );
@@ -142,10 +135,13 @@ export type SeoFact = {
 
 export function SeoFactGrid({ facts, label }: { facts: SeoFact[]; label: string }) {
   return (
-    <dl aria-label={label} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <dl
+      aria-label={label}
+      className={cn("grid gap-3 sm:grid-cols-2", facts.length % 4 === 0 ? "xl:grid-cols-4" : "lg:grid-cols-3")}
+    >
       {facts.map((fact) => (
         <div
-          className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5"
+          className="min-w-0 rounded-(--radius-card) border border-border bg-card p-4 sm:p-5"
           data-rda-seo-fact={fact.label}
           key={fact.label}
         >
@@ -164,13 +160,13 @@ export function SeoFactGrid({ facts, label }: { facts: SeoFact[]; label: string 
 
 export function SeoCheckList({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
       {items.map((item, index) => (
         <li
-          className="flex gap-3 rounded-xl border border-border bg-card p-4 text-base leading-7 text-foreground"
+          className="flex gap-3 rounded-(--radius-card) border border-border bg-card p-4 text-base leading-7 text-foreground"
           key={index}
         >
-          <span aria-hidden="true" className="mt-2.5 size-2 shrink-0 rounded-sm bg-primary" />
+          <Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
           <span className="min-w-0">{item}</span>
         </li>
       ))}
@@ -189,10 +185,10 @@ export function SeoFaqList({
 }) {
   return (
     <SeoSection heading={heading} id={id}>
-      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+      <div className="max-w-4xl divide-y divide-border overflow-hidden rounded-(--radius-card) border border-border">
         {faqs.map((faq) => (
-          <details className="group bg-card px-5 py-4" key={faq.question}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+          <details className="group bg-card px-5 py-3" key={faq.question}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
               <span>{faq.question}</span>
               <ChevronDown
                 aria-hidden="true"
@@ -221,7 +217,15 @@ export function RdaCourseCards({
   const ListTag = numbered ? "ol" : "ul";
 
   return (
-    <ListTag className="grid gap-4 md:grid-cols-2">
+    <ListTag
+      className={cn(
+        "grid gap-4 md:grid-cols-2",
+        // Five cards sit three over two, so none is left alone on a row.
+        courses.length === 5 &&
+          "lg:grid-cols-6 lg:[&>li]:col-span-2 lg:[&>li:nth-child(n+4)]:col-span-3",
+        courses.length === 3 && "lg:grid-cols-3",
+      )}
+    >
       {courses.map((course, index) => (
         <li className="h-full" data-rda-seo-course={course.id} key={course.id}>
           <Card className="flex h-full flex-col border-border bg-card">
@@ -243,7 +247,7 @@ export function RdaCourseCards({
               </CardTitle>
               <CardDescription className="leading-6">{course.summary}</CardDescription>
             </CardHeader>
-            <CardContent className="mt-auto space-y-3 text-sm leading-6">
+            <CardContent className="flex flex-1 flex-col gap-4 text-sm leading-6">
               <dl className="grid grid-cols-2 gap-3">
                 <div>
                   <dt className="font-semibold text-accent-foreground">Price</dt>
@@ -270,7 +274,7 @@ export function RdaCourseCards({
                   </div>
                 ) : null}
               </dl>
-              <Button asChild size="sm" variant="outline">
+              <Button asChild className="mt-auto self-start" size="sm" variant="outline">
                 <Link href={course.href}>
                   Course details
                   <ArrowRight aria-hidden="true" className="size-4" />
@@ -288,7 +292,7 @@ export type SeoLink = { href: string; label: string; description?: string; exter
 
 export function SeoLinkList({ links }: { links: SeoLink[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
       {links.map((link) => {
         const content = (
           <>
@@ -311,7 +315,7 @@ export function SeoLinkList({ links }: { links: SeoLink[] }) {
           </>
         );
         const className =
-          "group flex h-full items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40";
+          "group flex h-full items-start gap-3 rounded-(--radius-card) border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40";
 
         return (
           <li key={link.href}>
@@ -333,7 +337,7 @@ export function SeoLinkList({ links }: { links: SeoLink[] }) {
 
 export function SeoCallout({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-xl border border-primary/25 bg-accent/20 p-5 sm:p-6", className)}>
+    <div className={cn("ac-callout", className)}>
       {children}
     </div>
   );

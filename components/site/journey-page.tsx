@@ -12,8 +12,6 @@ import {
   ExternalLink,
   FileSignature,
   GraduationCap,
-  MapPinned,
-  Route,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
@@ -109,7 +107,7 @@ function PathwayButton({
     <button
       aria-pressed={isSelected}
       className={cn(
-        "group relative flex min-h-36 flex-col overflow-hidden rounded-lg border p-4 text-left transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        "group relative flex min-h-36 flex-col overflow-hidden rounded-(--radius) border p-4 text-left transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
         isSelected
           ? "border-primary bg-primary text-primary-foreground shadow-md"
           : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-card hover:shadow-sm",
@@ -117,18 +115,11 @@ function PathwayButton({
       onClick={() => onSelect(pathway)}
       type="button"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 h-1 origin-left transition-transform duration-500",
-          isSelected ? "scale-x-100 bg-primary-foreground" : "scale-x-0 bg-primary",
-        )}
-      />
       <span className="flex items-start justify-between gap-4">
         <span className="block text-sm font-semibold leading-5">{pathway.label}</span>
         <span
           className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-lg border transition-all",
+            "grid size-10 shrink-0 place-items-center rounded-(--radius) border transition-all",
             isSelected
               ? "border-primary-foreground/40 bg-primary-foreground text-primary"
               : "border-border bg-accent/35 text-primary group-hover:border-primary/30 group-hover:bg-accent/55",
@@ -183,7 +174,7 @@ function RoadmapStepButton({
       <button
         aria-current={isActive ? "step" : undefined}
         className={cn(
-          "rda-journey-step-card group relative z-10 flex min-h-[16rem] w-full flex-col overflow-hidden rounded-lg border bg-card p-4 text-left shadow-sm transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5",
+          "rda-journey-step-card group relative z-10 flex min-h-[16rem] w-full flex-col overflow-hidden rounded-(--radius) border bg-card p-4 text-left shadow-sm transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5",
           isActive
             ? "border-primary bg-card shadow-md ring-2 ring-primary/30"
             : isComplete
@@ -195,7 +186,6 @@ function RoadmapStepButton({
         onClick={() => onSelect(step.id)}
         type="button"
       >
-        <span aria-hidden="true" className="rda-journey-step-shine" />
         <span className="flex items-start justify-between gap-4">
           <span className="flex min-w-0 items-center gap-3">
             <span
@@ -221,7 +211,7 @@ function RoadmapStepButton({
           </span>
           <span
             className={cn(
-              "rda-journey-step-icon grid size-9 shrink-0 place-items-center rounded-lg border transition-all",
+              "rda-journey-step-icon grid size-9 shrink-0 place-items-center rounded-(--radius) border transition-all",
               isActive
                 ? "border-primary/30 bg-accent/45 text-primary"
                 : "border-border bg-card text-muted-foreground group-hover:border-primary/30 group-hover:bg-accent/35 group-hover:text-primary",
@@ -259,42 +249,9 @@ function JourneyRoadmap({
     0,
     journeySteps.findIndex((step) => step.id === activeStepId),
   );
-  const activeStep = journeySteps[activeStepIndex] ?? journeySteps[0];
-  const progressValue =
-    journeySteps.length > 1 ? (activeStepIndex / (journeySteps.length - 1)) * 100 : 100;
-  const roadmapStyle = {
-    "--rda-journey-progress": progressValue,
-    "--rda-journey-progress-width": `${progressValue}%`,
-  } as CSSProperties;
 
   return (
-    <div className="relative" style={roadmapStyle}>
-      <svg
-        aria-hidden="true"
-        className="rda-journey-road-svg pointer-events-none absolute inset-x-8 top-28 hidden h-80 text-primary lg:block"
-        preserveAspectRatio="none"
-        viewBox="0 0 1000 320"
-      >
-        <path
-          className="rda-journey-road-track"
-          d="M 55 62 H 500 H 945 C 985 62 985 258 945 258 H 500 H 55"
-          fill="none"
-          pathLength="100"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="7"
-        />
-        <path
-          className="rda-journey-road-progress"
-          d="M 55 62 H 500 H 945 C 985 62 985 258 945 258 H 500 H 55"
-          fill="none"
-          pathLength="100"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="6"
-        />
-      </svg>
-
+    <div className="relative">
       <ol className="rda-journey-roadmap-list relative z-10 hidden grid-cols-3 gap-x-8 gap-y-6 lg:grid">
         {journeySteps.map((step, index) => (
           <RoadmapStepButton
@@ -306,29 +263,6 @@ function JourneyRoadmap({
           />
         ))}
       </ol>
-
-      <div
-        aria-hidden="true"
-        className="rda-journey-mobile-progress relative z-10 mb-4 rounded-lg border border-primary/25 bg-card p-3 shadow-sm lg:hidden"
-      >
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-            {activeStep.number}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold uppercase text-primary">
-              Step {activeStep.number} of {journeySteps.length}
-            </span>
-            <span className="block truncate font-heading text-lg font-semibold leading-tight text-foreground">
-              {activeStep.title}
-            </span>
-          </span>
-          <Route aria-hidden="true" className="size-5 shrink-0 text-primary" />
-        </div>
-        <span className="mt-3 block h-2 overflow-hidden rounded-full bg-muted">
-          <span className="rda-journey-progress-fill block h-full rounded-full bg-primary" />
-        </span>
-      </div>
 
       <Accordion
         className="rda-journey-mobile-accordion gap-3 lg:hidden"
@@ -346,7 +280,7 @@ function JourneyRoadmap({
           return (
             <AccordionItem
               className={cn(
-                "rda-journey-mobile-step rounded-lg border border-border bg-card px-3 shadow-sm",
+                "rda-journey-mobile-step rounded-(--radius) border border-border bg-card px-3 shadow-sm",
                 activeStepId === step.id && "border-primary/40 ring-2 ring-primary/15",
               )}
               key={step.id}
@@ -371,6 +305,9 @@ function JourneyRoadmap({
                 <div className="mt-3">
                   <StepBulletList bullets={step.bullets} />
                 </div>
+                <JourneyAction className="mt-4 w-full no-underline!" href={step.ctaHref} variant="secondary">
+                  {step.ctaLabel}
+                </JourneyAction>
               </AccordionContent>
             </AccordionItem>
           );
@@ -412,19 +349,9 @@ export function JourneyPage() {
           src="/assets/live/drive/class-group-scrubs.jpg"
         />
         <div className="absolute inset-0 -z-10 bg-primary/75" />
-        <div aria-hidden="true" className="rda-journey-hero-route hidden lg:flex">
-          <Route className="size-6" />
-          <span />
-          <MapPinned className="size-6" />
-        </div>
-        <div className="mx-auto grid min-h-[31rem] max-w-6xl content-center gap-8 px-4 py-16 sm:min-h-[34rem] sm:px-6 sm:py-20 lg:px-8">
+        <div className="ac-container grid min-h-[31rem] content-center gap-8 py-16 sm:min-h-[34rem] sm:py-20">
           <div className="max-w-3xl space-y-5">
-            <Badge
-              className="h-auto max-w-full whitespace-normal bg-primary-foreground px-3 py-1 text-left leading-5 text-primary"
-              variant="secondary"
-            >
-              Train / Work / Certify / Apply
-            </Badge>
+            <p className="ac-eyebrow">Train / Work / Certify / Apply</p>
             <h1 className="max-w-3xl font-heading text-4xl font-semibold leading-tight sm:text-5xl">
               DA to RDA Career Journey
             </h1>
@@ -441,7 +368,9 @@ export function JourneyPage() {
               >
                 Start with the 9-week program
               </JourneyAction>
-              <JourneyAction className="max-sm:w-full" href="#journey-start" variant="outline">
+              <JourneyAction className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 max-sm:w-full"
+                href="#journey-start"
+                variant="outline">
                 Find my starting point
               </JourneyAction>
             </div>
@@ -451,11 +380,11 @@ export function JourneyPage() {
 
       <section
         aria-labelledby="journey-start"
-        className="rda-journey-reveal mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 sm:py-14 lg:px-8 xl:grid-cols-[minmax(0,0.64fr)_minmax(20rem,0.36fr)]"
+        className="rda-journey-reveal ac-container grid gap-8 py-12 sm:py-16 xl:grid-cols-[minmax(0,0.64fr)_minmax(20rem,0.36fr)]"
       >
         <div className="space-y-5">
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-primary">Choose your starting point</p>
+            <p className="ac-eyebrow">Choose your starting point</p>
             <h2
               className="font-heading text-3xl font-semibold leading-tight text-foreground sm:text-4xl"
               id="journey-start"
@@ -487,7 +416,7 @@ export function JourneyPage() {
         </div>
 
         <Card
-          className="rda-journey-next-card border-primary/30 bg-card"
+          className="rda-journey-next-card border-primary/30 xl:self-start bg-card"
           data-rda-journey-next-action="true"
           size="default"
         >
@@ -501,9 +430,9 @@ export function JourneyPage() {
             <p className="text-sm leading-6 text-muted-foreground">
               {activePathway.nextAction}
             </p>
-            <div className="rounded-lg border border-border bg-muted/45 p-4">
+            <div className="rounded-(--radius) border border-border bg-muted/45 p-4">
               <div className="flex items-start gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/45 text-primary">
+                <span className="grid size-9 shrink-0 place-items-center rounded-(--radius) bg-accent/45 text-primary">
                   <ActiveIcon aria-hidden="true" className="size-5" />
                 </span>
                 <span className="min-w-0">
@@ -528,10 +457,10 @@ export function JourneyPage() {
         className="rda-journey-reveal border-y border-border bg-muted/45"
         data-rda-journey-delay="1"
       >
-        <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="ac-container space-y-8 py-12 sm:py-16">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-3xl space-y-3">
-              <p className="text-sm font-semibold text-primary">Animated roadmap</p>
+              <p className="ac-eyebrow">Your roadmap</p>
               <h2
                 className="font-heading text-3xl font-semibold leading-tight text-foreground sm:text-4xl"
                 id="journey-roadmap"
@@ -553,7 +482,7 @@ export function JourneyPage() {
           <JourneyRoadmap activeStepId={activeStepId} onSelectStep={setActiveStepId} />
 
           <Card
-            className="rda-journey-active-card border-primary/25 bg-card lg:mr-24"
+            className="rda-journey-active-card border-primary/25 bg-card max-lg:hidden"
             data-rda-journey-active-step="true"
           >
             <CardHeader>
@@ -562,13 +491,13 @@ export function JourneyPage() {
                   {activeStep.number}
                 </span>
                 <span className="min-w-0 break-words">{activeStep.title}</span>
-                <span className="ml-auto hidden size-10 shrink-0 place-items-center rounded-lg border border-primary/25 bg-accent/35 text-primary sm:grid">
+                <span className="ml-auto hidden size-10 shrink-0 place-items-center rounded-(--radius) border border-primary/25 bg-accent/35 text-primary sm:grid">
                   <ActiveIcon aria-hidden="true" className="size-5" />
                 </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="rounded-lg border border-border bg-muted/45 p-4">
+              <div className="rounded-(--radius) border border-border bg-muted/45 p-4">
                 <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase text-primary">
                   <span>Step {activeStep.number} of {journeySteps.length}</span>
                   <span>{activeStep.eyebrow}</span>
@@ -579,21 +508,14 @@ export function JourneyPage() {
                     style={
                       {
                         "--rda-journey-progress-width": `${
-                          journeySteps.length > 1
-                            ? ((activeStep.number - 1) / (journeySteps.length - 1)) * 100
-                            : 100
+                          (activeStep.number / journeySteps.length) * 100
                         }%`,
                       } as CSSProperties
                     }
                   />
                 </span>
               </div>
-              <div className="space-y-4">
-                <p className="text-sm leading-6 text-muted-foreground">
-                  {activeStep.detail}
-                </p>
-                <StepBulletList bullets={activeStep.bullets} />
-              </div>
+              <p className="max-w-3xl text-base leading-7 text-muted-foreground">{activeStep.detail}</p>
               <JourneyAction
                 className="w-full sm:w-auto sm:min-w-64"
                 href={activeStep.ctaHref}
@@ -611,9 +533,9 @@ export function JourneyPage() {
         className="rda-journey-reveal border-b border-border bg-background"
         data-rda-journey-delay="2"
       >
-        <div className="mx-auto max-w-6xl space-y-5 px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="ac-container space-y-5 py-12 sm:py-16">
           <div className="max-w-3xl space-y-3">
-            <p className="text-sm font-semibold text-primary">Certificate timing</p>
+            <p className="ac-eyebrow">Certificate timing</p>
             <p className="text-base leading-7 text-muted-foreground">
               Applicants for RDA licensure, Orthodontic Assistant permits, and Dental Sedation
               Assistant permits should review these Dental Board certificate windows before
@@ -626,11 +548,11 @@ export function JourneyPage() {
 
       <section
         aria-labelledby="journey-sources"
-        className="rda-journey-reveal mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6 sm:py-14 lg:px-8"
+        className="rda-journey-reveal ac-container space-y-8 py-12 sm:py-16"
         data-rda-journey-delay="3"
       >
         <div className="max-w-3xl space-y-3">
-          <p className="text-sm font-semibold text-primary">Official requirements</p>
+          <p className="ac-eyebrow">Official requirements</p>
           <h2
             className="font-heading text-3xl font-semibold leading-tight text-foreground sm:text-4xl"
             id="journey-sources"
@@ -674,12 +596,12 @@ export function JourneyPage() {
           ))}
         </div>
 
-        <div className="space-y-4 rounded-lg border border-primary/25 bg-accent/20 p-5">
+        <div className="space-y-4 ac-callout">
           <p className="text-sm leading-6 text-accent-foreground">
             Start with 9-week training, then complete the required experience, course
             certificates, application, background check, and exam steps for your pathway.
           </p>
-          <nav aria-label="Courses and guides on the DA to RDA path" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+          <nav aria-label="Courses and guides on the DA to RDA path" className="flex flex-wrap gap-x-5 text-sm font-medium [&_a]:py-1.5">
             <Link className="text-primary underline-offset-4 hover:underline" href="/dental-assisting-program">9-Week Dental Assisting Program</Link>
             <Link className="text-primary underline-offset-4 hover:underline" href="/bls-cpr-1">BLS / CPR</Link>
             <Link className="text-primary underline-offset-4 hover:underline" href="/infection-control">8-Hour Infection Control (IC189)</Link>

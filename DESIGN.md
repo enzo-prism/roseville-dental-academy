@@ -197,7 +197,7 @@ Three things carry the brand, in this order: **real photos of students in action
 ## Light And Dark
 
 - `next-themes` (`components/academy/theme-provider.tsx`) toggles `.dark` on `<html>`; the default follows the system (`prefers-color-scheme`), and the header sun/moon toggle (`[data-rda-theme-toggle]`) overrides it per browser (`localStorage["rda-theme"]`).
-- Every surface reads tokens, so a component is dark-mode-ready by default. The **ink band** (`.ac-band-ink`, footer, reviews band, hero bands on journey/resources/social pages via `.ac-ink-hero`) stays deep navy in both themes; inside it, tokens (including `--primary`, which becomes `brand-sky`) are re-scoped to light-on-dark.
+- Every surface reads tokens, so a component is dark-mode-ready by default. The **ink band** (`.ac-band-ink`, footer, reviews band, hero bands on journey and resource pages via `.ac-ink-hero`) stays deep navy in both themes; inside it, tokens (including `--primary`, which becomes `brand-sky`) are re-scoped to light-on-dark.
 - The Google Map iframe is inverted in dark mode. The compact contact block (homepage, stable widgets) shows a "Show map" placeholder and loads the embed on tap (~0.5MB of Maps code); the full `/contact` page embeds it straight away. GoDaddy snapshot screens (`/m/*`) render as a light "island" card in both themes.
 
 ## Tokens
@@ -219,6 +219,8 @@ Do not introduce raw colors in components. New durable values go here and in `ap
 - `.ac-container` (76rem, fluid gutter) inside full-width `.ac-section` bands (`--section-y`). Alternate `background`, `background-raised`, and the ink band to pace long pages.
 - Rounded media everywhere (`--radius-media` 24px; feature cards 28–32px). Photos carry glassy caption pills (`.ac-photo-caption`).
 - On phones, long card lists (courses, instructors, review cards) become horizontal swipe rails with scroll-snap instead of tall stacks. No horizontal page overflow at any width.
+- Every page body sits in `.ac-container`, including journey, resource, SEO, Spanish, and paid-lander pages. Do not hand-write `max-w-*` page wrappers.
+- Grids must not strand one card. When a count leaves an orphan, span the last card across the row or change the column count (see `.ac-team-grid`, `.ac-media-grid`, `.ac-schedule-month`).
 
 ### Enrollment on small screens
 
@@ -230,8 +232,9 @@ Do not introduce raw colors in components. New durable values go here and in `ap
 ## Pages
 
 - **Home** (`components/academy/home/home-page.tsx`): chairside photo carousel (three real classroom scenes with captions and progress controls) → skills ticker → "Students in action" bento (photos, an Instagram clip, count-up stats) → reviews ink band (score, 6 photo review cards, two-row marquee of the first 20 written reviews — capped so each track stays a small GPU layer on phones; it only animates while near the viewport) → courses (Dental Assisting "complete program" card + certification cards + extras) → schedule → Request Course Info form → front-desk program intro → "Training that leads to a job" (`#job-help`: two job-help cards and two verbatim review quotes) → instructors → why dental assisting → Dental Board details → recent Instagram class photos and captioned clips (`AcademyMediaSection` + `LazyVideo`) → gallery + TikTok → contact (map loads on tap) → social. Schedule and the form sit right after the courses so phones reach them early; keep new sections below the form.
-- **Instructors**, **Photos** (filterable masonry + lightbox + captioned Instagram reels + social video rail), **Instagram** (`components/academy/pages/instagram-page.tsx`: selected class photos/clips followed by the channel archive), **Reviews** (`/reviews`: rating breakdown, graduate stories, searchable/filterable wall of every review), **Contact**, and **FAQs** (searchable native `<details>` accordion) share `PageHero`.
+- **Instructors**, **Photos** (filterable masonry + lightbox + captioned Instagram reels + social video rail), **Instagram** (`components/academy/pages/instagram-page.tsx`: selected class photos/clips followed by the channel archive), **Facebook** and **TikTok** (`components/site/social-channel-page.tsx`), **Reviews** (`/reviews`: rating breakdown, graduate stories, searchable/filterable wall of every review), **Contact**, and **FAQs** (searchable native `<details>` accordion) share `PageHero`.
 - **Course pages** (`components/site/live-course-page.tsx`): hero with quick facts (price, duration) and photo mosaic. The Dental Assisting program hero lists up to three upcoming weekday start chips when at least one date is open (open dates lead, then Full chips in date order; all-full or empty falls back to a visible Next class "Ask admissions" fact). Other course heroes keep the Next class fact. Detail cards, a sticky enrollment sidebar with every upcoming date (Open/Full), course reviews in an ink band, then the course-preselected request form.
+- **Social channel posts** use `.ac-social-masonry` (one, two, or three columns). Each image or video keeps its own proportions from `width`/`height` in `lib/social-local-media-manifest.json`, so flyers are never cropped. Give every video a cover frame that shows something; many source clips open on black.
 - **404** is standalone (no primary nav) with a way back home.
 
 ## Forms
@@ -258,7 +261,9 @@ All public lead forms use the form kit (`components/academy/form-kit.tsx`):
 - **Header:** collapsing promo banner, sticky glass nav bar, Courses mega menu (Radix NavigationMenu, "Complete program" Dental Assisting card + five certifications with price and next date), Instructors, Reviews, Photos, More, theme toggle, Contact Us, and the primary "Ask About Classes" CTA. Below 1100px a right-side sheet lists every course (with next date), the academy links, CTAs, socials, and the theme toggle.
 - **Footer:** ink background with a gradient CTA panel, brand + rating + contact + WhatsApp, Courses and Academy link columns, office hours, socials, the cancellation-policy line, and copyright.
 - **WhatsApp FAB:** unchanged contract — bottom-right with safe-area insets, below sheets/dialogs/lightbox, hidden on paid landers.
-- **Paid landers** (`/lp/*`): stripped chrome is unchanged; their forms use the form kit including "How did you hear about us?".
+- **Buttons and cards:** the shadcn `Button` and `Card` match the `.ac-btn` pill and `--radius-card`, so utility pages and Chairside pages look the same. Section labels use `.ac-eyebrow`; notices use `.ac-callout`; breadcrumbs use `.ac-breadcrumb`.
+- **TikTok mark:** near-black artwork. It sits on a white disc on any dark surface.
+- **Paid landers** (`/lp/*`): styled with the same tokens as the rest of the site, with the course photo in the hero under the copy. Stripped chrome is unchanged; their forms use the form kit including "How did you hear about us?".
 
 ## Seasonal Layer
 

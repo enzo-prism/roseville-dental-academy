@@ -23,7 +23,7 @@ export function FaqExplorer({ items }: { items: readonly FaqItem[] }) {
         <span className="sr-only">Search the FAQs</span>
         <input
           onChange={(event) => setQuery(event.currentTarget.value)}
-          placeholder="Search questions — try “refund”, “patients”, or “age”"
+          placeholder="Search the FAQs"
           type="search"
           value={query}
         />

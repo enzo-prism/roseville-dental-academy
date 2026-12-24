@@ -4,7 +4,7 @@
 .ac-front-topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 3rem; }
 .ac-front-topic { padding: 1.5rem; border-radius: var(--radius-card); background: var(--card); border: 1px solid var(--border); }
 .ac-front-topic h3 { margin: 1rem 0; }
-.ac-front-fit, .ac-front-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
+.ac-front-fit, .ac-front-faq { align-items: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; }
 .ac-front-fit-copy { align-content: start; display: grid; gap: 1rem; justify-items: start; }
 .ac-front-benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
 .ac-front-benefits li { display: flex; gap: 1rem; }

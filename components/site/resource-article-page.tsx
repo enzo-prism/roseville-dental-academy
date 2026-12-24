@@ -4,14 +4,13 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   Clock,
-  GraduationCap,
 } from "lucide-react";
 
 import { CertificateExpirationNotice } from "@/components/site/certificate-expiration-notice";
 import { academyCourses } from "@/lib/academy-catalog";
 import { getNextAvailableCourseDate } from "@/lib/course-schedule";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -59,27 +58,18 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
         />
         <div className="absolute inset-0 -z-10 bg-primary/80" />
         <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-primary-foreground/80">
-            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <li>
-                <Link className="hover:underline" href="/">
-                  Home
-                </Link>
+          <nav aria-label="Breadcrumb" className="ac-breadcrumb mb-6">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li className="flex items-center gap-1.5">
+                <Link href="/">Home</Link>
+                <ChevronRight aria-hidden="true" />
               </li>
-              <li aria-hidden="true">/</li>
               <li>
-                <Link className="hover:underline" href={RESOURCES_BASE_PATH}>
-                  Resources
-                </Link>
+                <Link href={RESOURCES_BASE_PATH}>Resources</Link>
               </li>
             </ol>
           </nav>
-          <Badge
-            className="h-auto max-w-full whitespace-normal bg-primary-foreground px-3 py-1 text-left leading-5 text-primary"
-            variant="secondary"
-          >
-            {article.category}
-          </Badge>
+          <p className="ac-eyebrow">{article.category}</p>
           <h1 className="mt-4 font-heading text-3xl font-semibold leading-tight sm:text-4xl md:text-5xl">
             {article.h1}
           </h1>
@@ -94,7 +84,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
       </section>
 
       <div className="mx-auto max-w-3xl space-y-12 px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
-        <aside className="rounded-xl border border-border bg-muted/40 p-6 sm:p-7">
+        <aside className="ac-callout">
           <h2 className="font-heading text-lg font-semibold text-foreground">Key takeaways</h2>
           <ul className="mt-4 space-y-3">
             {article.keyTakeaways.map((takeaway, index) => (
@@ -105,7 +95,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
             ))}
           </ul>
         </aside>
-        <nav aria-label="Training related to this guide" className="rounded-xl border border-border bg-card p-6">
+        <nav aria-label="Training related to this guide" className="rounded-(--radius-card) border border-border bg-card p-6">
           <p className="font-semibold text-foreground">Explore your next step in Roseville</p>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-3">
             {article.relatedCourses.slice(0, 3).map((course) => (
@@ -162,10 +152,10 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
           >
             Frequently asked questions
           </h2>
-          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+          <div className="divide-y divide-border overflow-hidden rounded-(--radius-card) border border-border">
             {article.faqs.map((faq, index) => (
-              <details className="group bg-card px-5 py-4" key={index}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              <details className="group bg-card px-5 py-3" key={index}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
                   <ChevronDown
                     aria-hidden="true"
@@ -185,7 +175,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
           >
             Courses and classes to get you started
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
             {article.relatedCourses.map((course) => {
               const catalog = academyCourses.find((entry) => entry.href === course.href);
               const nextDate = catalog ? getNextAvailableCourseDate(catalog.id) : undefined;
@@ -214,10 +204,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
         <section className="ac-ink-hero rounded-2xl bg-primary px-6 py-8 text-primary-foreground sm:px-8 sm:py-10">
           <div className="flex flex-col gap-5">
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary-foreground/80">
-                <GraduationCap aria-hidden="true" className="size-4" />
-                {SITE_NAME}
-              </p>
+              <p className="ac-eyebrow">{SITE_NAME}</p>
               <h2 className="font-heading text-2xl font-semibold leading-tight sm:text-3xl">
                 Ready to start your dental assisting career?
               </h2>
@@ -260,7 +247,7 @@ export function ResourceArticlePage({ article }: { article: ResourceArticle }) {
               {relatedArticles.map((entry) => (
                 <li key={entry.slug}>
                   <Link
-                    className="group flex items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                    className="group flex items-start gap-3 rounded-(--radius-card) border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted/40"
                     href={resourceArticlePath(entry.slug)}
                   >
                     <ArrowRight

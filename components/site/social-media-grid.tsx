@@ -64,11 +64,15 @@ function formatCount(value?: number) {
 }
 
 function SocialLocalMedia({ post }: { post: SocialChannelPost }) {
+  // Frame each post at its own shape so flyers and group photos are never cropped.
+  const style = post.width && post.height ? { aspectRatio: `${post.width} / ${post.height}` } : undefined;
+
   if (post.mediaType === "video") {
     return (
       <div
         className="rda-social-media-frame rda-social-media-frame-video"
         data-rda-social-local-media="video"
+        style={style}
       >
         <video
           aria-label={post.alt}
@@ -93,12 +97,12 @@ function SocialLocalMedia({ post }: { post: SocialChannelPost }) {
   }
 
   return (
-    <div className="rda-social-media-frame" data-rda-social-local-media="image">
+    <div className="rda-social-media-frame" data-rda-social-local-media="image" style={style}>
       <Image
         alt={post.alt}
-        className={post.platform === "instagram" ? "object-contain" : "object-cover"}
+        className="object-contain"
         fill
-        sizes="(max-width: 760px) 100vw, (max-width: 1200px) 62vw, 720px"
+        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
         src={post.localSrc}
       />
     </div>
@@ -132,7 +136,7 @@ function SocialPostCard({
           </div>
           <p className="shrink-0 text-xs text-muted-foreground">{formatDate(post.publishedAt)}</p>
         </div>
-        <CardTitle className="text-xl leading-snug">{formatTitle(post.title, post.caption)}</CardTitle>
+        <CardTitle className="text-lg leading-snug">{formatTitle(post.title, post.caption)}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <SocialLocalMedia post={post} />
@@ -233,7 +237,7 @@ export function SocialMediaGrid({ page }: { page: SocialChannelPageData }) {
       : { current: page.socialPosts, archive: [], undated: [] };
 
   return hasEnoughPosts ? (
-    <div className="grid min-w-0 gap-4" data-rda-social-local-grid={page.slug}>
+    <div className="ac-social-masonry" data-rda-social-local-grid={page.slug}>
       {selectedPosts.map((post) => (
         <SocialPostCard key={post.sourceUrl} page={page} post={post} />
       ))}
@@ -246,7 +250,7 @@ export function SocialMediaGrid({ page }: { page: SocialChannelPageData }) {
             These are historical posts. Class dates and seat availability in older posts may have
             changed; contact admissions for current details.
           </p>
-          <div className="grid min-w-0 gap-4">
+          <div className="ac-social-masonry">
             {archivePosts.map((post) => (
               <SocialPostCard
                 key={post.sourceUrl}
@@ -265,7 +269,7 @@ export function SocialMediaGrid({ page }: { page: SocialChannelPageData }) {
           <p className="mb-4 text-sm text-muted-foreground">
             Publication dates could not be verified. Ask admissions for current class dates and seat availability.
           </p>
-          <div className="grid min-w-0 gap-4">
+          <div className="ac-social-masonry">
             {undatedPosts.map((post) => (
               <SocialPostCard
                 key={post.sourceUrl}
