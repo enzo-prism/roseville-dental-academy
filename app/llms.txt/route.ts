@@ -14,6 +14,10 @@ import {
   rdaCoursesRoute,
   spanishDaRoute,
 } from "@/lib/seo-landing-pages";
+import {
+  NEW_YEAR_FRONT_OFFICE_PATH,
+  NEW_YEAR_HUB_PATH,
+} from "@/lib/new-year-campaign";
 import { SITE_URL } from "@/lib/site-config";
 import { googleReviewsAggregate } from "@/lib/site-data";
 import { spanishGuidePath, spanishGuides } from "@/lib/spanish-guides";
@@ -57,6 +61,8 @@ const LLMS_BODY = `# Roseville Dental Academy
 
 - [${frontOfficeProgram.name}](${SITE_URL}${frontOfficeProgram.path}): Beginner dental office administration training. Duration: ${frontOfficeProgram.facts.duration}. Upcoming starts: ${getAvailableCourseDateList("dental-front-desk-program")}. Tuition: ${frontOfficeProgram.facts.tuition}. Format: ${frontOfficeProgram.facts.format}. Includes a one-day dental office externship. Request information to arrange a tour and sign up in person. Separate from clinical dental assisting.
 - [Dental Assisting Program](${SITE_URL}/dental-assisting-program): Nine-week, 210-hour training with lectures, chairside instruction, resume and job assistance, and a 64-hour internship for students 16 and older. ${daTuitionAnswer} ${daLectureAnswer} Monday, Friday, and Saturday class schedules are separate options (pick one). Upcoming starts: ${getAvailableCourseDateList("dental-assisting-program")}.
+- [New Year, New Career](${SITE_URL}${NEW_YEAR_HUB_PATH}): Start 2027 with a new career in dentistry. Compares the Dental Front Desk program and the 9-week Dental Assisting Program, with upcoming January start dates.
+- [New Year, New Career: Dental Front Desk](${SITE_URL}${NEW_YEAR_FRONT_OFFICE_PATH}): The beginner front desk program for 2027, with its start date, length, format, tuition, and how to request details.
 - [DA to RDA Career Journey](${SITE_URL}/journey): Guided California DA to RDA roadmap covering training, work experience, required course certificates, application, exam, and license next steps.
 - [BLS/CPR Certification](${SITE_URL}/bls-cpr-1): Three-hour Basic Life Support and CPR training for healthcare providers, $85, upcoming dates: ${getAvailableCourseDateList("bls-cpr-1")}.
 - [Infection Control (IC189)](${SITE_URL}/infection-control): California Dental Board approved 8-hour course option. Employers should confirm current role-specific training requirements and review each assistant's documentation before duties involving potential exposure to blood, saliva, or other potentially infectious materials. Verify current requirements and qualifying options with the Dental Board of California. Upcoming dates: ${getAvailableCourseDateList("infection-control")}.

@@ -113,9 +113,11 @@ export type CourseScheduleDataEntry = {
 
 export type CourseScheduleOfferingAvailability = "open" | "full" | "elapsed" | "missing";
 
-type CourseScheduleSnapshot = {
+export type CourseScheduleSnapshot = {
   entries: CourseScheduleDataEntry[];
   reviewedOn: string;
+  /** "dashboard" for a pulled Class dates feed, "committed" for the bundled development fixture. */
+  source: "committed" | "dashboard";
 };
 
 function isCourseScheduleId(value: string): value is CourseScheduleId {
@@ -129,7 +131,7 @@ function isLiveCourseScheduleStatus(status: string): status is "open" | "full" {
 function overrideScheduleSnapshot(): CourseScheduleSnapshot | undefined {
   const value = (globalThis as { __RDA_COURSE_SCHEDULE__?: unknown }).__RDA_COURSE_SCHEDULE__;
   if (!value || typeof value !== "object") return undefined;
-  const snapshot = value as { entries?: unknown; reviewedOn?: unknown };
+  const snapshot = value as { entries?: unknown; reviewedOn?: unknown; source?: unknown };
   if (!Array.isArray(snapshot.entries) || typeof snapshot.reviewedOn !== "string") {
     return undefined;
   }
@@ -137,6 +139,8 @@ function overrideScheduleSnapshot(): CourseScheduleSnapshot | undefined {
   return {
     entries: snapshot.entries as CourseScheduleDataEntry[],
     reviewedOn: snapshot.reviewedOn,
+    // Test overrides default to the dashboard feed unless they say "committed".
+    source: snapshot.source === "committed" ? "committed" : "dashboard",
   };
 }
 
@@ -145,6 +149,7 @@ export function activeScheduleSnapshot(): CourseScheduleSnapshot {
     overrideScheduleSnapshot() ?? {
       entries: courseScheduleData.entries,
       reviewedOn: COURSE_SCHEDULE_REVIEWED_ON,
+      source: courseScheduleData.source === "dashboard" ? "dashboard" : "committed",
     }
   );
 }
