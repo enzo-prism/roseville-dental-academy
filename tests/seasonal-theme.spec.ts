@@ -38,6 +38,7 @@ import {
   getSeasonalPeekStorageKey,
   christmas2026,
   isSeasonalThemeActive,
+  holidaySchedule,
   isSeasonalThemeCurrent,
   type SeasonalTheme,
 } from "@/lib/site-seasonal";
@@ -694,7 +695,7 @@ test.describe("seasonal theme: pure gating logic", () => {
     expect(at("2027-12-15T12:00:00-08:00")).toBe(false);
   });
 
-  test("the theme is current (shipped by builds) until Dec 31 ends in Los Angeles", () => {
+  test("the full theme covers December but builds retire it after Christmas Day in Los Angeles", () => {
     const current = (iso: string) => isSeasonalThemeCurrent(christmas2026, new Date(iso));
 
     expect(current("2026-11-15T12:00:00-08:00")).toBe(true);
@@ -703,7 +704,9 @@ test.describe("seasonal theme: pure gating logic", () => {
     expect(current("2027-01-01T00:00:00-08:00")).toBe(false);
     expect(current("2027-01-01T08:00:00Z")).toBe(false);
     expect(current("2027-12-15T12:00:00-08:00")).toBe(false);
-    expect(activeSeasonalTheme === null).toBe(!isSeasonalThemeCurrent(christmas2026, new Date()));
+    expect(isSeasonalThemeCurrent(holidaySchedule, new Date("2026-12-26T07:59:59Z"))).toBe(true);
+    expect(isSeasonalThemeCurrent(holidaySchedule, new Date("2026-12-26T08:00:00Z"))).toBe(false);
+    expect(activeSeasonalTheme === null).toBe(!isSeasonalThemeCurrent(holidaySchedule, new Date()));
   });
 
   type FakeEnvironment = {
@@ -1110,8 +1113,8 @@ test.describe("seasonal theme: calendar window in the browser", () => {
     { daypart: "night", expected: true, phase: "advent", when: "2026-12-23T23:30:00-08:00" },
     { daypart: "night", expected: true, phase: "eve", when: "2026-12-24T00:05:00-08:00" },
     { daypart: "dusk", expected: true, phase: "eve", when: "2026-12-25T16:30:00-08:00" },
-    { daypart: "night", expected: true, phase: "newyear", when: "2026-12-26T00:05:00-08:00" },
-    { daypart: "night", expected: true, phase: "newyear", when: "2026-12-31T23:30:00-08:00" },
+    { expected: false, when: "2026-12-26T00:05:00-08:00" },
+    { expected: false, when: "2026-12-31T23:30:00-08:00" },
     { expected: false, when: "2027-01-01T00:05:00-08:00" },
   ]) {
     test(`${when} Pacific is ${expected ? `on (${phase}, ${daypart})` : "off"}`, async ({ page }) => {
@@ -2572,13 +2575,18 @@ test.describe("seasonal theme: opt-out and parity", () => {
     await scrollToBottom(page);
     await page.waitForTimeout(500);
 
-    // The markup is there (prerendered) but inert: display none, no peek spent, no loops.
-    for (const kind of ["banner", "drift", "footer"]) {
-      await expect(page.locator(`[data-rda-seasonal="${kind}"]`)).toBeHidden();
+    // Retired builds omit the layer entirely. In-season builds render it
+    // inert when QA isolation opts out, even with the clock set to peak day.
+    const star = page.locator(".rda-seasonal-star");
+    if (RETIRED) {
+      await expect(page.locator("[data-rda-seasonal]")).toHaveCount(0);
+      await expect(star).toHaveCount(0);
+    } else {
+      for (const kind of ["banner", "drift", "footer"]) {
+        await expect(page.locator(`[data-rda-seasonal="${kind}"]`)).toBeHidden();
+      }
+      await expect(star).toHaveCSS("display", "none");
     }
-    expect(await page.locator(".rda-seasonal-star").evaluate((element) => window.getComputedStyle(element).display)).toBe(
-      "none",
-    );
     expect(await peekKeyValue(page)).toBeNull();
     expect(await runningSeasonalAnimations(page)).toEqual([]);
     expect(

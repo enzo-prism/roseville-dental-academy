@@ -20,10 +20,17 @@ test("local and non-home checks retain the existing platform reference without a
     expect(select(undefined, overrides)).toEqual({ baselinePath: fallback });
   }
 });
-test("reviewed dashboard publication selects only its exact Linux reference and verifies stored image integrity", () => {
-  expect(select()).toEqual({ baselinePath: reference.baselinePath, imageSha256: reference.imageSha256 });
-  expect(createHash("sha256").update(readFileSync(reference.baselinePath)).digest("hex")).toBe(reference.imageSha256);
-});
+for (const entry of registry.baselines) {
+  test(`reviewed dashboard publication ${entry.upcomingRevision} selects intact Linux images`, () => {
+    for (const viewportLabel of ["mobile", "desktop"]) {
+      const image = viewportLabel === "mobile" ? entry : entry.desktop;
+      if (!image) continue;
+      const { baselinePath, imageSha256 } = image;
+      expect(select(entry.publicationAtCapture, { viewportLabel })).toEqual({ baselinePath, imageSha256 });
+      expect(createHash("sha256").update(readFileSync(baselinePath)).digest("hex")).toBe(imageSha256);
+    }
+  });
+}
 test("same visible publication does not need a new image for another cutoff or entry order", () => {
   expect(select({ ...published, reviewedOn: "2026-10-30", builtOn: "2026-10-30", upcoming: [...published.upcoming].reverse() })).toEqual(select());
 });
@@ -63,11 +70,7 @@ test("ambiguous registrations and unsafe image paths fail closed", () => {
   expect(() => select(published, { registry: { ...registry, baselines: [{ ...reference, baselinePath: "../other.png" }] } })).toThrow(/Invalid reviewed/);
 });
 
-test("desktop uses the matching reviewed image only for a registered desktop publication", () => {
+test("desktop retains the default for a mobile-only publication", () => {
+  expect(registry.baselines.some((entry) => entry.desktop)).toBe(true);
   expect(select(published, { viewportLabel: "desktop" })).toEqual({ baselinePath: fallback });
-  const recent = registry.baselines.find((entry) => "desktop" in entry);
-  if (!recent?.desktop) throw new Error("Missing reviewed desktop calendar fixture");
-  const { baselinePath, imageSha256 } = recent.desktop;
-  expect(select(recent.publicationAtCapture, { viewportLabel: "desktop" })).toEqual({ baselinePath, imageSha256 });
-  expect(createHash("sha256").update(readFileSync(baselinePath)).digest("hex")).toBe(imageSha256);
 });
