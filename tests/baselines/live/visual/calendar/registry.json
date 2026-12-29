@@ -420,6 +420,77 @@
           "height": 2200
         }
       }
+    },
+    {
+      "source": "dashboard",
+      "upcomingRevision": "7e3dc57fa603e33b4ac9f911f03094d3697443a636e918c270270467060cf334",
+      "platform": "linux",
+      "recordedReviewedOn": "2026-12-28",
+      "recordedBuiltOn": "2026-12-28",
+      "sourceRevision": "81edf8c37df104c200c4389b9be983cf80a7ae80c4094c2687ef3881fd1f89ad",
+      "sourceHead": "dbfa2d3d8e2e006d924fc31add90c9b5f0e76b5e",
+      "sourceDeployment": "https://roseville-dental-academy-pol2x2k46-enzo-design-prisms-projects.vercel.app",
+      "sourceRun": "https://github.com/enzo-prism/roseville-dental-academy/actions/runs/52436547946",
+      "publicationAtCapture": {
+        "version": 1,
+        "revision": "81edf8c37df104c200c4389b9be983cf80a7ae80c4094c2687ef3881fd1f89ad",
+        "upcomingRevision": "7e3dc57fa603e33b4ac9f911f03094d3697443a636e918c270270467060cf334",
+        "reviewedOn": "2026-12-28",
+        "builtOn": "2026-12-28",
+        "source": "dashboard",
+        "upcoming": [
+          {
+            "courseId": "bls-cpr-1",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "dental-front-desk-program",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "infection-control",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "radiation-safety",
+            "isoDate": "2027-01-09",
+            "status": "open"
+          },
+          {
+            "courseId": "dental-assisting-program",
+            "isoDate": "2027-01-11",
+            "status": "open"
+          },
+          {
+            "courseId": "coronal-polish",
+            "isoDate": "2027-01-16",
+            "status": "open"
+          },
+          {
+            "courseId": "sealants",
+            "isoDate": "2027-01-16",
+            "status": "open"
+          }
+        ],
+        "empty": false
+      },
+      "baselinePath": "tests/baselines/live/visual/calendar/7e3dc57fa603e33b4ac9f911f03094d3697443a636e918c270270467060cf334/linux/home-mobile.png",
+      "imageSha256": "48857402783df83aa2a170504b10986579e020f494cc9c80b7c1c2c61186c865",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "desktop": {
+        "baselinePath": "tests/baselines/live/visual/calendar/7e3dc57fa603e33b4ac9f911f03094d3697443a636e918c270270467060cf334/linux/home-desktop.png",
+        "imageSha256": "6a4415917e89e94978392190bf059ab48cf39efec0920089d62317615c8804a2",
+        "viewport": {
+          "width": 1440,
+          "height": 2200
+        }
+      }
     }
   ]
 }
