@@ -2575,13 +2575,18 @@ test.describe("seasonal theme: opt-out and parity", () => {
     await scrollToBottom(page);
     await page.waitForTimeout(500);
 
-    // The markup is there (prerendered) but inert: display none, no peek spent, no loops.
-    for (const kind of ["banner", "drift", "footer"]) {
-      await expect(page.locator(`[data-rda-seasonal="${kind}"]`)).toBeHidden();
+    // Retired builds omit the layer entirely. In-season builds render it
+    // inert when QA isolation opts out, even with the clock set to peak day.
+    const star = page.locator(".rda-seasonal-star");
+    if (RETIRED) {
+      await expect(page.locator("[data-rda-seasonal]")).toHaveCount(0);
+      await expect(star).toHaveCount(0);
+    } else {
+      for (const kind of ["banner", "drift", "footer"]) {
+        await expect(page.locator(`[data-rda-seasonal="${kind}"]`)).toBeHidden();
+      }
+      await expect(star).toHaveCSS("display", "none");
     }
-    expect(await page.locator(".rda-seasonal-star").evaluate((element) => window.getComputedStyle(element).display)).toBe(
-      "none",
-    );
     expect(await peekKeyValue(page)).toBeNull();
     expect(await runningSeasonalAnimations(page)).toEqual([]);
     expect(
