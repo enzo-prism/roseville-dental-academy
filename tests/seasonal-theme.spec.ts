@@ -38,6 +38,7 @@ import {
   getSeasonalPeekStorageKey,
   christmas2026,
   isSeasonalThemeActive,
+  holidaySchedule,
   isSeasonalThemeCurrent,
   type SeasonalTheme,
 } from "@/lib/site-seasonal";
@@ -694,7 +695,7 @@ test.describe("seasonal theme: pure gating logic", () => {
     expect(at("2027-12-15T12:00:00-08:00")).toBe(false);
   });
 
-  test("the theme is current (shipped by builds) until Dec 31 ends in Los Angeles", () => {
+  test("the full theme covers December but builds retire it after Christmas Day in Los Angeles", () => {
     const current = (iso: string) => isSeasonalThemeCurrent(christmas2026, new Date(iso));
 
     expect(current("2026-11-15T12:00:00-08:00")).toBe(true);
@@ -703,7 +704,9 @@ test.describe("seasonal theme: pure gating logic", () => {
     expect(current("2027-01-01T00:00:00-08:00")).toBe(false);
     expect(current("2027-01-01T08:00:00Z")).toBe(false);
     expect(current("2027-12-15T12:00:00-08:00")).toBe(false);
-    expect(activeSeasonalTheme === null).toBe(!isSeasonalThemeCurrent(christmas2026, new Date()));
+    expect(isSeasonalThemeCurrent(holidaySchedule, new Date("2026-12-26T07:59:59Z"))).toBe(true);
+    expect(isSeasonalThemeCurrent(holidaySchedule, new Date("2026-12-26T08:00:00Z"))).toBe(false);
+    expect(activeSeasonalTheme === null).toBe(!isSeasonalThemeCurrent(holidaySchedule, new Date()));
   });
 
   type FakeEnvironment = {

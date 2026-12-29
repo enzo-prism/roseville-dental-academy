@@ -119,8 +119,9 @@ export function isSeasonalThemeCurrent(theme: SeasonalTheme, now: Date) {
 // Evaluated when pages are built/rendered: the first deploy after the season
 // drops the <head> script and the footer markup. Replace with next year's
 // dates (and a new asset folder) to bring the layer back.
-export const activeSeasonalTheme: SeasonalTheme | null = isSeasonalThemeCurrent(christmas2026, new Date())
-  ? christmas2026
+export const holidaySchedule: SeasonalTheme = { ...christmas2026, endsOn: "2026-12-25" };
+export const activeSeasonalTheme: SeasonalTheme | null = isSeasonalThemeCurrent(holidaySchedule, new Date())
+  ? holidaySchedule
   : null;
 
 /** Local calendar date and minutes after local midnight for `now`. */
