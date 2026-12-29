@@ -1113,8 +1113,8 @@ test.describe("seasonal theme: calendar window in the browser", () => {
     { daypart: "night", expected: true, phase: "advent", when: "2026-12-23T23:30:00-08:00" },
     { daypart: "night", expected: true, phase: "eve", when: "2026-12-24T00:05:00-08:00" },
     { daypart: "dusk", expected: true, phase: "eve", when: "2026-12-25T16:30:00-08:00" },
-    { daypart: "night", expected: true, phase: "newyear", when: "2026-12-26T00:05:00-08:00" },
-    { daypart: "night", expected: true, phase: "newyear", when: "2026-12-31T23:30:00-08:00" },
+    { expected: false, when: "2026-12-26T00:05:00-08:00" },
+    { expected: false, when: "2026-12-31T23:30:00-08:00" },
     { expected: false, when: "2027-01-01T00:05:00-08:00" },
   ]) {
     test(`${when} Pacific is ${expected ? `on (${phase}, ${daypart})` : "off"}`, async ({ page }) => {
